@@ -20,4 +20,4 @@ inside the TikTok/Reels safe zone (220 px top, 480 px bottom, 120 px sides; subt
 1. Put the narration at `build/reels/narration.mp3`
 2. `python3 reels/audio.py` → `build/reels/mix.wav` (narration + soft SFX)
 3. `node reels/render.js` → `build/reels/video_noaudio.mp4` (`--stills 1,5 --guides` shows the safe-zone overlay)
-4. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/takaful_reels.mp4`
+4. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -af loudnorm=I=-14:TP=-1.5 -ar 48000 -ac 2 -c:a aac -b:a 256k -shortest output/takaful_reels_final.mp4`
