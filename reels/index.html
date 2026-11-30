@@ -214,6 +214,21 @@ svg { overflow:visible; }
 </div>
 
 <div id="subs"></div>
+<!-- 1-second cover / thumbnail (shown before the video starts) -->
+<div id="cover" style="position:absolute;inset:0;display:none">
+  <div class="abs" style="left:120px;top:240px;width:840px;height:1180px">
+    <div class="kicker"><span>KISAH MARC MÁRQUEZ</span></div>
+    <div class="abs" id="cvface" style="left:310px;top:100px;width:220px;height:220px;border-radius:50%;overflow:hidden;border:6px solid #FFD873;box-shadow:0 0 60px rgba(245,184,46,.55);background:linear-gradient(160deg,#1E4596,#0B1E45)"></div>
+    <div class="abs" style="left:478px;top:100px;width:76px;height:76px;border-radius:50%;background:#FF6F6F;display:grid;place-items:center;box-shadow:0 0 0 6px #0B1E45">
+      <svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div class="abs" id="cvh" style="left:0;width:840px;top:360px;text-align:center;line-height:.95;font-weight:900;letter-spacing:-.03em">
+      <div style="font-size:112px">JUARA DUNIA</div>
+      <div style="font-size:112px">PUN TAK</div>
+      <div style="font-size:190px;color:var(--gold2);text-shadow:0 0 50px rgba(245,184,46,.45)">KEBAL</div>
+    </div>
+    <div class="abs hl" style="left:20px;width:800px;top:900px;height:190px;font-size:46px;background:rgba(6,18,48,.75)"><div>Kalau esok anda sakit,<br><b>siapa tanggung keluarga?</b></div></div>
+  </div>
+</div>
 <div id="guides">
   <div class="abs" style="left:0;right:0;top:0;height:220px;background:rgba(255,0,0,.25)"></div>
   <div class="abs" style="left:0;right:0;bottom:0;height:480px;background:rgba(255,0,0,.25)"></div>
@@ -411,7 +426,12 @@ const SC = {
   }
 };
 
-window.renderAt = t => { renderScenes(t); renderSubs(t); };
+window.renderAt = t => { $('cover').style.display = 'none'; $('stage').style.display = 'block'; subs.style.display = 'flex'; renderScenes(t); renderSubs(t); };
+// cover: k = 0..1 over its 1 s; full layout from frame 0 (doubles as thumbnail), slow push-in
+$('cvface').innerHTML = $('s1face').querySelector('svg').outerHTML; $('cvface').querySelector('svg').setAttribute('width', 208); $('cvface').querySelector('svg').setAttribute('height', 208);
+{ const ph = $('s1photo'); if (ph) $('cvface').appendChild(ph.cloneNode()); }
+window.renderCover = k => { $('stage').style.display = 'none'; subs.style.display = 'none'; const c = $('cover'); c.style.display = 'block';
+  c.style.transform = `scale(${1 + 0.03 * k})`; $('cvh').style.transform = `scale(${1 + 0.02 * Math.sin(Math.PI * k)})`; };
 if (location.search.includes('guides')) $('guides').style.display = 'block';
 document.fonts.ready.then(() => { window.renderAt(0); window.ready = true; });
 </script>

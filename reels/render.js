@@ -21,7 +21,15 @@ const server = http.createServer((req, res) => {
   await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
   const tl = { fps: 30, duration: 45.6 };
   const stills = opt('--stills');
-  if (stills) {
+  if (args.includes('--cover')) {
+    fs.mkdirSync(path.join(ROOT, 'build/reels/stills'), { recursive: true });
+    await page.evaluate(() => window.renderCover(0));
+    await page.screenshot({ path: path.join(ROOT, 'build/reels/cover.png') });
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(ROOT, 'build/reels/cover.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    for (let f = 0; f < 30; f++) { await page.evaluate(k => window.renderCover(k), f / 30); ff.stdin.write(await page.screenshot({ type: 'jpeg', quality: 95 })); }
+    ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log('wrote cover');
+  } else if (stills) {
     fs.mkdirSync(path.join(ROOT, 'build/reels/stills'), { recursive: true });
     for (const s of stills.split(',').map(Number)) {
       await page.evaluate(t => window.renderAt(t), s);

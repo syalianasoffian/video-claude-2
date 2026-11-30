@@ -21,3 +21,5 @@ inside the TikTok/Reels safe zone (220 px top, 480 px bottom, 120 px sides; subt
 2. `python3 reels/audio.py` → `build/reels/mix.wav` (narration + soft SFX)
 3. `node reels/render.js` → `build/reels/video_noaudio.mp4` (`--stills 1,5 --guides` shows the safe-zone overlay)
 4. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -af loudnorm=I=-14:TP=-1.5 -ar 48000 -ac 2 -c:a aac -b:a 256k -shortest output/takaful_reels_final.mp4`
+5. Cover (1 s headline before the video, also exported as thumbnail): `node reels/render.js --cover` → `build/reels/cover.mp4` + `cover.png`, then
+   `ffmpeg -i build/reels/cover.mp4 -i build/reels/final_noaudio.mp4 -i build/reels/mix.wav -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]adelay=1000,apad,loudnorm=I=-14:TP=-1.5,aresample=48000[a]" -map "[v]" -map "[a]" -c:v libx264 -crf 15 -pix_fmt yuv420p -ac 2 -c:a aac -b:a 256k -t 46.6 output/takaful_reels_final_cover.mp4`
