@@ -371,7 +371,7 @@ function s5(t) {
     withA(P(t, T('kita', 6) - .2, .4), () => {
       txt('Tampung keluarga', 160, by - 20, 34, COL.white, 800, 'left');
       const n = Math.min(10, Math.floor(P(t, yk - .5, 1.1) * 10 + .0001));
-      txt(`${n} TAHUN`, 920, by - 20, 50, COL.gold, 900, 'right');
+      withA(P(t, yk - .5, .2), () => txt(`${Math.max(1, n)} TAHUN`, 920, by - 20, 50, COL.gold, 900, 'right'));
       for (let i = 0; i < 10; i++) {
         const bx = 160 + i * 76, k = P(t, yk - .5 + i * .11, .3);
         X.fillStyle = 'rgba(255,255,255,.08)'; rr(bx, by + 30, 64, 150, 12); X.fill();
