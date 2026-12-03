@@ -11,3 +11,9 @@ Pipeline:
 3. `node src/render.js` – renders `src/index.html` (Three.js) frame by frame in headless Chromium → `build/video_noaudio.mp4`
    (`--stills 1,5,9` for preview frames)
 4. Mux: `ffmpeg -i build/video_noaudio.mp4 -i build/mix.wav -c:v copy -c:a aac output/takaful.mp4`
+
+## Hibah explainer (9:16, `hibah/`)
+1. Put the narration at `build/hibah.m4a`, transcribe to `build/words.json` (faster-whisper, word timestamps)
+2. `python3 hibah/audio.py` – clean voice, tighten pauses, subtitles timeline, music + SFX → `build/hibah/mix.wav`
+3. `node hibah/render.js` (`--stills 0.5,10 --guides` shows the TikTok/Reels safe zone)
+4. `ffmpeg -i build/hibah/video_noaudio.mp4 -i build/hibah/mix.wav -c:v copy -c:a aac output/hibah_draft.mp4`

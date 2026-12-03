@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Hibah Takaful — animated infographic explainer (9:16, 1080x1920).
+// Everything is a pure function of time t (seconds) -> renderAt(t).
+const C = document.getElementById('c'), X = C.getContext('2d');
+const W = 1080, H = 1920;
+const SAFE = { l: 120, r: 960, t: 220, b: 1440 };          // TikTok / Reels safe zone
+const COL = { navy: '#0A1F44', navy2: '#102B59', card: '#163A72', card2: '#1D4686', line: '#2E5BA3',
+  white: '#FFFFFF', mute: '#A9BAD9', gold: '#F4B63F', gold2: '#FFD77A', goldD: '#B9852A', dim: '#5C719A' };
+const FONT = 'Inter, "Inter Display", sans-serif';
+const Q = new URLSearchParams(location.search);
+let TL = null;
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const eInOut = k => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const eBack = k => { k = clamp(k); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const P = (t, a, d = .45) => clamp((t - a) / d);
+// word time lookup: T('rumah') or T('kita', 2) (nth occurrence)
+function T(word, nth = 0) {
+  let n = 0;
+  for (const [k, v] of Object.entries(TL.t)) if (k.split('@')[0] === word) { if (n === nth) return v; n++; }
+  throw new Error('word ' + word);
+}
+function rr(x, y, w, h, r) { X.beginPath(); X.roundRect(x, y, w, h, r); }
+function txt(s, x, y, size, color, weight = 800, align = 'center', base = 'middle') {
+  X.font = `${weight} ${size}px ${FONT}`; X.fillStyle = color; X.textAlign = align; X.textBaseline = base; X.fillText(s, x, y);
+}
+function tw(s, size, weight = 800) { X.font = `${weight} ${size}px ${FONT}`; return X.measureText(s).width; }
+function withA(a, fn) { if (a <= 0.001) return; X.save(); X.globalAlpha *= clamp(a); fn(); X.restore(); }
+function tr(x, y, s, fn) { X.save(); X.translate(x, y); X.scale(s, s); fn(); X.restore(); }
+const fmtRM = v => 'RM' + Math.round(v).toLocaleString('en-US');
+
+// ---------- icons (drawn centred at 0,0, ~100px box) ----------
+function iPerson(col, dashed = false, s = 1) {
+  X.save(); X.scale(s, s);
+  X.lineWidth = 6; X.strokeStyle = col; X.fillStyle = col;
+  if (dashed) X.setLineDash([10, 9]);
+  X.beginPath(); X.arc(0, -34, 20, 0, Math.PI * 2);
+  dashed ? X.stroke() : X.fill();
+  X.beginPath(); X.moveTo(-34, 46); X.lineTo(-34, 14); X.quadraticCurveTo(-34, -6, -14, -6); X.lineTo(14, -6);
+  X.quadraticCurveTo(34, -6, 34, 14); X.lineTo(34, 46); X.closePath();
+  dashed ? X.stroke() : X.fill();
+  X.restore();
+}
+function iHouse(col) {
+  X.fillStyle = col; X.beginPath(); X.moveTo(-42, -2); X.lineTo(0, -40); X.lineTo(42, -2); X.lineTo(32, -2); X.lineTo(32, 38);
+  X.lineTo(-32, 38); X.lineTo(-32, -2); X.closePath(); X.fill();
+  X.fillStyle = COL.navy; rr(-10, 12, 20, 26, 3); X.fill();
+}
+function iCar(col) {
+  X.fillStyle = col; rr(-46, -4, 92, 30, 10); X.fill();
+  X.beginPath(); X.moveTo(-30, -4); X.lineTo(-20, -26); X.lineTo(20, -26); X.lineTo(32, -4); X.closePath(); X.fill();
+  X.fillStyle = COL.navy; X.beginPath(); X.moveTo(-20, -6); X.lineTo(-14, -20); X.lineTo(-2, -20); X.lineTo(-2, -6); X.fill();
+  X.beginPath(); X.moveTo(4, -6); X.lineTo(4, -20); X.lineTo(16, -20); X.lineTo(24, -6); X.fill();
+  for (const cx of [-26, 26]) { X.fillStyle = COL.navy; X.beginPath(); X.arc(cx, 26, 13, 0, 7); X.fill(); X.fillStyle = col; X.beginPath(); X.arc(cx, 26, 6, 0, 7); X.fill(); }
+}
+function iBill(col) {
+  X.fillStyle = col; X.beginPath(); X.moveTo(-30, -42); X.lineTo(18, -42); X.lineTo(32, -28); X.lineTo(32, 42); X.lineTo(-30, 42); X.closePath(); X.fill();
+  X.fillStyle = COL.navy; for (let i = 0; i < 4; i++) { rr(-20, -24 + i * 15, i === 3 ? 22 : 40, 6, 3); X.fill(); }
+  txt('$', 16, 30, 22, COL.navy, 900);
+}
+function iKids(col) {
+  for (const [dx, sc] of [[-30, .62], [0, .72], [30, .62]]) tr(dx, 10 + (1 - sc) * 30, sc, () => iPerson(col));
+}
+function iWallet(col) {
+  X.fillStyle = col; rr(-46, -30, 92, 66, 12); X.fill();
+  X.fillStyle = COL.navy; rr(10, -8, 40, 24, 8); X.fill();
+  X.fillStyle = col; X.beginPath(); X.arc(24, 4, 5, 0, 7); X.fill();
+  X.fillStyle = COL.gold2; rr(-36, -44, 54, 18, 4); X.fill();
+}
+function iShield(col, fill = true, k = 1) {
+  X.beginPath(); X.moveTo(0, -70); X.bezierCurveTo(30, -52, 50, -52, 62, -50); X.bezierCurveTo(62, 10, 50, 50, 0, 76);
+  X.bezierCurveTo(-50, 50, -62, 10, -62, -50); X.bezierCurveTo(-50, -52, -30, -52, 0, -70); X.closePath();
+  if (fill) { X.fillStyle = col; X.fill(); } else { X.strokeStyle = col; X.lineWidth = 8; X.setLineDash([600 * k, 600]); X.stroke(); X.setLineDash([]); }
+}
+function iCheck(col, k = 1, w = 9) {
+  X.strokeStyle = col; X.lineWidth = w; X.lineCap = 'round'; X.lineJoin = 'round';
+  X.setLineDash([80 * k, 80]); X.beginPath(); X.moveTo(-18, 0); X.lineTo(-5, 14); X.lineTo(20, -14); X.stroke(); X.setLineDash([]);
+}
+function iChat(col) {
+  X.fillStyle = col; rr(-44, -32, 88, 56, 18); X.fill();
+  X.beginPath(); X.moveTo(-18, 22); X.lineTo(-28, 42); X.lineTo(2, 22); X.fill();
+}
+function iCal(col) {
+  X.fillStyle = col; rr(-38, -32, 76, 70, 10); X.fill();
+  X.fillStyle = COL.navy; rr(-30, -12, 60, 42, 4); X.fill();
+  X.fillStyle = col; for (const dx of [-18, 18]) { rr(dx - 4, -42, 8, 18, 4); X.fill(); }
+}
+function iIG(col) { X.strokeStyle = col; X.lineWidth = 3; rr(-13, -13, 26, 26, 8); X.stroke(); X.beginPath(); X.arc(0, 0, 6, 0, 7); X.stroke(); X.fillStyle = col; X.beginPath(); X.arc(8, -8, 2, 0, 7); X.fill(); }
+function iTT(col) {
+  X.strokeStyle = col; X.lineWidth = 4.5; X.lineCap = 'round';
+  X.beginPath(); X.moveTo(3, -14); X.lineTo(3, 6); X.stroke();
+  X.beginPath(); X.arc(-3, 7, 6.5, 0, 7); X.stroke();
+  X.beginPath(); X.moveTo(3, -14); X.quadraticCurveTo(5, -6, 13, -5); X.stroke();
+}
+
+// card with icon + label, pop-in
+function iconCard(x, y, w, h, k, icon, label, opts = {}) {
+  if (k <= 0) return;
+  const s = lerp(.6, 1, eBack(k)), a = clamp(k * 2);
+  withA(a * (opts.alpha ?? 1), () => tr(x, y, s, () => {
+    X.shadowColor = 'rgba(0,0,0,.35)'; X.shadowBlur = 24; X.shadowOffsetY = 8;
+    X.fillStyle = opts.bg || COL.card; rr(-w / 2, -h / 2, w, h, 26); X.fill();
+    X.shadowColor = 'transparent';
+    X.lineWidth = 3; X.strokeStyle = opts.border || 'rgba(255,255,255,.12)'; rr(-w / 2, -h / 2, w, h, 26); X.stroke();
+    tr(0, label ? -h * .12 : 0, opts.iconScale || 1, () => icon(opts.iconCol || COL.white));
+    if (label) txt(label, 0, h / 2 - 34, opts.fs || 32, opts.labelCol || COL.white, 800);
+  }));
+}
+// animated arrow from a to b, k=draw progress, flowing dashes
+function arrow(x1, y1, x2, y2, k, t, col = COL.gold, w = 7) {
+  if (k <= 0) return;
+  const x = lerp(x1, x2, eOut(k)), y = lerp(y1, y2, eOut(k));
+  X.save(); X.strokeStyle = col; X.fillStyle = col; X.lineWidth = w; X.lineCap = 'round';
+  X.setLineDash([16, 14]); X.lineDashOffset = -t * 60;
+  X.beginPath(); X.moveTo(x1, y1); X.lineTo(x, y); X.stroke(); X.setLineDash([]);
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  X.translate(x, y); X.rotate(ang); X.beginPath(); X.moveTo(6, 0); X.lineTo(-18, -14); X.lineTo(-18, 14); X.closePath(); X.fill();
+  X.restore();
+}
+// highlight box (gold border, label)
+function hlBox(cx, cy, w, h, k, fn, t) {
+  if (k <= 0) return;
+  withA(clamp(k * 2), () => tr(cx, cy, lerp(.85, 1, eBack(k)), () => {
+    X.fillStyle = 'rgba(244,182,63,.12)'; rr(-w / 2, -h / 2, w, h, 24); X.fill();
+    X.lineWidth = 5; X.strokeStyle = COL.gold;
+    const per = 2 * (w + h); X.setLineDash([per * eOut(k * 1.3), per]); rr(-w / 2, -h / 2, w, h, 24); X.stroke(); X.setLineDash([]);
+    fn();
+  }));
+}
+function pill(label, cx, cy, k, bg = COL.gold, fg = COL.navy, fs = 30) {
+  if (k <= 0) return;
+  const w = tw(label, fs, 800) + 56, h = fs + 30;
+  withA(clamp(k * 2), () => tr(cx, cy, lerp(.7, 1, eBack(k)), () => { X.fillStyle = bg; rr(-w / 2, -h / 2, w, h, h / 2); X.fill(); txt(label, 0, 2, fs, fg, 800); }));
+}
+
+// ---------- background ----------
+function background(t) {
+  const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0C2550'); g.addColorStop(.55, '#0A1F44'); g.addColorStop(1, '#071631');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // dot grid
+  X.fillStyle = 'rgba(255,255,255,.05)';
+  for (let y = 40; y < H; y += 60) for (let x = 30; x < W; x += 60) { X.beginPath(); X.arc(x, y + (t * 6) % 60, 2, 0, 7); X.fill(); }
+  // soft gold glow
+  const rg = X.createRadialGradient(540, 660, 0, 540, 660, 620);
+  rg.addColorStop(0, 'rgba(244,182,63,.10)'); rg.addColorStop(1, 'rgba(244,182,63,0)'); X.fillStyle = rg; X.fillRect(0, 0, W, H);
+  // drifting particles
+  for (let i = 0; i < 26; i++) {
+    const sx = (i * 397) % W, sp = 14 + (i * 13) % 20, y = H - ((t * sp + i * 211) % (H + 100));
+    X.fillStyle = `rgba(244,182,63,${.10 + (i % 4) * .05})`; X.beginPath(); X.arc(sx + Math.sin(t * .6 + i) * 20, y, 2 + (i % 3), 0, 7); X.fill();
+  }
+}
+
+// section header (top of safe zone)
+function header(num, label, k) {
+  if (k <= 0) return;
+  withA(k, () => {
+    const x = SAFE.l, y = 262, off = (1 - eOut(k)) * -30;
+    X.fillStyle = COL.gold; rr(x + off, y - 26, 64, 52, 14); X.fill();
+    txt(num, x + 32 + off, y + 2, 28, COL.navy, 900);
+    txt(label, x + 84 + off, y + 2, 30, COL.white, 800, 'left');
+    X.fillStyle = 'rgba(255,255,255,.18)'; X.fillRect(x + 84 + off, y + 34, 200 * eOut(k), 3);
+  });
+}
+
+// ---------- scenes ----------
+// each scene: [start, end, fn(t, k_in, k_out)]
+function sceneAlpha(t, a, b, fi = .35, fo = .35) { return Math.min(P(t, a, fi), 1 - P(t, b - fo, fo)); }
+
+// COVER (0 - 1s): the hook frame / thumbnail
+function cover(t) {
+  const k = clamp(t / .25), out = P(t, .82, .18);
+  withA(1 - out, () => tr(540, 830, 1 + out * .15, () => { tr(-540, -830, 1, () => {
+    // tag
+    pill('HIBAH TAKAFUL', 540, 300, eOut(k + .2), COL.gold, COL.navy, 34);
+    // family with missing parent
+    const fy = 560;
+    tr(540 - 150, fy, 1.25, () => iPerson(COL.gold, true));
+    tr(540 - 10, fy + 10, 1.05, () => iPerson(COL.white));
+    tr(540 + 110, fy + 34, .72, () => iPerson(COL.white));
+    tr(540 + 200, fy + 44, .6, () => iPerson(COL.white));
+    txt('?', 540 - 150, fy - 120, 90, COL.gold, 900);
+    // hook text
+    txt('KALAU ESOK', 540, 790, 104, COL.white, 900);
+    txt('KITA TIADA…', 540, 905, 104, COL.gold, 900);
+    X.fillStyle = 'rgba(255,255,255,.12)'; rr(150, 985, 780, 150, 28); X.fill();
+    txt('Siapa nak bayar', 540, 1030, 52, COL.white, 700);
+    txt('RM3,000 sebulan?', 540, 1092, 60, COL.gold2, 900);
+  }); }));
+}
+
+// S1  hook question (1.0 - ~6.7)
+function s1(t) {
+  const a = T('korang'), b = T('aku');
+  const A = sceneAlpha(t, a - .05, b + .2, .3, .4); if (A <= 0) return;
+  withA(A, () => {
+    header('01', 'Soalan penting', P(t, a, .5));
+    const cx = 540, cy = 640;
+    // central parent: solid -> dashed when "dah tak ada"
+    const gone = P(t, T('dah'), .6);
+    withA(1 - gone, () => tr(cx, cy, 1.7 * eBack(P(t, a, .5)), () => iPerson(COL.white)));
+    withA(gone, () => tr(cx, cy, 1.7, () => iPerson(COL.dim, true)));
+    pill('ESOK?', cx, cy - 150, P(t, T('esok'), .4), COL.gold, COL.navy, 36);
+    // commitments orbiting, each with "?" (siapa bayar?)
+    const items = [[iHouse, 'Rumah'], [iCar, 'Kereta'], [iBill, 'Bil'], [iKids, 'Anak']];
+    const R = 255, base = T('siapa');
+    items.forEach(([ic, lb], i) => {
+      const k = P(t, base + i * .18, .5);
+      const ang = -Math.PI * .75 + i * Math.PI / 2 + Math.sin(t * .8) * .06;
+      const x = cx + Math.cos(ang) * R * 1.15, y = cy + 20 + Math.sin(ang) * R * .95;
+      iconCard(x, y, 170, 170, k, ic, lb, { fs: 28 });
+      const q = P(t, T('bayar') + i * .1, .4);
+      withA(q, () => { X.fillStyle = COL.gold; X.beginPath(); X.arc(x + 70, y - 70, 30, 0, 7); X.fill(); txt('?', x + 70, y - 68, 40, COL.navy, 900); });
+    });
+    // "komitmen" highlight
+    const kk = P(t, T('komitmen'), .4);
+    hlBox(cx, 1010, 600, 100, kk, () => txt('Siapa bayar komitmen?', 0, 2, 40, COL.white, 800), t);
+  });
+}
+
+// S2  family + money flow (aku .. selesa)
+function s2(t) {
+  const a = T('aku'), b = T('tapi');
+  const A = sceneAlpha(t, a, b + .15, .35, .4); if (A <= 0) return;
+  withA(A, () => {
+    header('02', 'Realiti kita', P(t, a, .5));
+    const flowOn = P(t, T('kita', 2) - .1, .5);                // "Kita bekerja..."
+    // family row (3 anak) — moves up / shrinks when flow diagram starts
+    const fy = lerp(640, 400, eInOut(flowOn)), fs = lerp(1.25, .78, eInOut(flowOn));
+    tr(540, fy, fs, () => {
+      const kp = P(t, a, .5);
+      tr(-250, 0, eBack(kp), () => iPerson(COL.white));
+      tr(-140, 0, eBack(P(t, a + .15, .5)), () => iPerson(COL.white));
+      const k3 = T('3');
+      [[-20, .7], [80, .7], [180, .7]].forEach(([dx, sc], i) => tr(dx, 22, sc * eBack(P(t, k3 - .15 + i * .2, .45)), () => iPerson(COL.gold)));
+      withA(P(t, k3, .4) * (1 - flowOn), () => {
+        const n = Math.min(3, Math.floor(P(t, k3 - .15, .7) * 3 + .001));
+        pill(`${n} ANAK`, 80, 150, 1, COL.gold, COL.navy, 40);
+      });
+    });
+    // income card -> arrows -> 4 commitments
+    const incK = P(t, T('bekerja'), .5);
+    iconCard(540, 560, 420, 130, incK, () => tr(-130, 0, .8, () => iWallet(COL.gold)), '', {});
+    withA(clamp(incK * 2), () => { txt('Pendapatan', 600, 538, 34, COL.white, 800); txt('bulanan', 600, 582, 30, COL.mute, 600); });
+    const items = [[iHouse, 'Rumah', T('rumah')], [iCar, 'Kereta', T('kereta')], [iBill, 'Bil', T('bil')], [iKids, 'Anak-anak', T('belanja')]];
+    const xs = [225, 435, 645, 855];
+    items.forEach(([ic, lb, tt], i) => {
+      const k = P(t, tt - .15, .45);
+      arrow(540, 630, xs[i], 760, P(t, tt - .35, .4), t);
+      const lit = P(t, tt - .15, .3) * (1 - P(t, tt + .9, .4));
+      iconCard(xs[i], 850, 190, 190, k, ic, lb, { fs: lb.length > 7 ? 25 : 29, border: lit > .5 ? COL.gold : undefined, iconScale: .9 });
+    });
+    // all of it -> "Keluarga selesa"
+    const sk = P(t, T('semua', 1), .5);
+    arrow(540, 960, 540, 1010, sk, t, COL.gold, 6);
+    hlBox(540, 1050, 560, 90, P(t, T('selesa') - .5, .5), () => {
+      tr(-185, 0, 1, () => iCheck(COL.gold, P(t, T('selesa') - .2, .5)));
+      txt('Keluarga selesa', 25, 2, 42, COL.white, 800);
+    }, t);
+  });
+}
+
+// S3  risk: income drops to 0 while commitments continue
+function s3(t) {
+  const a = T('tapi'), b = T('sebab', 1);
+  const A = sceneAlpha(t, a, b + .1, .35, .4); if (A <= 0) return;
+  withA(A, () => {
+    header('03', 'Risiko', P(t, a, .5));
+    // chart panel
+    const x0 = 170, y0 = 340, w = 740, h = 400;
+    const pk = P(t, a, .5);
+    withA(pk, () => {
+      X.fillStyle = 'rgba(255,255,255,.05)'; rr(x0 - 30, y0 - 20, w + 60, h + 110, 26); X.fill();
+      txt('Pendapatan keluarga', x0, y0 + 22, 32, COL.mute, 700, 'left');
+      X.strokeStyle = 'rgba(255,255,255,.18)'; X.lineWidth = 3;
+      X.beginPath(); X.moveTo(x0, y0 + 60); X.lineTo(x0, y0 + h); X.lineTo(x0 + w, y0 + h); X.stroke();
+    });
+    const drop = T('mampu'), dK = eInOut(P(t, drop, .7));
+    const lineK = P(t, a + .1, 1.6);
+    const top = y0 + 120, bot = y0 + h - 8, xd = x0 + w * .55;
+    // bars for months
+    const nb = 10;
+    for (let i = 0; i < nb; i++) {
+      const bx = x0 + 30 + i * (w - 40) / nb, bk = P(t, a + .1 + i * .08, .35);
+      const after = bx > xd;
+      const hh = (bot - top) * eOut(bk) * (after ? 1 - dK : 1);
+      X.fillStyle = after ? (dK > .5 ? COL.dim : COL.gold) : COL.gold;
+      if (hh > 1) { rr(bx, bot - hh, (w - 40) / nb - 18, hh, 8); X.fill(); }
+    }
+    // drop marker
+    withA(P(t, drop, .4), () => {
+      X.strokeStyle = COL.white; X.lineWidth = 3; X.setLineDash([10, 10]);
+      X.beginPath(); X.moveTo(xd - 6, y0 + 70); X.lineTo(xd - 6, bot); X.stroke(); X.setLineDash([]);
+      pill('Tak mampu bekerja', xd + 140, y0 + 95, P(t, drop, .4), COL.white, COL.navy, 26);
+    });
+    // counter RM3,000 -> RM0
+    const cv = lerp(3000, 0, dK);
+    withA(pk, () => {
+      txt(fmtRM(cv), x0 + w, y0 + 22, 46, dK > .5 ? COL.white : COL.gold, 900, 'right');
+    });
+    // comparison panels
+    const ck = P(t, T('macam') - .2, .5), ck2 = P(t, T('macam') + .15, .5);
+    const py = 960;
+    iconCard(330, py, 380, 230, ck, () => tr(0, -20, .9, () => iWallet(COL.dim)), '', { bg: 'rgba(255,255,255,.06)' });
+    withA(clamp(ck * 2), () => { txt('Pendapatan', 330, py + 50, 32, COL.mute, 700); txt('RM0', 330, py + 96, 46, COL.white, 900); });
+    iconCard(750, py, 380, 230, ck2, () => tr(0, -20, .9, () => iBill(COL.gold)), '', { border: COL.gold });
+    withA(clamp(ck2 * 2), () => { txt('Komitmen', 750, py + 50, 32, COL.mute, 700); txt('Masih jalan', 750, py + 96, 42, COL.gold, 900); });
+    withA(ck2, () => txt('VS', 540, py, 44, COL.white, 900));
+    // meninggal dunia tag
+    pill('atau meninggal dunia', 540, 790, P(t, T('meninggal') - .1, .4) * (1 - P(t, T('macam') - .3, .3)), COL.gold, COL.navy, 30);
+  });
+}
+
+// S4  solution: takaful shield
+function s4(t) {
+  const a = T('sebab', 1), b = T('untuk', 2);
+  const A = sceneAlpha(t, a, b + .1, .35, .4); if (A <= 0) return;
+  withA(A, () => {
+    header('04', 'Penyelesaian', P(t, a, .5));
+    const cx = 540, cy = 600;
+    const sk = P(t, a + .2, 1.2), fk = P(t, T('perlindungan') - .3, .6);
+    // glow
+    withA(fk, () => { const g = X.createRadialGradient(cx, cy, 0, cx, cy, 330); g.addColorStop(0, 'rgba(244,182,63,.35)'); g.addColorStop(1, 'rgba(244,182,63,0)'); X.fillStyle = g; X.fillRect(cx - 340, cy - 340, 680, 680); });
+    tr(cx, cy, 3.1 * lerp(.9, 1, eBack(sk)) * (1 + .02 * Math.sin(t * 3)), () => {
+      withA(fk, () => iShield('rgba(244,182,63,.22)', true));
+      iShield(COL.gold, false, eOut(sk));
+    });
+    // family inside shield
+    const fy = cy + 20;
+    tr(cx - 80, fy - 20, .95 * eBack(P(t, a + .4, .5)), () => iPerson(COL.white));
+    tr(cx + 10, fy - 10, .85 * eBack(P(t, a + .55, .5)), () => iPerson(COL.white));
+    [[-75, .55], [0, .55], [75, .55]].forEach(([dx, sc], i) => tr(cx + dx + 5, fy + 85, sc * eBack(P(t, a + .7 + i * .1, .5)), () => iPerson(COL.gold2)));
+    pill('TAKAFUL', cx, cy - 115, P(t, T('cadangkan') - .2, .45), COL.white, COL.navy, 36);
+    // flow: Takaful -> Hibah -> Keluarga
+    const y = 1000, kk = [P(t, T('tahu') - .1, .4), P(t, T('perlindungan'), .4), P(t, T('keluarga', 2), .4)];
+    const nodes = [['Takaful', 250], ['Hibah', 540], ['Keluarga', 830]];
+    nodes.forEach(([lb, x], i) => {
+      iconCard(x, y, 210, 110, kk[i], () => {}, '', { bg: i === 1 ? COL.gold : COL.card, border: i === 1 ? COL.gold : undefined });
+      withA(clamp(kk[i] * 2), () => txt(lb, x, y + 2, 34, i === 1 ? COL.navy : COL.white, 900));
+      if (i < 2) arrow(x + 112, y, x + 176, y, kk[i + 1], t, COL.gold, 6);
+    });
+    hlBox(cx, 880, 620, 80, P(t, T('tepat') - .2, .4), () => txt('Perlindungan yang TEPAT', 0, 2, 38, COL.white, 800), t);
+  });
+}
+
+// S5  the numbers: RM350k = ~10 years when commitment RM3k/month
+function s5(t) {
+  const a = T('untuk', 2), b = T('so');
+  const A = sceneAlpha(t, a, b + .15, .35, .4); if (A <= 0) return;
+  withA(A, () => {
+    header('05', 'Kiraan mudah', P(t, a, .5));
+    // big counter
+    const ck = P(t, T('rm350') - .2, 1.4);
+    withA(P(t, a, .4), () => {
+      X.fillStyle = 'rgba(255,255,255,.06)'; rr(150, 320, 780, 230, 30); X.fill();
+      txt('HIBAH', 540, 370, 34, COL.mute, 800);
+      txt(fmtRM(350000 * eOut(ck)), 540, 460, 112, COL.gold, 900);
+    });
+    // 10 year bars (blocks) filling
+    const yk = T('10'), by = 640;
+    withA(P(t, T('kita', 6) - .2, .4), () => {
+      txt('Tampung keluarga', 160, by - 20, 34, COL.white, 800, 'left');
+      const n = Math.min(10, Math.floor(P(t, yk - .5, 1.1) * 10 + .0001));
+      txt(`${n} TAHUN`, 920, by - 20, 50, COL.gold, 900, 'right');
+      for (let i = 0; i < 10; i++) {
+        const bx = 160 + i * 76, k = P(t, yk - .5 + i * .11, .3);
+        X.fillStyle = 'rgba(255,255,255,.08)'; rr(bx, by + 30, 64, 150, 12); X.fill();
+        if (k > 0) { X.fillStyle = COL.gold; const hh = 150 * eOut(k); rr(bx, by + 30 + 150 - hh, 64, hh, 12); X.fill(); }
+        withA(k, () => txt(String(i + 1), bx + 32, by + 210, 24, COL.mute, 700));
+      }
+    });
+    // math box (komitmen bulanan RM3,000)
+    const mk = P(t, T('andai') - .1, .45), m2 = P(t, T('rm3'), .45), m3 = P(t, T('sebulan') - .1, .45);
+    hlBox(540, 1000, 780, 250, mk, () => {
+      txt('Jika komitmen bulanan', 0, -82, 32, COL.mute, 700);
+      withA(m2, () => txt('RM3,000 × 12 = RM36,000/thn', 0, -20, 44, COL.white, 900));
+      withA(m3, () => {
+        X.fillStyle = 'rgba(255,255,255,.2)'; X.fillRect(-300, 18, 600, 3);
+        txt('RM350,000 ÷ RM36,000 ≈ 10 thn', 0, 70, 44, COL.gold, 900);
+      });
+    }, t);
+  });
+}
+
+// S6  takeaway: talk with your partner
+function s6(t) {
+  const a = T('so'), end = TL.duration;
+  const A = sceneAlpha(t, a, end + 1, .35, .1); if (A <= 0) return;
+  withA(A, () => {
+    header('06', 'Takeaway', P(t, a, .5));
+    const cy = 520;
+    tr(400, cy, 1.5 * eBack(P(t, a + .1, .5)), () => iPerson(COL.white));
+    tr(680, cy, 1.5 * eBack(P(t, a + .25, .5)), () => iPerson(COL.gold));
+    // chat bubbles alternate while "berbincang dengan pasangan"
+    const bk = P(t, T('berbincang') - .1, .4);
+    const sw = Math.floor((t - T('berbincang')) / .7) % 2;
+    withA(bk, () => {
+      tr(330, cy - 150, sw === 0 ? 1.05 : .9, () => { iChat(COL.gold); txt('?', 0, -4, 40, COL.navy, 900); });
+      tr(750, cy - 150, sw === 1 ? 1.05 : .9, () => { tr(0, 0, 1, () => { X.scale(-1, 1); iChat(COL.white); }); txt('…', 0, -8, 40, COL.navy, 900); });
+    });
+    pill('Bincang dengan pasangan', 540, cy + 150, P(t, T('pasangan') - .1, .4), COL.gold, COL.navy, 34);
+    // takeaway checklist
+    const rows = [['Kalau salah seorang tiada…', T('kalau', 2)], ['Komitmen bulanan berapa?', T('salah') + .3], ['Hibah cukup berapa tahun?', T('mampu', 1)]];
+    rows.forEach(([lb, tt], i) => {
+      const k = P(t, tt - .2, .45), y = 800 + i * 96;
+      withA(clamp(k * 2), () => {
+        const off = (1 - eOut(k)) * 40;
+        X.fillStyle = 'rgba(255,255,255,.07)'; rr(160 + off, y - 40, 760, 80, 20); X.fill();
+        X.fillStyle = COL.gold; X.beginPath(); X.arc(210 + off, y, 24, 0, 7); X.fill();
+        tr(210 + off, y, .7, () => iCheck(COL.navy, P(t, tt, .4), 10));
+        txt(lb, 254 + off, y + 2, 36, COL.white, 800, 'left');
+      });
+    });
+    // final formula (lands at the end)
+    const fk = P(t, T('lagi') - .3, .5);
+    withA(fk, () => {
+      txt('Hibah ≈ komitmen × 12 × tahun', 540, 1100 - (1 - eOut(fk)) * 20, 38, COL.gold2, 900);
+    });
+  });
+}
+
+// ---------- subtitles ----------
+function subtitles(t) {
+  const cues = TL.cues; let cue = null;
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i], next = cues[i + 1];
+    const end = next ? Math.min(next.s, c.e + .6) : c.e + 1.2;
+    if (t >= c.s - .05 && t < end) cue = c;
+  }
+  if (!cue) return;
+  const fs = 62, maxW = 820, words = cue.words.filter(w => w.w);
+  // wrap
+  X.font = `900 ${fs}px ${FONT}`;
+  const lines = [[]]; let lw = 0; const sp = X.measureText(' ').width;
+  for (const w of words) {
+    const ww = X.measureText(w.w).width;
+    if (lw + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; }
+    lines[lines.length - 1].push(w); lw += ww + sp;
+  }
+  const lh = 80, cy = 1225, k = P(t, cue.s - .05, .18);
+  const y0 = cy - (lines.length - 1) * lh / 2;
+  X.save(); X.translate(540, cy); X.scale(lerp(.92, 1, eOut(k)), lerp(.92, 1, eOut(k))); X.translate(-540, -cy);
+  X.globalAlpha = eOut(k);
+  lines.forEach((ln, li) => {
+    const total = ln.reduce((s, w) => s + X.measureText(w.w).width, 0) + sp * (ln.length - 1);
+    let x = 540 - total / 2; const y = y0 + li * lh;
+    for (const w of ln) {
+      const ww = X.measureText(w.w).width, on = t >= w.s - .03;
+      X.font = `900 ${fs}px ${FONT}`; X.textAlign = 'left'; X.textBaseline = 'middle';
+      X.lineJoin = 'round'; X.lineWidth = 14; X.strokeStyle = 'rgba(4,14,34,.92)'; X.strokeText(w.w, x, y);
+      const cur = on && t < w.e + .05;
+      X.fillStyle = cur ? COL.gold : (on ? COL.white : 'rgba(255,255,255,.55)');
+      X.fillText(w.w, x, y);
+      x += ww + sp;
+    }
+  });
+  X.restore();
+}
+
+// ---------- watermark (inside safe zone, bottom-left, clear of the right-side buttons) ----------
+function watermark() {
+  const y = 1392;
+  X.save(); X.globalAlpha = .9;
+  X.fillStyle = 'rgba(4,14,34,.55)'; rr(SAFE.l, y - 32, 700, 64, 32); X.fill();
+  tr(SAFE.l + 36, y, 1, () => iIG(COL.white));
+  txt('@syaliana_soffian', SAFE.l + 62, y + 1, 27, COL.white, 700, 'left');
+  const x2 = SAFE.l + 62 + tw('@syaliana_soffian', 27, 700) + 36;
+  tr(x2, y, 1, () => iTT(COL.white));
+  txt('@syaliana.soffian', x2 + 24, y + 1, 27, COL.white, 700, 'left');
+  X.restore();
+}
+
+function guides() {
+  X.save(); X.fillStyle = 'rgba(255,0,0,.18)';
+  X.fillRect(0, 0, W, SAFE.t); X.fillRect(0, SAFE.b, W, H - SAFE.b); X.fillRect(0, 0, SAFE.l, H); X.fillRect(SAFE.r, 0, W - SAFE.r, H);
+  X.strokeStyle = 'red'; X.lineWidth = 3; X.strokeRect(SAFE.l, SAFE.t, SAFE.r - SAFE.l, SAFE.b - SAFE.t); X.restore();
+}
+
+window.renderAt = function (t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1;
+  background(t);
+  if (t < TL.cover) cover(t);
+  else {
+    s1(t); s2(t); s3(t); s4(t); s5(t); s6(t);
+    subtitles(t);
+    // brief white flash at cover->video cut
+    withA(.35 * (1 - P(t, TL.cover, .25)), () => { X.fillStyle = '#fff'; X.fillRect(0, 0, W, H); });
+  }
+  watermark();
+  if (Q.get('guides')) guides();
+};
+
+(async () => {
+  TL = await (await fetch('/build/hibah/timeline.json')).json();
+  await document.fonts.ready;
+  window.renderAt(Number(Q.get('t') || 0));
+  window.TL = TL; window.ready = true;
+})();
+</script>
+</body></html>
