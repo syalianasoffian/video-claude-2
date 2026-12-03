@@ -30,4 +30,4 @@ Pipeline:
 2. `python3 infographic/timeline.py` – subtitle pages, number tokens → `build/info_timeline.json`
 3. `python3 infographic/audio.py` – levelled narration (quiet words lifted) + ducked music bed, room tone and soft SFX at -14 LUFS → `build/info_mix.wav`
 4. `node infographic/render.js` → `build/info_noaudio.mp4` (`--stills 1,9.3 --guides` for preview frames with safe-zone overlay)
-5. `ffmpeg -i build/info_noaudio.mp4 -i build/info_mix.wav -c:v copy -c:a aac -shortest output/takaful_infographic_draft2.mp4`
+5. `ffmpeg -i build/info_noaudio.mp4 -i build/info_mix.wav -c:v copy -c:a aac -shortest output/takaful_infographic_final.mp4`
