@@ -29,7 +29,7 @@ body { font-family: Inter, sans-serif; color: var(--white); }
 .panel { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12); border-radius: 36px; }
 /* captions */
 #content { position: absolute; inset: 0; transform-origin: 540px 220px; transform: translateX(-18px) scale(.93); }
-#cap { position: absolute; left: 150px; width: 740px; top: 1150px; height: 240px;
+#cap { position: absolute; left: 150px; width: 740px; top: 1140px; height: 240px;
   display: flex; align-items: center; justify-content: center; text-align: center; }
 #capInner { font-weight: 800; font-size: 64px; line-height: 1.18; letter-spacing: -.5px;
   text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 24px rgba(0,0,0,.45); }
@@ -46,6 +46,25 @@ body { font-family: Inter, sans-serif; color: var(--white); }
   <div id="dots"></div>
 
   <div id="content">
+  <!-- ===== S0: cover (first 1.5 s, also the thumbnail frame) ===== -->
+  <div class="scene" id="s0">
+    <div class="abs center" style="left:120px;width:840px;top:250px;"><div class="pill">
+      <svg width="34" height="34" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="#ffd56b" stroke-width="2.2"/><path d="M2 10h20" stroke="#ffd56b" stroke-width="2.2"/><path d="M15 15h4" stroke="#ffd56b" stroke-width="2.2"/></svg>
+      Tips Medical Card</div></div>
+    <div class="abs h1" style="left:120px;width:840px;top:350px;font-size:96px;line-height:1.0;letter-spacing:-2.5px;">Jangan pilih<br>yang <span class="gold">murah</span><br>dulu!</div>
+    <div class="abs" id="c0cards" style="left:150px;top:720px;width:780px;height:330px;">
+      <div class="abs card center" style="left:20px;top:40px;width:330px;height:250px;flex-direction:column;transform:rotate(-7deg);">
+        <div style="font-weight:800;font-size:26px;letter-spacing:2px;color:#5a6f99;">PELAN A</div>
+        <div style="font-weight:900;font-size:80px;letter-spacing:-2px;">RM100</div></div>
+      <div class="abs card center" style="left:430px;top:40px;width:330px;height:250px;flex-direction:column;transform:rotate(6deg);box-shadow:0 0 0 10px #f2b632,0 24px 60px rgba(0,0,0,.35);">
+        <div style="font-weight:800;font-size:26px;letter-spacing:2px;color:#5a6f99;">PELAN B</div>
+        <div style="font-weight:900;font-size:80px;letter-spacing:-2px;">RM180</div></div>
+      <div class="abs center" style="left:330px;top:110px;width:120px;height:120px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:900;font-size:48px;box-shadow:0 0 0 12px rgba(242,182,50,.25);">VS</div>
+    </div>
+    <div class="abs center" style="left:170px;top:1090px;width:740px;height:110px;border-radius:999px;background:#fff;color:var(--navy);font-weight:900;font-size:46px;gap:18px;">
+      <span style="width:58px;height:58px;display:inline-block"><svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="11" fill="#f2b632"/><path d="M7 12.5l3.2 3.2L17 8.8" stroke="#0b1f45" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      4 perkara wajib semak</div>
+  </div>
   <!-- ===== S1+S2: hook + problem (two quotations) ===== -->
   <div class="scene" id="s1">
     <div class="abs center" style="left:120px;width:840px;top:240px;"><div class="pill" id="s1tag">
@@ -109,6 +128,17 @@ body { font-family: Inter, sans-serif; color: var(--white); }
 
   </div>
   <div id="cap"><div id="capInner"></div></div>
+  <!-- watermark: whole video, inside the safe zone (bottom edge 1440 px) -->
+  <div id="wm" style="position:absolute;left:150px;width:740px;top:1394px;height:44px;display:flex;align-items:center;justify-content:center;gap:34px;
+    font-weight:700;font-size:27px;color:rgba(255,255,255,.88);text-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap;">
+    <span style="display:flex;align-items:center;gap:10px;">
+      <svg width="34" height="34" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#fff"/></svg>
+      @syaliana_soffian</span>
+    <span style="width:2px;height:28px;background:rgba(255,255,255,.4);"></span>
+    <span style="display:flex;align-items:center;gap:10px;">
+      <svg width="34" height="34" viewBox="0 0 24 24"><path d="M14 3v11.5a3.7 3.7 0 1 1-3.7-3.7" fill="none" stroke="#25f4ee" stroke-width="2.4" stroke-linecap="round" transform="translate(-.8 -.6)"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.7" fill="none" stroke="#25f4ee" stroke-width="2.4" stroke-linecap="round" transform="translate(-.8 -.6)"/><path d="M14 3v11.5a3.7 3.7 0 1 1-3.7-3.7" fill="none" stroke="#fe2c55" stroke-width="2.4" stroke-linecap="round" transform="translate(.8 .6)"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.7" fill="none" stroke="#fe2c55" stroke-width="2.4" stroke-linecap="round" transform="translate(.8 .6)"/><path d="M14 3v11.5a3.7 3.7 0 1 1-3.7-3.7M14 3c.4 2.6 2.2 4.4 5 4.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      @syaliana.soffian</span>
+  </div>
   <div id="guides"></div>
 </div>
 
@@ -251,7 +281,21 @@ $('recap').innerHTML = ['Had tahunan', 'Kenaikan', 'Manfaat', 'Bonus'].map((s, i
 let TL = null;
 const SC = { s1: [0, 11.0], s3: [10.9, 33.75], s4: [33.65, 47.4], s5: [47.3, 52.6] };
 
-function renderAt(t) {
+const COVER = 1.5; // seconds of cover before the explainer starts
+function renderAt(T) {
+  const c0 = $('s0'), inCover = T < COVER;
+  c0.style.display = inCover ? 'block' : 'none';
+  if (inCover) {
+    const out = eo(p(T, COVER - .35, .35));
+    c0.style.opacity = 1 - out; c0.style.transform = `scale(${1 + .08 * out})`;
+    $('c0cards').style.transform = `translateY(${Math.sin(T * 3) * 6}px)`;
+    for (const id of ['s1', 's3', 's4', 's5']) $(id).style.display = 'none';
+    $('capInner').innerHTML = ''; $('capInner').dataset.k = '';
+    return;
+  }
+  renderVideo(T - COVER);
+}
+function renderVideo(t) {
   // background drift
   $('dots').style.transform = `translate(${(t * 6) % 48}px, ${(t * 10) % 48}px)`;
 
@@ -319,7 +363,7 @@ function renderAt(t) {
     // step 2
     if (t > 15 && t < 21.5) {
       const up = $('lineUp'), L = up.getTotalLength();
-      up.style.strokeDasharray = L; up.style.strokeDashoffset = L * (1 - eio(p(t, 16.8, 2.9)));
+      up.style.strokeDasharray = L; up.style.strokeDashoffset = L * (1 - eio(p(t, 15.6, 4.1)));
       const fl = $('lineFlat'); fl.style.opacity = p(t, 19.85, .3); fl.style.clipPath = `inset(0 ${100 - 100 * eio(p(t, 19.85, .7))}% 0 0)`;
       const u = pop(t, 19.5), f = pop(t, 20.2);
       $('upTag').setAttribute('opacity', u.o); $('upTag').setAttribute('transform', `translate(0 ${u.y})`);

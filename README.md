@@ -17,7 +17,7 @@ Pipeline:
 # Medical card tips — 9:16 animated infographic (`infographic/`)
 
 Vertical (1080×1920) navy/white/gold explainer built on the full original narration
-(`build/narration.m4a`, 51.8 s, kept unedited). All graphics and subtitles sit inside the
+(`build/narration.m4a`, 51.8 s, timing kept unedited), preceded by a 1.5 s cover (total 54.1 s). Instagram/TikTok handle watermark runs the whole video at the bottom of the safe zone. All graphics and subtitles sit inside the
 TikTok / Reels safe zone (220 px top, 480 px bottom, 120 px sides) and clear the right-hand button rail
 (content column ≈ x 130–915).
 
@@ -28,6 +28,6 @@ no-claim-bonus flow) → number counters (RM160, RM1.5 juta, RM1,000) → takeaw
 Pipeline:
 1. Word timings: transcribe the narration with faster-whisper (large-v3, `language="ms"`, word timestamps) → `build/words.json`
 2. `python3 infographic/timeline.py` – subtitle pages, number tokens → `build/info_timeline.json`
-3. `python3 infographic/audio.py` – cleaned narration + soft UI SFX → `build/info_mix.wav`
+3. `python3 infographic/audio.py` – levelled narration (quiet words lifted) + ducked music bed, room tone and soft SFX at -14 LUFS → `build/info_mix.wav`
 4. `node infographic/render.js` → `build/info_noaudio.mp4` (`--stills 1,9.3 --guides` for preview frames with safe-zone overlay)
-5. `ffmpeg -i build/info_noaudio.mp4 -i build/info_mix.wav -c:v copy -c:a aac -shortest output/takaful_infographic_draft.mp4`
+5. `ffmpeg -i build/info_noaudio.mp4 -i build/info_mix.wav -c:v copy -c:a aac -shortest output/takaful_infographic_draft2.mp4`

@@ -8,7 +8,7 @@ are grouped into short subtitle pages. Writes build/info_timeline.json.
 import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DURATION = 52.6
+DURATION = 54.1  # 1.5 s cover + 52.6 s explainer
 FPS = 30
 
 # word-index ranges whose text is replaced by one display token
