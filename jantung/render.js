@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
     const fps = +(opt('--fps') || 30), dur = await page.evaluate(() => window.DUR), n = Math.round(dur * fps);
     const tmp = path.join(B, 'video_noaudio.mp4');
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
     for (let f = 0; f < n; f++) {
       await page.evaluate(t => window.renderAt(t), f / fps);
@@ -42,8 +42,8 @@ const server = http.createServer((req, res) => {
       if (f % 150 === 0) console.log(`frame ${f}/${n} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
-    const out = path.join(OUT, 'jantung_draft.mp4');
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-i', path.join(B, 'voice.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+    const out = path.join(OUT, (opt('--name') || 'jantung_final') + '.mp4');
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-i', path.join(B, 'final_mix.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out]);
     console.log('wrote', out);
   }
   await browser.close(); server.close();

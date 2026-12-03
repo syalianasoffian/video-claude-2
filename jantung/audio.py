@@ -15,6 +15,45 @@ pre = ff(['-i', os.path.join(B, 'jantung.m4a'), '-af',
           '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'])
 a = np.frombuffer(pre, dtype=np.float32).copy()
 
+# 1b) breath removal: unvoiced, low-level, non-sibilant runs (centroid < 4 kHz) are muted
+def breath_regions():
+    x = np.frombuffer(open(os.path.join(B, 'j16.wav'), 'rb').read()[44:], dtype='int16').astype(float) / 32768
+    sr, H, N = 16000, 160, 480; F = []
+    win_ = np.hanning(N); f = np.fft.rfftfreq(N, 1 / sr)
+    for i in range(0, len(x) - N, H):
+        y = x[i:i + N]; r = 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-9)
+        X = np.abs(np.fft.rfft(y * win_)); cen = (X * f).sum() / (X.sum() + 1e-9)
+        y = y - y.mean(); ac = np.correlate(y, y, 'full')[N - 1:]; v = (ac[40:230] / (ac[0] + 1e-9)).max()
+        F.append((r, cen, v))
+    F = np.array(F); pk = np.percentile(F[:, 0], 95)
+    seed = (F[:, 0] > -54) & (F[:, 0] < pk - 14) & (F[:, 2] < 0.4) & (F[:, 1] < 4000)
+    soft = (F[:, 0] < pk - 14) & (F[:, 2] < 0.42)          # where a breath may extend to
+    out, i = [], 0
+    while i < len(seed):
+        if seed[i]:
+            j = i
+            while j < len(seed) and seed[j]: j += 1
+            if j - i >= 8 and F[i:j, 1].mean() < 3600:
+                s0, e0 = i, j
+                while s0 > 0 and soft[s0 - 1] and i - s0 < 12: s0 -= 1
+                while e0 < len(soft) and soft[e0] and e0 - j < 12: e0 += 1
+                if F[s0:e0, 0].max() < -30 and F[s0:e0, 2].max() < .55:
+                    out.append((s0 / 100 + .01, (e0 + 3) / 100 - .02))
+            i = j
+        else: i += 1
+    return out
+BR = breath_regions()
+words_t = [(w['s'], w['e']) for seg in json.load(open(os.path.join(B, 'transcript.json'))) for w in seg['words']]
+gain_b = np.ones(len(a), dtype=np.float32); fd = int(.015 * SR)
+for s0, e0 in BR:
+    i0, i1 = int(s0 * SR), int(e0 * SR)
+    if i1 - i0 < 2 * fd: continue
+    gain_b[i0:i1] = np.minimum(gain_b[i0:i1], 0.02)
+    gain_b[i0:i0 + fd] = np.minimum(gain_b[i0:i0 + fd], np.linspace(1, .02, fd))
+    gain_b[i1 - fd:i1] = np.minimum(gain_b[i1 - fd:i1], np.linspace(.02, 1, fd))
+a = a * gain_b
+print('breaths muted:', [(round(s0, 2), round(e0 - s0, 2)) for s0, e0 in BR])
+
 # 2) word-level leveller: smooth envelope -> gain toward target, capped, gated on noise
 win = int(0.12 * SR); hop = int(0.01 * SR)
 fr = np.array([np.sqrt(np.mean(a[i:i + win] ** 2) + 1e-12) for i in range(0, len(a), hop)])
@@ -66,6 +105,7 @@ def remap(t):
 # 4) gentle compression + loudness normalisation (-14 LUFS, -1.5 dBTP), prepend cover silence
 pad = np.zeros(int(COVER * SR), dtype=np.float32)
 raw = np.concatenate([pad, a.astype(np.float32), np.zeros(int(1.2 * SR), np.float32)]).tobytes()
+# voice track (also mixed with music by jantung/mix.py)
 ff(['-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
     'acompressor=threshold=-22dB:ratio=3:attack=8:release=120:makeup=3,loudnorm=I=-14:TP=-1.5:LRA=7',
     '-ar', str(SR), '-ac', '2', os.path.join(OUT, 'voice.wav')], raw)

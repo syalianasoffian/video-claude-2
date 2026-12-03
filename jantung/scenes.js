@@ -4,6 +4,11 @@
 (async () => {
 const DATA = await (await fetch('/build/jantung/words.json')).json();
 const DUR = DATA.duration;
+// Scene timings below are authored on the v1 timeline; map current audio time -> v1 time.
+const TMAP = (await (await fetch('/jantung/timemap.json')).json()).map;
+const toV1 = t => { for (let i = 1; i < TMAP.length; i++) { const [o0, n0] = TMAP[i - 1], [o1, n1] = TMAP[i];
+  if (t <= n1) return n1 > n0 ? o0 + (o1 - o0) * (t - n0) / (n1 - n0) : o1; }
+  const [oL, nL] = TMAP[TMAP.length - 1]; return oL + (t - nL); };
 
 // ---------- helpers ----------
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -334,7 +339,7 @@ scene(48.35, 52.85, ['09', 'TAKAFUL'], r => {
 });
 
 // S10 TAKEAWAY
-scene(52.85, DUR + 1, ['10', 'INGAT'], r => {
+scene(52.85, 999, ['10', 'INGAT'], r => {
   const o = {};
   o.b1 = add(r, `<div class="dcard" style="height:100%;display:flex;align-items:center;gap:28px;padding:0 36px">
       <div style="width:90px;height:90px;flex:none">${I.cross()}</div><div style="font-weight:900;font-size:46px;line-height:1.08;color:#c9d3e8">Tak boleh jamin<br>kita takkan sakit</div></div>`, box(120, 340, 840, 210));
@@ -405,7 +410,8 @@ if (guides) {
     <div style="left:0;top:220px;width:120px;height:1220px"></div><div style="left:960px;top:220px;width:120px;height:1220px"></div>`;
 }
 let lastChip = null;
-window.renderAt = t => {
+window.renderAt = tNow => {
+  const t = toV1(tNow);
   // background drift
   $('#bg').style.transform = `translate(${Math.sin(t * .3) * 20}px,${Math.cos(t * .23) * 20}px)`;
   dots.forEach(d => { const y = 240 + ((d.y - 240 - t * d.sp) % 1170 + 1170) % 1170;
@@ -430,8 +436,8 @@ window.renderAt = t => {
   const ca = active && active.chip ? k(t, active.a - .12, .4, E.back) : 0;
   st($('#chip'), { o: chipO * cl((t - (active ? active.a - .12 : 0)) / .1), x: (1 - ca) * -30 });
   $('#prog').style.opacity = t < 1 ? k(t, .85, .2) : 1;
-  $('#prog i').style.width = (cl((t - 1) / (DUR - 1.6)) * 100).toFixed(2) + '%';
-  drawSubs(t);
+  $('#prog i').style.width = (cl((tNow - 1) / (DUR - 1.6)) * 100).toFixed(2) + '%';
+  drawSubs(tNow);
 };
 window.DUR = DUR; window.CHUNKS = chunks.map(c => c.map(w => w.w).join(" "));
 await document.fonts.ready;
