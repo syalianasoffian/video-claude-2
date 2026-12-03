@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Medical card infographic</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 800; src: url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 900; src: url(/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); }
+:root { --navy:#0b1f45; --navy2:#13306a; --navy3:#1d4290; --gold:#f2b632; --gold2:#ffd56b; --white:#ffffff; --mute:#9fb3d9; --red:#ff5a5f; --green:#3ddc97; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+body { font-family: Inter, sans-serif; color: var(--white); }
+#stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(1200px 900px at 50% 35%, #173a7d 0%, #0e2556 45%, #081733 100%); }
+#dots { position: absolute; inset: 0; opacity: .18;
+  background-image: radial-gradient(#6f8fd0 1.6px, transparent 1.8px); background-size: 48px 48px; }
+.abs { position: absolute; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.center { display: flex; align-items: center; justify-content: center; }
+.pill { display: inline-flex; align-items: center; gap: 14px; padding: 14px 28px; border-radius: 999px;
+  background: rgba(242,182,50,.14); border: 2px solid var(--gold); color: var(--gold2);
+  font-weight: 800; font-size: 30px; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.h1 { font-weight: 900; font-size: 74px; line-height: 1.05; letter-spacing: -1.5px; text-align: center; }
+.gold { color: var(--gold); }
+.card { background: #fff; color: var(--navy); border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.panel { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12); border-radius: 36px; }
+/* captions */
+#content { position: absolute; inset: 0; transform-origin: 540px 220px; transform: translateX(-18px) scale(.93); }
+#cap { position: absolute; left: 150px; width: 740px; top: 1150px; height: 240px;
+  display: flex; align-items: center; justify-content: center; text-align: center; }
+#capInner { font-weight: 800; font-size: 64px; line-height: 1.18; letter-spacing: -.5px;
+  text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 24px rgba(0,0,0,.45); }
+#capInner span { display: inline-block; margin: 0 8px; border-radius: 12px; padding: 0 6px; }
+#capInner span.key { color: var(--gold2); }
+#capInner span.on { background: var(--gold); color: var(--navy); text-shadow: none; }
+/* safe-zone guides */
+#guides { position: absolute; inset: 0; pointer-events: none; display: none; }
+#guides div { position: absolute; background: rgba(255,0,60,.28); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="dots"></div>
+
+  <div id="content">
+  <!-- ===== S1+S2: hook + problem (two quotations) ===== -->
+  <div class="scene" id="s1">
+    <div class="abs center" style="left:120px;width:840px;top:240px;"><div class="pill" id="s1tag">
+      <svg width="34" height="34" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="#ffd56b" stroke-width="2.2"/><path d="M2 10h20" stroke="#ffd56b" stroke-width="2.2"/><path d="M15 15h4" stroke="#ffd56b" stroke-width="2.2"/></svg>
+      Tips Medical Card</div></div>
+    <div class="abs h1" id="s1h" style="left:120px;width:840px;top:340px;">Mana satu lebih<br><span class="gold">berbaloi?</span></div>
+    <div class="abs h1" id="s1h2" style="left:120px;width:840px;top:340px;">Murah <span style="color:var(--red)">≠</span><br><span class="gold">Berbaloi</span></div>
+
+    <div class="abs center" id="hook" style="left:270px;top:560px;width:540px;height:340px;border-radius:34px;background:linear-gradient(135deg,#f2b632,#ffd56b);color:var(--navy);flex-direction:column;align-items:flex-start;padding:40px;box-shadow:0 30px 70px rgba(0,0,0,.4);">
+      <div style="font-weight:900;font-size:34px;letter-spacing:3px;">MEDICAL CARD</div>
+      <div style="width:90px;height:64px;border-radius:12px;background:rgba(11,31,69,.25);margin:30px 0;"></div>
+      <div style="font-weight:900;font-size:64px;">RM ???</div></div>
+    <!-- agents -->
+    <div class="abs" id="agA" style="left:250px;top:530px;width:160px;height:160px;"></div>
+    <div class="abs" id="agB" style="left:670px;top:530px;width:160px;height:160px;"></div>
+    <!-- quotation cards -->
+    <div class="abs card" id="qA" style="left:160px;top:700px;width:340px;height:380px;padding:30px;"></div>
+    <div class="abs card" id="qB" style="left:580px;top:700px;width:340px;height:380px;padding:30px;"></div>
+    <div class="abs center" id="vs" style="left:490px;top:840px;width:100px;height:100px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:900;font-size:40px;box-shadow:0 0 0 10px rgba(242,182,50,.25);">VS</div>
+    <!-- pointer + stop -->
+    <svg class="abs" id="hand" width="120" height="120" viewBox="0 0 64 64" style="left:0;top:0;">
+      <path d="M22 30V12a5 5 0 0 1 10 0v14l2-1a5 5 0 0 1 6 2l1 1a5 5 0 0 1 6 2 5 5 0 0 1 6 3v12c0 9-6 15-15 15h-3c-6 0-10-3-13-8l-8-12a5 5 0 0 1 8-6z" fill="#fff" stroke="#0b1f45" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="abs center" id="stop" style="left:150px;top:760px;width:360px;height:140px;">
+      <div style="transform:rotate(-8deg);border:7px solid var(--red);color:var(--red);background:rgba(255,255,255,.96);border-radius:18px;padding:10px 26px;font-weight:900;font-size:56px;letter-spacing:2px;">JANGAN!</div>
+    </div>
+    <div class="abs center" id="qmark" style="left:390px;top:720px;width:300px;height:300px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:900;font-size:210px;box-shadow:0 0 0 22px rgba(242,182,50,.22),0 0 0 44px rgba(242,182,50,.10);">?</div>
+  </div>
+
+  <!-- ===== S3: 4-point checklist ===== -->
+  <div class="scene" id="s3">
+    <div class="abs center" style="left:120px;width:840px;top:240px;"><div class="pill" id="s3tag">4 Perkara Wajib Semak</div></div>
+    <div class="abs" id="stepper" style="left:170px;top:345px;width:740px;height:90px;"></div>
+    <div class="abs panel" id="s3panel" style="left:120px;top:460px;width:840px;height:660px;overflow:hidden;">
+      <div class="abs" id="st1" style="inset:0;"></div>
+      <div class="abs" id="st2" style="inset:0;"></div>
+      <div class="abs" id="st3" style="inset:0;"></div>
+      <div class="abs" id="st4" style="inset:0;"></div>
+    </div>
+  </div>
+
+  <!-- ===== S4: the numbers ===== -->
+  <div class="scene" id="s4">
+    <div class="abs center" style="left:120px;width:840px;top:240px;"><div class="pill">Contoh Pelan Premium</div></div>
+    <div class="abs h1" id="s4h" style="left:120px;width:840px;top:330px;font-size:64px;">Apa yang kau <span class="gold">dapat</span></div>
+    <div class="abs" id="rows" style="left:120px;top:450px;width:840px;"></div>
+  </div>
+
+  <!-- ===== S5: takeaway ===== -->
+  <div class="scene" id="s5">
+    <div class="abs center" style="left:120px;width:840px;top:240px;"><div class="pill">Kesimpulan</div></div>
+    <div class="abs" id="take" style="left:120px;top:340px;width:840px;height:340px;border-radius:36px;background:var(--gold);color:var(--navy);padding:46px 50px;">
+      <div style="font-weight:900;font-size:68px;line-height:1.08;letter-spacing:-1px;">Pilih ikut <u style="text-decoration-thickness:8px;text-underline-offset:10px;">manfaat</u>,<br>bukan harga<br>paling murah.</div>
+    </div>
+    <div class="abs" id="recap" style="left:120px;top:715px;width:840px;display:flex;gap:14px;justify-content:space-between;"></div>
+    <div class="abs center" id="cta" style="left:220px;top:880px;width:640px;height:150px;border-radius:999px;background:#fff;color:var(--navy);gap:22px;font-weight:900;font-size:44px;box-shadow:0 18px 50px rgba(0,0,0,.35);">
+      <span>Quotation <span style="color:#c98a00">PERCUMA</span></span>
+      <svg id="ctaArrow" width="64" height="64" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0b1f45"/><path d="M12 6v11M7 12l5 5 5-5" stroke="#f2b632" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  </div>
+  <div id="cap"><div id="capInner"></div></div>
+  <div id="guides"></div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, d = 0.4) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.9; return x <= 0 ? 0 : x >= 1 ? 1 : 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+function tf(el, { o = 1, x = 0, y = 0, s = 1, r = 0 } = {}) {
+  el.style.opacity = o; el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+}
+// pop-in: returns {o, s, y} for an element appearing at time a
+const pop = (t, a, d = .45) => { const k = p(t, a, d); return { o: cl(k * 2.5), s: lerp(.6, 1, back(k)), y: lerp(30, 0, eo(k)) }; };
+// scene window: fade/slide in at a, out at b
+function scene(el, t, a, b, d = .4) {
+  const i = eo(p(t, a, d)), o = eo(p(t, b - d, d));
+  const vis = t >= a - .01 && t <= b + .01;
+  el.style.display = vis ? 'block' : 'none';
+  el.style.opacity = i * (1 - o);
+  el.style.transform = `translateY(${(1 - i) * 60 - o * 60}px)`;
+  return vis;
+}
+const fmt = n => n.toLocaleString('en-US');
+
+// ---------- icons ----------
+const ICON = {
+  agent: c => `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="31" fill="${c}"/><circle cx="32" cy="25" r="10" fill="#fff"/><path d="M13 54c3-11 10-16 19-16s16 5 19 16" fill="#fff"/><path d="M29 38l3 9 3-9" fill="${c}"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l8 3v6c0 5.5-3.4 9.6-8 11-4.6-1.4-8-5.5-8-11V5z" fill="#f2b632"/><path d="M8 12l3 3 5-6" stroke="#0b1f45" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#f2b632"/></svg>`,
+  person: `<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="5" r="3" fill="#f2b632"/><path d="M12 9v6M8 11h8M12 15l-3 6M12 15l3 6" stroke="#f2b632" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="18" cy="18" r="5" fill="#0b1f45" stroke="#f2b632" stroke-width="1.6"/><path d="M15.8 18h4.4" stroke="#f2b632" stroke-width="2" stroke-linecap="round"/></svg>`,
+  waiver: `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z" fill="#f2b632"/><path d="M8 8h8M8 12h5" stroke="#0b1f45" stroke-width="2" stroke-linecap="round"/><path d="M7 17L17 6" stroke="#ff5a5f" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  gift: `<svg viewBox="0 0 64 64" width="100%" height="100%"><rect x="8" y="28" width="48" height="32" rx="4" fill="#f2b632"/><rect x="29" y="28" width="6" height="32" fill="#0b1f45"/></svg>`,
+  lid: `<svg viewBox="0 0 64 30" width="100%" height="100%"><rect x="4" y="12" width="56" height="16" rx="4" fill="#ffd56b"/><rect x="29" y="12" width="6" height="16" fill="#0b1f45"/><path d="M32 12c-4-10-16-12-14-3 1 3 8 3 14 3zM32 12c4-10 16-12 14-3-1 3-8 3-14 3z" fill="#0b1f45"/></svg>`,
+  coin: `<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="11" fill="#ffd56b" stroke="#c98a00" stroke-width="2"/><text x="12" y="16" font-size="10" font-weight="900" text-anchor="middle" fill="#a06d00" font-family="Inter">RM</text></svg>`,
+  check: c => `<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="11" fill="${c}"/><path d="M7 12.5l3.2 3.2L17 8.8" stroke="#0b1f45" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hosp: `<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="3" y="3" width="18" height="18" rx="5" fill="#f2b632"/><path d="M12 7v10M7 12h10" stroke="#0b1f45" stroke-width="3" stroke-linecap="round"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="2" y="6" width="20" height="14" rx="3" fill="#f2b632"/><path d="M4 6l11-3 2 3" fill="#ffd56b"/><rect x="14" y="11" width="8" height="5" rx="2" fill="#0b1f45"/><circle cx="17" cy="13.5" r="1.2" fill="#f2b632"/></svg>`,
+};
+
+// ---------- build static DOM ----------
+$('agA').innerHTML = ICON.agent('#3b6fd9'); $('agB').innerHTML = ICON.agent('#2a55b0');
+const qcard = (id, label) => `
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-weight:800;font-size:24px;letter-spacing:2px;color:#5a6f99;">QUOTATION</div>
+    <div style="font-weight:900;font-size:24px;color:#fff;background:#0b1f45;border-radius:10px;padding:4px 12px;">${label}</div></div>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:14px;">
+    <div style="height:16px;width:90%;background:#e3e9f5;border-radius:8px;"></div>
+    <div style="height:16px;width:70%;background:#e3e9f5;border-radius:8px;"></div>
+    <div style="height:16px;width:80%;background:#e3e9f5;border-radius:8px;"></div></div>
+  <div style="margin-top:34px;font-weight:700;font-size:26px;color:#5a6f99;">Caruman</div>
+  <div id="${id}" style="font-weight:900;font-size:84px;letter-spacing:-2px;line-height:1;">RM0</div>`;
+$('qA').innerHTML = qcard('pA', 'A'); $('qB').innerHTML = qcard('pB', 'B');
+
+// stepper
+$('stepper').innerHTML = `<div class="abs" style="left:45px;right:45px;top:43px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;"></div>
+  <div class="abs" id="stepFill" style="left:45px;top:43px;height:6px;width:0;background:var(--gold);border-radius:3px;"></div>` +
+  [0, 1, 2, 3].map(i => `<div class="abs center" id="dot${i}" style="left:${i * 216.7}px;top:0;width:90px;height:90px;border-radius:50%;font-weight:900;font-size:40px;border:5px solid rgba(255,255,255,.3);background:#0e2556;">${i + 1}</div>`).join('');
+
+const stepHead = (n, title, sub) => `
+  <div class="abs" style="left:48px;top:40px;right:48px;">
+    <div style="font-weight:800;font-size:26px;letter-spacing:3px;color:var(--gold);">SEMAK #${n}</div>
+    <div style="font-weight:900;font-size:56px;line-height:1.08;margin-top:8px;letter-spacing:-1px;">${title}</div>
+    ${sub ? `<div style="font-weight:600;font-size:30px;color:var(--mute);margin-top:8px;">${sub}</div>` : ''}</div>`;
+
+// step 1: annual limit vs hospital bill (comparison bars)
+$('st1').innerHTML = stepHead(1, 'Had tahunan <span class="gold">(coverage)</span>', 'Berapa had perlindungan setahun?') + `
+  <div class="abs" style="left:80px;right:80px;bottom:90px;height:330px;border-bottom:4px solid rgba(255,255,255,.4);">
+    <div class="abs" id="billLine" style="left:-20px;right:-20px;top:70px;border-top:5px dashed var(--red);"></div>
+    <div class="abs" id="billTag" style="left:-10px;top:14px;font-weight:800;font-size:28px;color:var(--red);display:flex;align-items:center;gap:8px;"><span style="width:36px;height:36px;display:inline-block">${ICON.hosp}</span>Bil hospital</div>
+    <div class="abs" id="bar1" style="left:60px;bottom:0;width:190px;height:0;background:#5b7fc9;border-radius:16px 16px 0 0;"></div>
+    <div class="abs" id="bar2" style="left:410px;bottom:0;width:190px;height:0;background:var(--gold);border-radius:16px 16px 0 0;"></div>
+    <div class="abs" id="gap1" style="left:60px;width:190px;top:75px;height:0;background:repeating-linear-gradient(45deg,rgba(255,90,95,.55) 0 12px,rgba(255,90,95,.2) 12px 24px);"></div>
+    <div class="abs center" id="lab1" style="left:20px;width:270px;bottom:-56px;font-weight:800;font-size:28px;">Had rendah</div>
+    <div class="abs center" id="lab2" style="left:370px;width:270px;bottom:-56px;font-weight:800;font-size:28px;color:var(--gold2);">Had tinggi</div>
+    <div class="abs center" id="pay1" style="left:10px;width:290px;top:110px;font-weight:900;font-size:30px;color:#fff;background:var(--red);border-radius:14px;padding:8px 0;">Bayar sendiri!</div>
+    <div class="abs" id="ok2" style="left:470px;top:110px;width:72px;height:72px;">${ICON.check('#3ddc97')}</div>
+  </div>`;
+
+// step 2: contribution vs age (line chart)
+$('st2').innerHTML = stepHead(2, 'Caruman naik <span class="gold">ikut usia?</span>', '') + `
+  <svg class="abs" style="left:40px;top:210px;" width="760" height="420" viewBox="0 0 760 420">
+    <line x1="90" y1="340" x2="720" y2="340" stroke="rgba(255,255,255,.45)" stroke-width="4"/>
+    <line x1="90" y1="40" x2="90" y2="340" stroke="rgba(255,255,255,.45)" stroke-width="4"/>
+    <text x="40" y="200" fill="#9fb3d9" font-size="26" font-weight="700" transform="rotate(-90 40 200)" text-anchor="middle">Caruman (RM)</text>
+    ${[30, 40, 50, 60].map((a, i) => `<text x="${150 + i * 180}" y="385" fill="#fff" font-size="30" font-weight="800" text-anchor="middle">${a}</text>`).join('')}
+    <text x="720" y="385" fill="#9fb3d9" font-size="24" font-weight="700" text-anchor="end" dy="34">Usia</text>
+    <path id="lineFlat" d="M150 250 L690 250" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="6 18"/>
+    <path id="lineUp" d="M150 300 L330 300 L330 245 L510 245 L510 160 L690 160 L690 70" stroke="#f2b632" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="upTag"><rect x="430" y="20" width="250" height="56" rx="14" fill="#f2b632"/><text x="555" y="58" text-anchor="middle" font-size="28" font-weight="900" fill="#0b1f45">Naik ikut usia</text></g>
+    <g id="flatTag"><rect x="150" y="180" width="190" height="52" rx="14" fill="#fff"/><text x="245" y="215" text-anchor="middle" font-size="27" font-weight="900" fill="#0b1f45">Atau tidak?</text></g>
+  </svg>`;
+
+// step 3: extra benefits
+const benefit = (id, icon, name, desc) => `
+  <div class="abs" id="${id}" style="left:48px;right:48px;height:130px;display:flex;align-items:center;gap:30px;background:rgba(255,255,255,.07);border-radius:24px;padding:0 30px;">
+    <div style="width:84px;height:84px;flex:none;">${icon}</div>
+    <div><div style="font-weight:900;font-size:46px;">${name}</div><div style="font-weight:600;font-size:28px;color:var(--mute);">${desc}</div></div>
+    <div class="chk" style="margin-left:auto;width:60px;height:60px;flex:none;">${ICON.check('#f2b632')}</div></div>`;
+$('st3').innerHTML = stepHead(3, 'Ada <span class="gold">manfaat lain?</span>', '') +
+  benefit('b1', ICON.heart, 'Hibah', 'Wang tunai untuk waris') +
+  benefit('b2', ICON.person, 'TPD', 'Hilang upaya kekal') +
+  benefit('b3', ICON.waiver, 'Waiver bayaran', 'Pengecualian caruman');
+['b1', 'b2', 'b3'].forEach((id, i) => $(id).style.top = (210 + i * 148) + 'px');
+
+// step 4: no-claim bonus flow
+$('st4').innerHTML = stepHead(4, 'Bonus <span class="gold">tak claim?</span>', '') + `
+  <div class="abs center" id="f1" style="left:48px;top:250px;width:300px;height:300px;border-radius:28px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25);flex-direction:column;gap:16px;">
+    <div style="width:110px;height:110px;">${ICON.hosp}</div>
+    <div style="font-weight:900;font-size:36px;text-align:center;line-height:1.1;">Tiada<br>claim</div>
+    <div class="abs" id="f1x" style="left:95px;top:45px;width:110px;height:110px;"><svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff5a5f" stroke-width="2.4"/><path d="M5 19L19 5" stroke="#ff5a5f" stroke-width="2.4"/></svg></div></div>
+  <svg class="abs" style="left:350px;top:340px;" width="140" height="120" viewBox="0 0 140 120">
+    <path id="farrow" d="M10 60 H110" stroke="#f2b632" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path id="fhead" d="M90 30 L125 60 L90 90" stroke="#f2b632" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+  <div class="abs center" id="f2" style="left:492px;top:250px;width:300px;height:300px;border-radius:28px;background:rgba(242,182,50,.14);border:3px solid var(--gold);flex-direction:column;gap:6px;">
+    <div class="abs" style="left:80px;top:40px;width:140px;height:140px;"><div class="abs" id="giftBox" style="inset:0;">${ICON.gift}</div><div class="abs" id="giftLid" style="left:-2px;top:22px;width:144px;height:66px;">${ICON.lid}</div>
+      ${[0, 1, 2].map(i => `<div class="abs gc" style="left:${40 + i * 22}px;top:40px;width:50px;height:50px;">${ICON.coin}</div>`).join('')}</div>
+    <div style="font-weight:900;font-size:36px;color:var(--gold2);margin-top:190px;">Dapat ganjaran</div></div>`;
+
+// S4 rows
+const row = (id, icon, label, sub, tag) => `
+  <div id="${id}" style="position:relative;height:200px;margin-bottom:26px;border-radius:30px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:28px;padding:0 36px;overflow:hidden;">
+    <div style="width:96px;height:96px;flex:none;">${icon}</div>
+    <div style="flex:1;"><div style="font-weight:700;font-size:30px;color:var(--mute);">${label}</div>
+      <div style="display:flex;align-items:baseline;gap:14px;"><div class="num" style="font-weight:900;font-size:86px;letter-spacing:-2px;line-height:1.05;color:#fff;">RM0</div><div style="font-weight:800;font-size:32px;color:var(--gold2);">${sub}</div></div>
+      <div class="bar" style="height:10px;border-radius:5px;background:var(--gold);width:0;margin-top:8px;"></div></div>
+    ${tag ? `<div style="position:absolute;right:26px;top:22px;font-weight:800;font-size:22px;letter-spacing:2px;color:var(--navy);background:var(--gold);border-radius:10px;padding:4px 12px;">SEMAK #${tag}</div>` : ''}
+  </div>`;
+$('rows').innerHTML = row('r1', ICON.wallet, 'Caruman serendah', 'sahaja', 0) + row('r2', ICON.shield, 'Had tahunan', '', 1) + row('r3', ICON.gift, 'Bonus tak claim', '', 4);
+
+// S5 recap chips
+$('recap').innerHTML = ['Had tahunan', 'Kenaikan', 'Manfaat', 'Bonus'].map((s, i) => `
+  <div class="rc" style="flex:1;height:120px;border-radius:22px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+    <div style="width:46px;height:46px;">${ICON.check('#f2b632')}</div><div style="font-weight:800;font-size:24px;">${s}</div></div>`).join('');
+
+// ---------- timeline-driven render ----------
+let TL = null;
+const SC = { s1: [0, 11.0], s3: [10.9, 33.75], s4: [33.65, 47.4], s5: [47.3, 52.6] };
+
+function renderAt(t) {
+  // background drift
+  $('dots').style.transform = `translate(${(t * 6) % 48}px, ${(t * 10) % 48}px)`;
+
+  // ===== S1 / S2 =====
+  if (scene($('s1'), t, ...SC.s1)) {
+    tf($('s1tag'), pop(t, .1));
+    const hIn = pop(t, .25, .55), swap = p(t, 7.9, .35);
+    tf($('s1h'), { o: hIn.o * (1 - swap), s: hIn.s, y: hIn.y - swap * 30 });
+    tf($('s1h2'), { o: swap, s: lerp(.8, 1, back(swap)), y: (1 - swap) * 30 });
+    { const a = pop(t, .05, .5), out = eo(p(t, 1.0, .45));
+      tf($('hook'), { o: a.o * (1 - out), s: a.s * (1 - .5 * out) * (1 + .03 * Math.sin(t * 8)), y: a.y + out * 120, r: lerp(-6, 0, eo(p(t, .05, .6))) }); }
+    tf($('agA'), pop(t, 1.1)); tf($('agB'), pop(t, 1.35));
+    const dim = eo(p(t, 9.9, .4));
+    for (const [q, a] of [['qA', 2.35], ['qB', 2.6]]) {
+      const k = eo(p(t, a, .55));
+      tf($(q), { o: cl(k * 2) * (1 - dim * .6), y: lerp(-120, 0, k), s: lerp(.4, 1, k) * (1 - dim * .06) });
+    }
+    $('pA').textContent = 'RM' + Math.round(100 * eo(p(t, 4.12, .9)));
+    $('pB').textContent = 'RM' + Math.round(180 * eo(p(t, 5.84, 1.0)));
+    const hiA = p(t, 4.12, .3) * (1 - p(t, 5.84, .3)), hiB = p(t, 5.84, .3) * (1 - p(t, 7.4, .3));
+    $('qA').style.boxShadow = `0 24px 60px rgba(0,0,0,.35), 0 0 0 ${10 * hiA}px rgba(242,182,50,.9)`;
+    $('qB').style.boxShadow = `0 24px 60px rgba(0,0,0,.35), 0 0 0 ${10 * hiB}px rgba(242,182,50,.9)`;
+    tf($('vs'), { ...pop(t, 5.2), o: pop(t, 5.2).o * (1 - dim) });
+    // hand reaches for RM100 card, then the stamp
+    const hk = eio(p(t, 7.6, .9)), stopK = p(t, 8.75, .35);
+    tf($('hand'), { o: cl(p(t, 7.55, .2)) * (1 - p(t, 9.0, .3)), x: lerp(600, 400, hk), y: lerp(1250, 1000, hk), r: lerp(-10, -25, hk) });
+    tf($('stop'), { o: cl(stopK * 3) * (1 - dim), s: lerp(2.2, 1, eo(stopK)) });
+    const qk = p(t, 9.95, .5);
+    tf($('qmark'), { o: cl(qk * 2), s: lerp(.3, 1, back(qk)) * (1 + .04 * Math.sin(t * 6) * qk), r: lerp(-20, 0, eo(qk)) });
+  }
+
+  // ===== S3 checklist =====
+  if (scene($('s3'), t, ...SC.s3)) {
+    tf($('s3tag'), pop(t, 11.0));
+    const starts = [11.0, 15.1, 20.85, 26.75], ends = [15.1, 20.85, 26.75, 99];
+    let active = starts.filter(s => t >= s).length - 1;
+    for (let i = 0; i < 4; i++) {
+      const d = $('dot' + i), on = i === active, done = i < active;
+      const k = p(t, starts[i], .35);
+      d.style.background = on || done ? 'var(--gold)' : '#0e2556';
+      d.style.color = on || done ? 'var(--navy)' : '#fff';
+      d.style.borderColor = on || done ? 'var(--gold)' : 'rgba(255,255,255,.3)';
+      d.innerHTML = done ? `<div style="width:60px;height:60px">${ICON.check('#f2b632')}</div>` : String(i + 1);
+      tf(d, { s: on ? lerp(1, 1.15, back(k)) : 1, ...(t < 11.2 ? pop(t, 11.05 + i * .08) : {}) });
+    }
+    const fillTo = (active + Math.min(1, (t - starts[active]) / (ends[active] - starts[active]))) / 3;
+    $('stepFill').style.width = (650 * cl(fillTo)) + 'px';
+    tf($('s3panel'), pop(t, 11.15, .5));
+    for (let i = 0; i < 4; i++) {
+      const el = $('st' + (i + 1)), kin = eo(p(t, starts[i], .5)), kout = eo(p(t, ends[i] - .1, .5));
+      el.style.display = t >= starts[i] - .01 && t <= ends[i] + .5 ? 'block' : 'none';
+      tf(el, { o: cl(kin * 2) * (1 - kout), x: i === 0 ? -kout * 840 : lerp(840, 0, kin) - kout * 840 });
+    }
+    // step 1
+    if (t < 15.7) {
+      const b = eo(p(t, 12.3, .9)), b2 = eo(p(t, 12.6, 1.0));
+      $('bar1').style.height = 150 * b + 'px'; $('bar2').style.height = 300 * b2 + 'px';
+      const bl = p(t, 11.8, .5);
+      $('billLine').style.opacity = bl; $('billLine').style.clipPath = `inset(0 ${100 - bl * 100}% 0 0)`;
+      tf($('billTag'), pop(t, 11.9));
+      $('gap1').style.height = 105 * eo(p(t, 13.3, .5)) + 'px';
+      tf($('pay1'), pop(t, 13.45)); tf($('ok2'), pop(t, 13.8));
+      tf($('lab1'), pop(t, 12.4)); tf($('lab2'), pop(t, 12.7));
+    }
+    // step 2
+    if (t > 15 && t < 21.5) {
+      const up = $('lineUp'), L = up.getTotalLength();
+      up.style.strokeDasharray = L; up.style.strokeDashoffset = L * (1 - eio(p(t, 16.8, 2.9)));
+      const fl = $('lineFlat'); fl.style.opacity = p(t, 19.85, .3); fl.style.clipPath = `inset(0 ${100 - 100 * eio(p(t, 19.85, .7))}% 0 0)`;
+      const u = pop(t, 19.5), f = pop(t, 20.2);
+      $('upTag').setAttribute('opacity', u.o); $('upTag').setAttribute('transform', `translate(0 ${u.y})`);
+      $('flatTag').setAttribute('opacity', f.o); $('flatTag').setAttribute('transform', `translate(0 ${f.y})`);
+    }
+    // step 3
+    if (t > 20.7 && t < 27.4) {
+      [['b1', 23.6], ['b2', 24.2], ['b3', 25.4]].forEach(([id, a]) => {
+        const k = eo(p(t, a, .45)); tf($(id), { o: k, x: lerp(120, 0, k) });
+        tf($(id).querySelector('.chk'), pop(t, a + .35));
+      });
+    }
+    // step 4
+    if (t > 26.6) {
+      tf($('f1'), pop(t, 28.6)); tf($('f1x'), { ...pop(t, 29.8), r: 0 });
+      const a = eo(p(t, 30.15, .45));
+      $('farrow').style.strokeDasharray = 100; $('farrow').style.strokeDashoffset = 100 * (1 - a);
+      $('fhead').style.opacity = p(t, 30.45, .15);
+      tf($('f2'), pop(t, 30.4));
+      const lid = eo(p(t, 30.9, .5));
+      tf($('giftLid'), { y: -lid * 50, r: -lid * 18 });
+      document.querySelectorAll('.gc').forEach((c, i) => {
+        const k = p(t, 31.0 + i * .12, .7);
+        tf(c, { o: k > 0 ? 1 - p(t, 31.6 + i * .12, .4) * 0 : 0, y: -eo(k) * (70 + i * 10), x: (i - 1) * 40 * eo(k), s: .6 + .4 * eo(k) });
+      });
+    }
+  }
+
+  // ===== S4 numbers =====
+  if (scene($('s4'), t, ...SC.s4)) {
+    tf($('s4h'), pop(t, 34.0));
+    const cfg = [['r1', 36.9, 38.32, v => 'RM' + Math.round(160 * v)], ['r2', 40.1, 41.64, v => 'RM' + (1.5 * v).toFixed(1) + ' juta'],
+                 ['r3', 43.85, 46.1, v => 'RM' + fmt(Math.round(1000 * v))]];
+    cfg.forEach(([id, a, c, f]) => {
+      const el = $(id), k = eo(p(t, a, .5)), v = eo(p(t, c, 1.0));
+      tf(el, { o: k, x: lerp(-140, 0, k) });
+      el.querySelector('.num').textContent = f(v);
+      el.querySelector('.bar').style.width = (100 * v) + '%';
+      const glow = p(t, c + .9, .2) * (1 - p(t, c + 1.4, .5));
+      el.style.borderColor = `rgba(242,182,50,${.14 + .86 * Math.max(glow, v >= 1 ? .5 : 0)})`;
+    });
+  }
+
+  // ===== S5 takeaway =====
+  if (scene($('s5'), t, ...SC.s5)) {
+    tf($('take'), pop(t, 47.45, .55));
+    document.querySelectorAll('.rc').forEach((c, i) => tf(c, pop(t, 47.9 + i * .12)));
+    const c = pop(t, 48.3, .5);
+    tf($('cta'), { ...c, s: c.s * (1 + .03 * Math.sin((t - 48.3) * 7) * (t > 48.8 ? 1 : 0)) });
+    $('ctaArrow').style.transform = `translateY(${Math.abs(Math.sin(t * 5)) * 10}px)`;
+  }
+
+  // ===== captions =====
+  const cap = TL.captions.find(c => t >= c.s && t < c.e);
+  const ci = $('capInner');
+  if (!cap) { ci.innerHTML = ''; return; }
+  const key = cap.s.toFixed(2);
+  if (ci.dataset.k !== key) {
+    ci.dataset.k = key;
+    ci.innerHTML = cap.words.map(w => `<span class="${w.key ? 'key' : ''}">${w.w}</span>`).join(' ');
+  }
+  const k = p(t, cap.s, .18);
+  tf(ci, { o: cl(k * 2), y: lerp(20, 0, eo(k)), s: lerp(.92, 1, eo(k)) });
+  [...ci.children].forEach((sp, i) => sp.classList.toggle('on', t >= cap.words[i].s - .03 && t < cap.words[i].e + .02));
+}
+window.renderAt = renderAt;
+
+(async () => {
+  TL = await (await fetch('/build/info_timeline.json')).json();
+  if (location.search.includes('guides')) {
+    const g = $('guides'); g.style.display = 'block';
+    g.innerHTML = `<div style="left:0;top:0;width:1080px;height:220px"></div><div style="left:0;bottom:0;width:1080px;height:480px"></div>
+      <div style="left:0;top:220px;width:120px;height:1220px"></div><div style="right:0;top:220px;width:120px;height:1220px"></div>
+      <div style="left:900px;top:1000px;width:60px;height:440px;background:rgba(255,160,0,.3)"></div>`;
+  }
+  await document.fonts.ready;
+  renderAt(0);
+  window.ready = true;
+})();
+</script>
+</body>
+</html>
