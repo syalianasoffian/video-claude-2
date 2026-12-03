@@ -1,8 +1,8 @@
 """Hibah explainer soundtrack.
-1. Cleans the original narration (denoise, EQ, levelling so quiet words don't sink).
+1. Cleans the original narration (denoise, EQ, smooth gain riding so quiet words don't sink).
 2. Tightens long pauses ("yang terdiam") down to a short natural breath.
 3. Remaps the word timestamps onto the new timeline -> build/hibah/timeline.json
-4. Adds a 1 s cover intro hit, soft pad bed and light SFX -> build/hibah/mix.wav
+4. Adds a 1 s cover intro hit, background song (piano/pad/bass/beat, ducked gently) and light SFX -> build/hibah/mix.wav
 """
 import json, os, subprocess, wave
 import numpy as np
@@ -86,10 +86,34 @@ def remap(t):
 tight = os.path.join(B, "voice_tight.wav"); write(tight, out)
 
 # ---------- levelling: lift sunken words, even out, broadcast loudness -------
+# Smooth "riding the fader": a 120 ms loudness envelope is measured every 10 ms and
+# each speech frame is gained toward one target level (max +15 dB / -8 dB). The gain
+# curve is smoothed forward+backward (zero phase) so there is no pumping, and
+# silences are left alone so background noise is not lifted.
+def ride(x):
+    hop = int(0.01 * SR); nfr = len(x) // hop + 1
+    pw = np.array([np.mean(x[i * hop:(i + 1) * hop] ** 2) if i * hop < len(x) else 0 for i in range(nfr)]) + 1e-12
+    win = 12
+    envdb = 10 * np.log10(np.convolve(pw, np.ones(win) / win, mode="same") + 1e-12)
+    floor = np.percentile(envdb, 10)
+    speech = envdb > -54
+    print(f"ride: floor {floor:.1f} dB")
+    target = np.percentile(envdb[speech], 70)
+    g = np.where(speech, np.clip(target - envdb, -6, 16), 0.0)
+    a = 1 - np.exp(-1 / 3)                       # ~30 ms smoothing at 10 ms frames
+    for direction in (1, -1):
+        idx = range(nfr) if direction == 1 else range(nfr - 1, -1, -1)
+        acc = 0.0; out = np.empty(nfr)
+        for i in idx: acc += a * (g[i] - acc); out[i] = acc
+        g = out
+    gain = np.interp(np.arange(len(x)), np.arange(nfr) * hop + hop / 2, 10 ** (g / 20))
+    return x * gain
+
+
+rode = os.path.join(B, "voice_rode.wav"); write(rode, ride(read(tight)))
 clean = os.path.join(B, "voice_clean.wav")
-ff(tight, clean, "dynaudnorm=f=120:g=9:p=0.9:m=12,"
-                 "acompressor=threshold=-22dB:ratio=3.5:attack=4:release=90:makeup=3,"
-                 "alimiter=limit=0.89,loudnorm=I=-14:TP=-1.5:LRA=6")
+ff(rode, clean, "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=2,"
+                "alimiter=limit=0.89,loudnorm=I=-14:TP=-1.5:LRA=5")
 voice = read(clean)
 
 # ---------- 3. subtitles (corrected transcript, remapped timing) ------------
@@ -148,31 +172,91 @@ def env(n, a, r):
     return e
 
 
-# soft pad: Dm - Bb - F - C  (2 bars each ~4s), warm sines, slow attack
-chords = [[146.8, 174.6, 220.0], [116.5, 146.8, 174.6], [130.8, 174.6, 220.0], [130.8, 164.8, 196.0]]
-pad = np.zeros(N); L = 4.0
-for ci in range(int(dur / L) + 1):
-    s = int(ci * L * SR); n = min(int((L + 1.5) * SR), N - s)
-    if n <= 0: break
-    tt = np.arange(n) / SR
-    tone = sum(np.sin(2 * np.pi * f * tt + p) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)
-               for f, p in zip(chords[ci % 4], (0, 1, 2)))
-    pad[s:s + n] += tone * env(n, 1.2, 1.5)
-pad /= np.abs(pad).max()
-# gentle pulse (plucked) on the beat at 100 bpm, quiet
-pl = np.zeros(N); beat = 60 / 100
-notes = [293.7, 349.2, 440.0, 349.2]
-for bi in range(int(dur / beat)):
-    s = int(bi * beat * SR); n = min(int(0.5 * SR), N - s); tt = np.arange(n) / SR
-    pl[s:s + n] += np.sin(2 * np.pi * notes[bi % 4] * 2 * tt) * np.exp(-tt * 9) * (0.6 if bi % 2 else 1)
-pl /= np.abs(pl).max()
-music = pad * 0.09 + pl * 0.035
-# duck under the voice
-venv = np.convolve(np.abs(vo), np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
-duck = 1 - 0.45 * np.clip(venv / 0.05, 0, 1)
-music *= duck
-music *= env(N, 0.05, 1.5)
-music[:int(COVER * SR)] *= 0.4
+# ---- background song: warm piano + pad + bass + soft beat, 88 bpm ----------
+# F - C - Dm - Bb (hopeful), arranged to follow the story:
+#   intro/problem: piano + pad | risk ("Tapi"): stripped back | solution ("Sebab itu"): full beat
+def hz(m): return 440 * 2 ** ((m - 69) / 12)
+BPM = 88; beat = 60 / BPM; bar = 4 * beat
+prog = [[53, 57, 60, 65], [48, 55, 60, 64], [50, 57, 62, 65], [46, 53, 58, 62]]   # MIDI voicings
+t_risk = W[find("tapi")]["s"]; t_sol = W[find("sebab", find("tapi"))]["s"]; t_end = W[-1]["e"]
+
+
+def note(f, d, kind):
+    n = int(d * SR); tt = np.arange(n) / SR
+    if kind == "piano":
+        y = sum(np.sin(2 * np.pi * f * h * tt * (1 + 0.0004 * h)) * a * np.exp(-tt * (2.2 + h * 1.3))
+                for h, a in [(1, 1), (2, .45), (3, .2), (4, .1), (5, .05)])
+        y *= 1 - np.exp(-tt * 400)
+    elif kind == "pad":
+        y = sum(np.sin(2 * np.pi * f * h * tt + h) / h ** 1.6 for h in range(1, 6))
+        y += sum(np.sin(2 * np.pi * f * 1.004 * h * tt) / h ** 1.6 for h in range(1, 4)) * .6
+        y *= env(n, 0.6, 0.9)
+    elif kind == "bass":
+        y = (np.sin(2 * np.pi * f * tt) + .25 * np.sin(4 * np.pi * f * tt)) * np.exp(-tt * 1.8) * (1 - np.exp(-tt * 300))
+    return y
+
+
+def lowpass(x, fc):
+    k = 1 - np.exp(-2 * np.pi * fc / SR)
+    from scipy.signal import lfilter
+    return lfilter([k], [1, k - 1], x)
+
+
+piano = np.zeros(N); pad = np.zeros(N); bass = np.zeros(N); drums = np.zeros(N)
+nb = int(dur / bar) + 1
+arp = [0, 2, 1, 3, 2, 1, 3, 2]                         # 8th-note arpeggio pattern
+for b in range(nb):
+    ch = prog[b % 4]; t0 = b * bar
+    sp = int(t0 * SR)
+    if sp >= N: break
+    for i, ix in enumerate(arp):                        # piano arpeggio (8ths)
+        at = t0 + i * beat / 2
+        if at >= dur: break
+        vel = .55 if i % 2 else .8
+        if t_risk <= at < t_sol and i % 2: continue     # sparser during the risk part
+        y = note(hz(ch[ix] + 12), 1.6, "piano") * vel
+        s0 = int(at * SR); n = min(len(y), N - s0); piano[s0:s0 + n] += y[:n]
+    for m in ch[:3]:                                     # pad chord
+        y = note(hz(m), bar + .8, "pad"); n = min(len(y), N - sp); pad[sp:sp + n] += y[:n] * .35
+    if not (t_risk <= t0 < t_sol):                      # bass on 1 and 3
+        for k in (0, 2):
+            at = t0 + k * beat; y = note(hz(ch[0] - 12), beat * 2, "bass")
+            s0 = int(at * SR); n = min(len(y), max(0, N - s0)); bass[s0:s0 + n] += y[:n]
+    if t0 >= t_sol - .01 and t0 < t_end:               # soft beat once the solution arrives
+        for k in range(8):
+            at = t0 + k * beat / 2; s0 = int(at * SR)
+            if k in (0, 4, 5):
+                n = int(.35 * SR); tt = np.arange(n) / SR
+                y = np.sin(2 * np.pi * np.cumsum(45 + 90 * np.exp(-tt * 30)) / SR) * np.exp(-tt * 9)
+                n = min(n, N - s0); drums[s0:s0 + n] += y[:n] * .9
+            n = int(.06 * SR); y = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 70)
+            y = y - lowpass(y, 6000)
+            n = min(n, max(0, N - s0)); drums[s0:s0 + n] += y[:n] * (.18 if k % 2 else .1)
+            if k in (2, 6):                              # soft clap
+                n = int(.15 * SR); y = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 25)
+                y = lowpass(y, 2500) - lowpass(y, 900); n = min(n, max(0, N - s0)); drums[s0:s0 + n] += y[:n] * .5
+
+
+def norm(x): return x / (np.abs(x).max() + 1e-9)
+# carve room for the voice: piano/pad kept below ~2.2 kHz
+piano = lowpass(norm(piano), 2200); pad = lowpass(norm(pad), 1500)
+music = norm(piano) * .55 + norm(pad) * .35 + norm(bass) * .45 + norm(drums) * .3
+music[int(t_end * SR):] *= np.linspace(1, 0, N - int(t_end * SR)) ** .5   # outro tail
+music = norm(music) * 0.35                                                  # bed ~14 dB under the voice
+
+# gentle, slow sidechain: -5 dB under speech, 120 ms attack, 600 ms release (no pumping)
+hop = int(0.01 * SR); nfr = N // hop + 1
+vfr = np.array([np.sqrt(np.mean(vo[i * hop:(i + 1) * hop] ** 2)) if i * hop < N else 0 for i in range(nfr)])
+tgt = np.where(20 * np.log10(vfr + 1e-9) > -40, 10 ** (-5 / 20), 1.0)
+gg = np.empty(nfr); acc = 1.0
+for i in range(nfr):
+    c = 1 - np.exp(-1 / (12 if tgt[i] < acc else 60)); acc += c * (tgt[i] - acc); gg[i] = acc
+music *= np.interp(np.arange(N), np.arange(nfr) * hop, gg)
+def _db(x): return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+sl = slice(int(COVER * SR), int(t_end * SR))
+print(f"voice {_db(vo[sl]):.1f} dB  music {_db(music[sl]):.1f} dB  (music sits {_db(vo[sl]) - _db(music[sl]):.1f} dB under the voice)")
+music *= env(N, 0.05, 0.3)
+music[:int(COVER * SR)] *= 0.6
 
 
 def put(x, at, g=1.0, pan=0.0):
