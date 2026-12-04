@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   page.on('console', m => console.log('[page]', m.text())); page.on('pageerror', e => console.log('[err]', e.message));
   await page.goto(`http://localhost:${PORT}/medical-card/index.html` + (args.includes('--guides') ? '?guides=1' : ''));
   await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
-  const stills = opt('--stills'), FPS = 30, DUR = 31;
+  const stills = opt('--stills'), FPS = 30, DUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'build/mc/timemap.json'))).dur;
   if (stills) {
     const dir = path.join(ROOT, 'build/mc/stills'); fs.mkdirSync(dir, { recursive: true });
     for (const s of stills.split(',').map(Number)) {

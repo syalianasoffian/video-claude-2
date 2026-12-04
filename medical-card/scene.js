@@ -14,16 +14,21 @@ const $ = id => document.getElementById(id);
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const fmt = n => 'RM' + Math.round(n).toLocaleString('en-US');
 
-const W = 1080, H = 1920, FPS = 30, COVER = 1.0, DUR = 31.0;
-const O = s => s + COVER;               // raw-footage seconds -> output seconds
+const TM = await (await fetch('/build/mc/timemap.json')).json();   // from vo_align.py
+const W = 1080, H = 1920, FPS = 30, COVER = TM.cover, DUR = TM.dur;
+// piecewise-linear maps between raw-footage seconds and new-timeline seconds (excl. cover)
+const pl = (xs, ys, x) => { if (x <= xs[0]) return ys[0] + (x - xs[0]); for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return lerp(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1])); return ys[ys.length - 1] + (x - xs[xs.length - 1]); };
+const O = s => pl(TM.wordRaw, TM.wordNew, s) + COVER;        // cue at a spoken word -> output seconds
+const F = s => pl(TM.footRaw, TM.footNew, s) + COVER;        // footage event (hard cut) -> output seconds
+const rawAt = t => pl(TM.footNew, TM.footRaw, t - COVER);    // output seconds -> raw footage seconds
 const guides = new URLSearchParams(location.search).has('guides');
 if (guides) $('guides').style.display = 'block';
 
 // ---------- key cues (output seconds) ----------
 const C = {
   peguam: O(.66), card: O(3.5), juta: O(4.64), caruman: O(6.54), rm217: O(7.28),
-  cut1: O(10.0), menarik: O(10.38), tanpa: O(11.3), ganjaran: O(13.46), cut2: O(14.95), vaks: O(16.28),
-  cut3: O(17.0), periksa: O(17.36), banyak: O(18.74), cut4: O(20.0), lengkap: O(20.14), kehamilan: O(21.26),
+  cut1: F(10.0), menarik: O(10.38), tanpa: O(11.3), ganjaran: O(13.46), cut2: F(14.95), vaks: O(16.28),
+  cut3: F(17.0), periksa: O(17.36), banyak: O(18.74), cut4: F(20.0), lengkap: O(20.14), kehamilan: O(21.26),
   hibah: O(22.88), hilang: O(23.56), n15: O(25.06), berminat: O(27.4), klik: O(28.24), end: DUR,
 };
 
@@ -243,9 +248,9 @@ function showObj(h, t, a, b, { spinRate = .6, bob = .08, tiltX = 0, fromX = 0, f
 // ---------- DOM ----------
 const frame = $('frame'), bframe = $('bframe'), cam = $('cam'), blurcam = $('blurcam');
 const pad = n => String(n).padStart(4, '0');
-const fidx = t => clamp(Math.round((t - COVER) * FPS) + 1, 1, 900);
+const fidx = t => clamp(Math.round(rawAt(t) * 60) + 1, 1, 1800);
 async function setFrame(i) {
-  const src = `/build/mc/frames/${pad(i)}.jpg`, bsrc = `/build/mc/blur/${pad(i)}.jpg`;
+  const src = `/build/mc/frames60/${pad(i)}.jpg`, bsrc = `/build/mc/blur60/${pad(i)}.jpg`;
   if (frame.dataset.i == i) return; frame.dataset.i = i;
   frame.src = src; bframe.src = bsrc; await Promise.all([frame.decode(), bframe.decode()]);
 }
@@ -275,7 +280,7 @@ const pop = (el, t, a, dur = .45) => { const k = P(t, a, a + dur); el.style.opac
   el.style.transform = `translateY(${(1 - outExpo(k)) * 26}px) scale(${.85 + .15 * outBack(k, 2)})`; el.style.filter = k < 1 ? `blur(${(1 - k) * 6}px)` : 'none'; return k; };
 
 // captions
-const WORDS = await (await fetch('/medical-card/words.json')).json();
+const WORDS = TM.words;
 const merged = []; for (const w of WORDS) { if (w[2].startsWith(',') && merged.length) { merged[merged.length - 1][1] = w[1]; merged[merged.length - 1][2] += w[2]; } else merged.push([...w]); }
 const KEYS = /^(peguam|30|tahun|medical|card|RM3|juta|RM217|sebulan|tanpa|tuntutan|ganjaran|RM2,500|vaksinasi|pemeriksaan|kesihatan|komplikasi|kehamilan|hibah|hilang|upaya|kekal|15|jenis|rawatan|lanjutan|Berminat\?|daftar|sekarang)/i;
 const BREAKS = [0, 'memilih', 'sehingga', 'Carumannya', 'Lebih', 'anda', 'ganjaran', 'untuk', 'pemeriksaan', 'Lengkap', 'komplikasi', 'hibah,', 'serta', 'Berminat?', 'Klik'];
@@ -338,7 +343,7 @@ function camAt(t) {
 
 // ---------- main ----------
 window.renderAt = async (t) => {
-  await setFrame(t < COVER ? fidx(COVER + 1.25) : fidx(t));
+  await setFrame(t < COVER ? 76 : fidx(t));
   const c = camAt(t);
   const tf = `translate(${c.dx}px,${c.sh + c.dy}px) translate(540px,600px) scale(${c.w}) rotate(${c.rot}deg) translate(-540px,-600px) translate(540px,0) scale(${c.s}) translate(-540px,0)`;
   cam.style.transform = tf; blurcam.style.transform = tf;

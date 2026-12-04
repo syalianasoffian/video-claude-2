@@ -13,3 +13,10 @@ Pipeline (raw video at `build/mc/raw.mp4`):
 5. `ffmpeg -i build/mc/video_noaudio.mp4 -i build/mc/mix.wav -c:v copy -c:a aac -b:a 192k -movflags +faststart output/medical_card_draft.mp4`
 
 `words.json` – word timestamps of the voice-over (faster-whisper, Malay) used for captions and cue timing.
+
+## Own voice-over (final)
+- `build/mc/vo_user.m4a` – the user's recording; `medical-card/vo_words.json` – its word timestamps (faster-whisper).
+- `python3 medical-card/vo_align.py` – processes the VO (1.1× tempo), places sentences, writes `build/mc/vo_aligned.wav`
+  and `build/mc/timemap.json` (copy kept in `medical-card/timemap.json`). Footage is remapped per sentence
+  (60 fps frames → smooth slow motion), graphic cues per word. Then run `audio.py` and `render.js` as before.
+- `prep.sh` now extracts 60 fps frames (`frames60/`, `blur60/`).

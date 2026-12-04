@@ -1,11 +1,17 @@
-"""Soundtrack: isolated original voice (demucs) delayed by the 1 s cover + synthesized
+"""Soundtrack: the user's own voice-over aligned by vo_align.py (after the 1 s cover) + synthesized
 corporate-cinematic music bed (ducked under voice) + transition SFX. -> build/mc/mix.wav"""
-import os, subprocess, wave
+import json, os, subprocess, wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build", "mc")
-SR, DUR, COVER = 48000, 31.0, 1.0
+TM = json.load(open(os.path.join(B, "timemap.json")))
+SR, DUR, COVER = 48000, TM["dur"], TM["cover"]
+
+
+def pl(xs, ys, x): return float(np.interp(x, xs, ys))
+def O(raw): return pl(TM["wordRaw"], TM["wordNew"], raw) + COVER   # spoken-word cue
+def F(raw): return pl(TM["footRaw"], TM["footNew"], raw) + COVER   # footage cut
 N = int(DUR * SR)
 rng = np.random.default_rng(3)
 t_all = np.arange(N) / SR
@@ -83,7 +89,8 @@ music = lp1(music, 9000)
 
 # ---------- voice + ducking ----------
 voice = np.zeros(N)
-v = read(os.path.join(B, "sep/htdemucs/orig/vocals.wav"))
+w_ = wave.open(os.path.join(B, "vo_aligned.wav"))
+v = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32) / 32768
 place(voice, v, COVER)
 envv = np.abs(voice); envv = lp1(lp1(envv, 6), 6); envv /= envv.max()
 duck = 1 - .55 * np.clip(envv * 6, 0, 1)
@@ -111,9 +118,9 @@ def riser(d=.9):
 place(sfx, impact(), 0.0, .7)
 place(sfx, shimmer(), 0.05, .6)
 place(sfx, riser(), .15, .6)
-for c in [COVER, 11.0, 15.95, 18.0, 21.0]:
+for c in [COVER, F(10.0), F(14.95), F(17.0), F(20.0)]:
     place(sfx, whoosh(), c - .35, .5)
-for c in [5.64, 8.28, 14.46, 26.06, 29.24]:
+for c in [O(4.64), O(7.28), O(13.46), O(25.06), O(28.24)]:
     place(sfx, shimmer(), c, .45)
 
 mix = voice * .95 + music * .2 + sfx * .35
