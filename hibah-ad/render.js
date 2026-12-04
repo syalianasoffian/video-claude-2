@@ -36,12 +36,12 @@ const server = http.createServer((req, res) => {
     const out = opt('--out') || path.join(ROOT, 'build/video_noaudio.mp4');
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', out],
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', out],
       { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round((to - from) * FPS), t0 = Date.now();
     for (let f = 0; f < n; f++) {
       await page.evaluate(t => window.renderAt(t), from + f / FPS);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 93 });
+      const buf = await page.screenshot({ type: 'jpeg', quality: 97 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (f % 60 === 0) console.log(`frame ${f}/${n}  ${((Date.now() - t0) / 1000 / (f + 1)).toFixed(2)}s/frame`);
     }
