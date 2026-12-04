@@ -93,14 +93,14 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 #s3 .sep { position: absolute; left: 270px; width: 300px; top: 485px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold2), transparent); }
 
 /* S4 family + hutang */
-#s4 { left: 120px; width: 840px; top: 420px; height: 1020px; }
+#s4 { left: 120px; width: 840px; top: 400px; height: 1020px; }
 #s4 .a { position: absolute; left: 0; width: 840px; top: 0; text-align: center; font-family: P; font-style: italic; font-weight: 700; font-size: 84px; }
 #s4 .fam { position: absolute; left: 330px; top: 130px; width: 180px; height: 180px; }
 #s4 .fam svg { width: 104px; height: 104px; }
 #s4 .b { position: absolute; left: 0; width: 840px; top: 340px; text-align: center; font-weight: 700; font-size: 54px; line-height: 1.25; color: #f6eaea; }
 #s4 .c { position: absolute; left: 0; width: 840px; top: 480px; text-align: center; font-weight: 900; font-size: 92px; line-height: 1.05; }
-#s4 .debts { position: absolute; left: 60px; width: 720px; top: 720px; height: 230px; display: flex; justify-content: space-between; }
-.debt { width: 210px; height: 230px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; }
+#s4 .debts { position: absolute; left: 60px; width: 720px; top: 650px; height: 200px; display: flex; justify-content: space-between; }
+.debt { width: 210px; height: 200px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; position: relative; }
 .debt svg { width: 86px; height: 86px; fill: none; stroke: var(--gold1); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .debt .lb { font-weight: 800; font-size: 32px; letter-spacing: .04em; }
 .debt .ok { position: absolute; right: -14px; top: -14px; width: 64px; height: 64px; border-radius: 50%; background: #1faa59; border: 4px solid #fff;
@@ -114,7 +114,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 #s5 .big { position: absolute; left: 0; width: 840px; top: 170px; text-align: center; line-height: 1; }
 #s5 .big .n { font-family: P; font-weight: 900; font-size: 300px; }
 #s5 .big .u { font-weight: 900; font-size: 110px; margin-left: 18px; }
-#s5 .bar { position: absolute; left: 40px; width: 760px; top: 540px; height: 120px; }
+#s5 .bar { position: absolute; left: 70px; width: 700px; top: 540px; height: 120px; }
 #s5 .track { position: absolute; left: 0; right: 0; top: 46px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.18); }
 #s5 .fill { position: absolute; left: 0; top: 46px; height: 16px; border-radius: 8px; background: linear-gradient(90deg, var(--red), var(--gold2)); box-shadow: 0 0 24px rgba(242,201,107,.7); }
 #s5 .tk { position: absolute; top: 40px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #2a0509; border: 3px solid rgba(255,255,255,.4); }
@@ -123,7 +123,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 #s5 .c { position: absolute; left: 0; width: 840px; top: 800px; text-align: center; font-weight: 600; font-size: 40px; color: #f1dede; }
 
 /* S6 benefits */
-#s6 { left: 120px; width: 840px; top: 380px; height: 1060px; }
+#s6 { left: 120px; width: 840px; top: 350px; height: 1060px; }
 #s6 .h { position: absolute; left: 0; width: 840px; top: 0; text-align: center; font-weight: 800; font-size: 40px; letter-spacing: .22em; color: var(--gold1); }
 #s6 .h b { display: block; margin: 16px auto 0; width: 120px; height: 4px; border-radius: 2px; background: var(--gold2); }
 .row { position: absolute; left: 0; width: 840px; height: 196px; padding: 0 30px 0 26px; display: flex; align-items: center; gap: 24px; }
@@ -150,9 +150,13 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 #s7 .b { position: absolute; left: 0; width: 840px; top: 340px; text-align: center; font-weight: 700; font-size: 58px; color: #f6eaea; }
 #s7 .c { position: absolute; left: 0; width: 840px; top: 410px; text-align: center; font-weight: 900; font-size: 104px; line-height: 1.08; }
 #s7 .d { position: absolute; left: 60px; width: 720px; top: 700px; text-align: center; font-weight: 600; font-size: 38px; line-height: 1.35; color: #f1dede; }
-#s7 .arrows { position: absolute; left: 380px; top: 860px; width: 80px; height: 110px; }
-#s7 .arrows svg { width: 80px; height: 110px; fill: none; stroke: var(--gold2); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+#s7 .arrows { position: absolute; left: 385px; top: 790px; width: 70px; height: 90px; }
+#s7 .arrows svg { width: 70px; height: 90px; fill: none; stroke: var(--gold2); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 
+/* disclaimer (persistent, bottom of safe zone) */
+#disc { left: 120px; width: 840px; top: 1362px; height: 76px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  padding: 0 22px; background: rgba(10,6,8,.62); border: 1px solid rgba(242,201,107,.35);
+  font-weight: 600; font-size: 23px; line-height: 1.3; text-align: center; color: rgba(255,255,255,.92); text-shadow: none; }
 /* transition streak */
 #streak { left: -400px; top: 0; width: 260px; height: 1920px; background: linear-gradient(90deg, transparent, rgba(255,230,170,.55), rgba(255,250,235,.9), rgba(255,230,170,.55), transparent);
   transform: skewX(-14deg); mix-blend-mode: screen; opacity: 0; filter: blur(6px); }
@@ -213,7 +217,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S4 FAMILY / HUTANG -->
   <div id="s4" class="abs">
-    <div class="bgp" style="left:0;top:-50px;width:840px;height:1060px"></div>
+    <div class="bgp" style="left:0;top:-50px;width:840px;height:950px"></div>
     <div class="a gold shadow">Apa-apa terjadi,</div>
     <div class="fam icon"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="12" cy="11.5" r="1.8"/><path d="M3 20v-5a4 4 0 0 1 8 0"/><path d="M13 15a4 4 0 0 1 8 0v5"/><path d="M9.5 20v-2.5a2.5 2.5 0 0 1 5 0V20"/></svg></div>
     <div class="b shadow">isterinya <b style="color:#fff">(surirumah)</b><br>boleh selesaikan</div>
@@ -236,21 +240,21 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S6 BENEFITS -->
   <div id="s6" class="abs">
-    <div class="bgp" style="left:0;top:-40px;width:840px;height:1050px"></div>
+    <div class="bgp" style="left:0;top:-40px;width:840px;height:990px"></div>
     <div class="h">MANFAAT PERLINDUNGAN<b></b></div>
     <div class="row card" id="r1" style="top:100px">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/><path d="M8.5 12h2l1.2-2.5 1.6 5 1.2-2.5h1.5"/></svg></div>
       <div class="tx"><div class="t1">Meninggal Dunia</div><div class="t2">Penyakit / Kemalangan</div><div class="amt gold" id="a1">RM1,000,000</div></div>
     </div>
-    <div class="row card" id="r2" style="top:320px">
+    <div class="row card" id="r2" style="top:310px">
       <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v6h5l2 6"/><path d="M12 10.5h4"/><path d="M8.5 10.8a5.5 5.5 0 1 0 6.8 7.7"/></svg></div>
       <div class="tx"><div class="t1">Hilang Upaya Kekal</div><div class="amt gold" id="a2">RM1,000,000</div></div>
     </div>
-    <div class="row card hl" id="r3" style="top:540px; height:230px">
+    <div class="row card hl" id="r3" style="top:520px; height:230px">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v9"/><path d="M4 10.8l8 4 8-4"/></svg></div>
       <div class="tx"><div class="t1">Meninggal dunia ketika menunaikan Haji / Umrah</div><div class="amt gold" id="a3">RM2,000,000</div></div>
     </div>
-    <div class="row card" id="r4" style="top:794px; height:170px">
+    <div class="row card" id="r4" style="top:770px; height:170px">
       <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9"/><path d="M12 8v13"/><path d="M12 8c-1.5-3-5-4-5-1.5S10 8 12 8c2 0 5 1 5-1.5S13.5 5 12 8z"/></svg></div>
       <div class="tx"><div class="t1">Tambahan Bonus</div><div class="amt gold" id="a4">RM50,000</div></div>
     </div>
@@ -267,6 +271,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
     <div class="arrows"><svg viewBox="0 0 40 55"><path d="M8 6l12 12 12-12"/><path d="M8 24l12 12 12-12" opacity=".7"/><path d="M8 42l12 12 12-12" opacity=".4"/></svg></div>
   </div>
 
+  <div id="disc" class="abs">*Caruman bergantung kepada umur, kesihatan &amp; pelan yang dipilih. Tertakluk kepada terma &amp; syarat serta proses underwriting.</div>
   <div id="streak" class="abs"></div>
   <div id="flash" class="abs"></div>
 </div>
@@ -309,8 +314,8 @@ const PTS = []; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) /
 for (let i = 0; i < 18; i++) { const e = document.createElement('div'); e.className = 'pt'; const r = 6 + rnd() * 14; e.style.width = e.style.height = r + 'px';
   $('#pts').appendChild(e); PTS.push({ e, x: 120 + rnd() * 840, y: rnd() * 1920, v: 18 + rnd() * 40, ph: rnd() * 6.28, a: .2 + rnd() * .4 }); }
 
-for (let i = 0; i <= 10; i++) { const tk = document.createElement('div'); tk.className = 'tk'; tk.style.left = (i * 76) + 'px'; $('#ticks').appendChild(tk);
-  if (i % 2 === 0) { const l = document.createElement('div'); l.className = 'yl'; l.style.left = (i * 76) + 'px'; l.textContent = i === 0 ? 'Hari ini' : i + ' thn'; $('#ticks').appendChild(l); } }
+for (let i = 0; i <= 10; i++) { const tk = document.createElement('div'); tk.className = 'tk'; tk.style.left = (i * 70) + 'px'; $('#ticks').appendChild(tk);
+  if (i % 2 === 0) { const l = document.createElement('div'); l.className = 'yl'; l.style.left = (i * 70) + 'px'; l.textContent = i === 0 ? 'Hari ini' : i + ' thn'; $('#ticks').appendChild(l); } }
 
 window.renderAt = async function (t) {
   const f = Math.min(749, Math.floor(t * 30 + 1e-6));
@@ -382,7 +387,7 @@ window.renderAt = async function (t) {
     const k = ease(P(t, a + .45, a + 1.6));
     $('#yrN').textContent = Math.max(1, Math.round(10 * k));
     ent($('#s5 .bar'), t, a + .35, { dy: 40, out: o });
-    $('#yrFill').style.width = (760 * k) + 'px';
+    $('#yrFill').style.width = (700 * k) + 'px';
     document.querySelectorAll('#s5 .tk').forEach((e, i) => e.classList.toggle('on', k * 10 >= i - .01 && t > a + .45));
   }
   if (show('s6', t)) {
@@ -407,7 +412,7 @@ window.renderAt = async function (t) {
     if (on) $('#btn').style.transform = `scale(${1 + .035 * Math.sin(Math.PI * clamp(pk * 2))})`;
     ent($('#s7 .b'), t, a + .55);
     ent($('#s7 .c'), t, a + .7, { sc: 1.15, dy: 30 });
-    const ar = $('#s7 .arrows'); ent(ar, t, a + 1.3, { dy: -30 }); if (t > a + 1.8) ar.style.transform = `translateY(${Math.abs(Math.sin((t - a) * 3.2)) * 22}px)`;
+    const ar = $('#s7 .arrows'); ent(ar, t, a + 1.3, { dy: -30 }); if (t > a + 1.8) ar.style.transform = `translateY(${Math.abs(Math.sin((t - a) * 3.2)) * 14}px)`;
   }
 };
 window.ready = true;

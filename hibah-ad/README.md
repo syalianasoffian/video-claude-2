@@ -1,4 +1,4 @@
-# Hibah Sejuta — Meta Ads creative (9:16, 25 s) — DRAFT 2
+# Hibah Sejuta — Meta Ads creative (9:16, 25 s) — DRAFT 3
 
 Text-led premium motion-graphics ad over the client's scenic river/mosque footage
 (1080×1920, 30 fps, original colours: HLG shown SDR-compatible, only BT.2020→BT.709 primaries, no grade/filter).
@@ -27,3 +27,5 @@ python3 audio.py && ffmpeg -i build/mix_raw.wav -af loudnorm=I=-14:TP=-1.5:LRA=1
 node render.js --bg build/bg            # --stills 1.8,10.9 [--guides] for previews
 ffmpeg -i build/video_noaudio.mp4 -i build/mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart output.mp4
 ```
+
+Draft 3: persistent disclaimer at the bottom of the safe zone (y 1362–1438): "*Caruman bergantung kepada umur, kesihatan & pelan yang dipilih. Tertakluk kepada terma & syarat serta proses underwriting."
