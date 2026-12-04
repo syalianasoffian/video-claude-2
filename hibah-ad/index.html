@@ -279,7 +279,8 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 <div class="z" style="left:0;top:220px;width:120px;height:1220px"></div><div class="z" style="left:960px;top:220px;width:120px;height:1220px"></div><div class="btns"></div><div class="safe"></div></div>
 
 <script>
-const DUR = 25.0;
+const DUR = 25.0; // timeline units (scaled clock)
+const TS = 1.2;  // 25 units x 1.2 = 30 s output
 const $ = s => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const P = (t, a, b) => clamp((t - a) / (b - a));
@@ -318,7 +319,8 @@ for (let i = 0; i <= 10; i++) { const tk = document.createElement('div'); tk.cla
   if (i % 2 === 0) { const l = document.createElement('div'); l.className = 'yl'; l.style.left = (i * 70) + 'px'; l.textContent = i === 0 ? 'Hari ini' : i + ' thn'; $('#ticks').appendChild(l); } }
 
 window.renderAt = async function (t) {
-  const f = Math.min(749, Math.floor(t * 30 + 1e-6));
+  const f = Math.min(899, Math.floor(t * 30 + 1e-6));
+  t = t / TS; // slower tempo: all motion runs on a 1.2x stretched clock
   const bg = $('#bg'); const src = `/bg/${String(f + 1).padStart(4, '0')}.jpg`;
   if (!bg.src.endsWith(src)) { bg.src = src; await bg.decode(); }
   // subtle cinematic push-in (no colour change)
