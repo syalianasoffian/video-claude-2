@@ -402,6 +402,38 @@ function drawSubs(t) {
   });
 }
 
+// ---------- end card (3 s, real time) ----------
+const END_A = DUR - (DATA.endcard || 3);
+const EC = $('#endcard');
+const IC = {
+  follow: svg(`<circle cx="40" cy="32" r="18" fill="${C.navy}"/><path d="M8 88c0-20 14-32 32-32s32 12 32 32z" fill="${C.navy}"/><path d="M80 30v28M66 44h28" stroke="${C.navy}" stroke-width="10" stroke-linecap="round"/>`),
+  like: svg(`<path d="M50 90C22 68 5 51 5 32 5 17 17 7 31 7c9 0 15 5 19 11 4-6 10-11 19-11 14 0 26 10 26 25 0 19-17 36-45 58z" fill="${C.navy}"/>`),
+  share: svg(`<path d="M58 10l36 32-36 32V54C34 54 18 62 6 86c4-32 20-50 52-54z" fill="${C.navy}"/>`),
+  dm: svg(`<path d="M10 14h80a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H40L18 90V72h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="${C.gold}"/><circle cx="30" cy="43" r="6" fill="${C.navy}"/><circle cx="50" cy="43" r="6" fill="${C.navy}"/><circle cx="70" cy="43" r="6" fill="${C.navy}"/>`),
+};
+const ec = {
+  icons: ['follow', 'like', 'share'].map((key, i) =>
+    add(EC, `<div style="width:76px;height:76px;border-radius:50%;background:${C.gold};padding:18px">${IC[key]}</div>`, box(386 + i * 116, 580, 76, 76))),
+  head: add(EC, `<div style="text-align:center;font-weight:900;font-size:50px;letter-spacing:.02em">FOLLOW LIKE <span class="goldt">&amp;</span> SHARE</div>`, box(120, 685, 840, 64)),
+  line: add(EC, `<div style="height:100%;border-radius:2px;background:${C.gold}"></div>`, box(480, 770, 120, 4)),
+  ig: add(EC, `<div class="flex" style="gap:14px;height:100%;font-weight:700;font-size:34px"><span style="width:38px;height:38px">${I.ig()}</span><span>Instagram <b style="font-weight:900">@syaliana_soffian</b></span></div>`, box(120, 802, 840, 52)),
+  tt: add(EC, `<div class="flex" style="gap:14px;height:100%;font-weight:700;font-size:34px"><span style="width:38px;height:38px">${I.tt()}</span><span>TikTok <b style="font-weight:900">@syaliana.soffian</b></span></div>`, box(120, 866, 840, 52)),
+  dm: add(EC, `<div class="flex" style="height:100%;gap:14px;border-radius:999px;border:3px solid ${C.gold};background:rgba(242,184,59,.12);font-weight:800;font-size:30px;white-space:nowrap">
+      <span style="width:40px;height:40px">${IC.dm}</span><span>DM for <span class="goldt">FREE</span> Consultation for Takaful.</span></div>`, box(180, 960, 720, 80)),
+};
+function drawEnd(tn) {
+  const on = k(tn, END_A - .1, .35);
+  EC.style.opacity = on; EC.style.display = on > 0 ? 'block' : 'none';
+  if (on <= 0) return on;
+  const a = END_A;
+  ec.icons.forEach((e, i) => pop(e, tn, a + .05 + i * .12));
+  rise(ec.head, tn, a + .25, 30);
+  show(ec.line, tn, a + .4, { s: k(tn, a + .4, .4) });
+  rise(ec.ig, tn, a + .5, 30); rise(ec.tt, tn, a + .62, 30);
+  rise(ec.dm, tn, a + .8, 30);
+  return on;
+}
+
 // ---------- frame ----------
 const guides = new URLSearchParams(location.search).has('guides');
 if (guides) {
@@ -438,6 +470,9 @@ window.renderAt = tNow => {
   $('#prog').style.opacity = t < 1 ? k(t, .85, .2) : 1;
   $('#prog i').style.width = (cl((tNow - 1) / (DUR - 1.6)) * 100).toFixed(2) + '%';
   drawSubs(tNow);
+  const endOn = drawEnd(tNow);
+  if (endOn > 0) { const f = 1 - endOn; $('#scenes').style.opacity = f; $('#subs').style.opacity = f; $('#chip').style.opacity *= f; }
+  else { $('#scenes').style.opacity = 1; $('#subs').style.opacity = 1; }
 };
 window.DUR = DUR; window.CHUNKS = chunks.map(c => c.map(w => w.w).join(" "));
 await document.fonts.ready;

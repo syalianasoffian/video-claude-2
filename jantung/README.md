@@ -10,4 +10,6 @@ Pipeline (audio source `build/jantung.m4a`, transcript `build/transcript.json` f
 3. `node jantung/render.js --cover` → `output/jantung_cover.png`
 4. `node jantung/render.js` → `output/jantung_final.mp4` (1080×1920, 30 fps)
 
+Ends with a 3-s follow / like / share + "DM for FREE Consultation" card.
+
 Safe zone: x 120–960, y 220–1440 (all text, graphics, subtitles and watermark sit inside it).

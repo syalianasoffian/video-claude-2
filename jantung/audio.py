@@ -4,7 +4,7 @@ shifted by COVER seconds so they line up with the final video)."""
 import json, subprocess, numpy as np, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, 'build'); OUT = os.path.join(B, 'jantung'); os.makedirs(OUT, exist_ok=True)
-SR = 48000; COVER = 1.0
+SR = 48000; COVER = 1.0; ENDCARD = 3.0; TAIL = 0.6 + ENDCARD   # 3-s follow/CTA end card after the narration
 
 def ff(args, data=None):
     return subprocess.run(['ffmpeg', '-v', 'error', '-y'] + args, input=data, capture_output=True, check=True).stdout
@@ -104,7 +104,7 @@ def remap(t):
 
 # 4) gentle compression + loudness normalisation (-14 LUFS, -1.5 dBTP), prepend cover silence
 pad = np.zeros(int(COVER * SR), dtype=np.float32)
-raw = np.concatenate([pad, a.astype(np.float32), np.zeros(int(1.2 * SR), np.float32)]).tobytes()
+raw = np.concatenate([pad, a.astype(np.float32), np.zeros(int(TAIL * SR), np.float32)]).tobytes()
 # voice track (also mixed with music by jantung/mix.py)
 ff(['-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
     'acompressor=threshold=-22dB:ratio=3:attack=8:release=120:makeup=3,loudnorm=I=-14:TP=-1.5:LRA=7',
@@ -114,5 +114,5 @@ words = []
 for seg in json.load(open(os.path.join(B, 'transcript.json'))):
     for w in seg['words']:
         words.append({'w': w['w'].strip(), 's': round(remap(w['s']) + COVER, 3), 'e': round(remap(w['e']) + COVER, 3)})
-json.dump({'cover': COVER, 'duration': round(COVER + newt + 1.2, 3), 'words': words},
+json.dump({'cover': COVER, 'duration': round(COVER + newt + TAIL, 3), 'endcard': ENDCARD, 'words': words},
           open(os.path.join(OUT, 'words.json'), 'w'), ensure_ascii=False, indent=0)
