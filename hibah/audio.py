@@ -151,9 +151,11 @@ for a, b in zip(W, W[1:]):
     if a["w"][-1] in ".?": b["w"] = b["w"][0].upper() + b["w"][1:]
 cues = [{"s": c[0]["s"], "e": c[-1]["e"], "words": c} for c in cues]
 
-dur = COVER + len(voice) / SR + 0.9
+OUTRO = 1.0          # end card: follow / like / share + DM
+t_outro = COVER + len(voice) / SR + 0.9
+dur = t_outro + OUTRO
 key = {name: W[find(name)]["s"] for name in ["tapi", "sebab", "untuk", "so"]}
-tl = {"fps": 30, "duration": round(dur, 2), "cover": COVER, "cues": cues,
+tl = {"fps": 30, "duration": round(dur, 2), "cover": COVER, "outro": round(t_outro, 3), "cues": cues,
       "t": {w["w"].lower().strip("?,.") + f"@{i}": w["s"] for i, w in enumerate(W)}}
 json.dump(tl, open(os.path.join(B, "timeline.json"), "w"), ensure_ascii=False, indent=1)
 print("duration", dur)
@@ -294,6 +296,7 @@ def tick(d=0.03):
 
 
 put(boom(), 0.02, 0.8); put(ding(880), 0.05, 0.6)
+put(whoosh(0.5), t_outro - 0.25, 0.5); put(ding(1047, 1.0), t_outro + 0.05, 0.45)
 put(whoosh(0.55), COVER - 0.3, 0.6)
 sfx = json.load(open(os.path.join(ROOT, "hibah", "sfx.json"))) if os.path.exists(os.path.join(ROOT, "hibah", "sfx.json")) else []
 for ev in sfx:
