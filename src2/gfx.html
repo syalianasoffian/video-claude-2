@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:M;font-weight:600;src:url(../node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2)}
+@font-face{font-family:M;font-weight:700;src:url(../node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2)}
+@font-face{font-family:M;font-weight:800;src:url(../node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:M;font-weight:900;src:url(../node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:I;font-weight:500;src:url(../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:I;font-weight:600;src:url(../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:I;font-weight:700;src:url(../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2)}
+html,body{margin:0;padding:0;background:transparent;width:1080px;height:3840px;overflow:hidden}
+canvas{display:block}
+#warm{position:absolute;left:-9999px;font-family:M,I}
+</style>
+</head>
+<body>
+<canvas id="back" width="1080" height="1920"></canvas>
+<canvas id="front" width="1080" height="1920"></canvas>
+<div id="warm"><span style="font-family:M;font-weight:600">a</span><span style="font-family:M;font-weight:700">a</span><span style="font-family:M;font-weight:800">a</span><span style="font-family:M;font-weight:900">a</span><span style="font-family:I;font-weight:500">a</span><span style="font-family:I;font-weight:600">a</span><span style="font-family:I;font-weight:700">a</span></div>
+<script>
+// ---------------------------------------------------------------------------
+// Overlay renderer. draw(t) paints two transparent layers for output time t:
+//   back  = graphics that sit BEHIND the speaker (rings, floating icons, glow)
+//   front = graphics IN FRONT of the speaker (panels, subtitles, watermark)
+// Safe zone (TikTok / Reels): x 120..960, y 220..1440, lower-right kept clear.
+// ---------------------------------------------------------------------------
+const W = 1080, H = 1920;
+const SAFE = {l: 120, r: 960, t: 220, b: 1440};
+const NAVY = '#0A1E3C', NAVY2 = '#14325E', GOLD = '#D9B45A', GOLD2 = '#F3D88B', WHITE = '#FFFFFF', RED = '#E0645A';
+const HEAD = {x: 540, y: 800};          // speaker's head on screen (zoom is anchored here)
+const bctx = document.getElementById('back').getContext('2d');
+const fctx = document.getElementById('front').getContext('2d');
+let D = null;                            // injected data: words, duration, cover, end
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - clamp(x), 3);
+const eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eb = x => { x = clamp(x); const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+// visibility window: fade in over fi after t0, fade out over fo before t1
+function win(t, t0, t1, fi = .35, fo = .3) {
+  if (t < t0 || t > t1) return {a: 0, p: 0, on: false};
+  const p = clamp((t - t0) / fi), q = clamp((t1 - t) / fo);
+  return {a: Math.min(eo(p), eo(q)), p, q, on: true};
+}
+const Wd = i => D.words[i][0];           // start time of word i (main timeline)
+
+// ----------------------------------------------------------------- drawing kit
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function font(c, w, s, f = 'M') { c.font = `${w} ${s}px ${f}`; }
+function shadow(c, blur = 30, oy = 14, a = .45) { c.shadowColor = `rgba(0,8,24,${a})`; c.shadowBlur = blur; c.shadowOffsetY = oy; }
+function noShadow(c) { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
+function goldGrad(c, x0, y0, x1, y1) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, GOLD2); g.addColorStop(.55, GOLD); g.addColorStop(1, '#B8913A'); return g; }
+
+// 2.5D: fake perspective rotation around (cx,cy): ry = yaw, rx = pitch (radians)
+function persp(c, cx, cy, ry = 0, rx = 0, s = 1) {
+  c.translate(cx, cy);
+  c.transform(Math.cos(ry) * s, Math.sin(ry) * .12 * s, Math.sin(rx) * .12 * s, Math.cos(rx) * s, 0, 0);
+  c.translate(-cx, -cy);
+}
+
+// glass panel: navy, gold hairline, soft shadow
+function panel(c, x, y, w, h, a = 1, r = 30) {
+  c.save(); c.globalAlpha *= a;
+  shadow(c, 40, 18, .5);
+  const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(20,50,94,0.92)'); g.addColorStop(1, 'rgba(8,24,50,0.94)');
+  rr(c, x, y, w, h, r); c.fillStyle = g; c.fill();
+  noShadow(c);
+  c.lineWidth = 2.5; c.strokeStyle = goldGrad(c, x, y, x + w, y + h); c.stroke();
+  // top sheen
+  const s = c.createLinearGradient(x, y, x, y + h * .5); s.addColorStop(0, 'rgba(255,255,255,0.10)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+  rr(c, x + 3, y + 3, w - 6, h * .5, r - 3); c.fillStyle = s; c.fill();
+  c.restore();
+}
+
+function pill(c, x, y, text, {size = 30, fg = NAVY, bg = null, a = 1, icon = null, align = 'left', pad = 26, weight = 800, stroke = null} = {}) {
+  c.save(); c.globalAlpha *= a; font(c, weight, size);
+  const tw = c.measureText(text).width, iw = icon ? size * 1.25 : 0;
+  const w = tw + pad * 2 + iw, h = size * 1.9;
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  shadow(c, 24, 10, .4);
+  rr(c, x0, y - h / 2, w, h, h / 2); c.fillStyle = bg || goldGrad(c, x0, y - h / 2, x0 + w, y + h / 2); c.fill();
+  noShadow(c);
+  if (stroke) { c.lineWidth = 2.5; c.strokeStyle = stroke; c.stroke(); }
+  if (icon) icon(c, x0 + pad + size * .45, y, size * .95, fg);
+  c.fillStyle = fg; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillText(text, x0 + pad + iw, y + size * .04);
+  c.restore();
+  return w;
+}
+
+// round icon badge: navy disc, gold ring, white icon
+function badge(c, x, y, r, iconFn, a = 1, s = 1, ring = GOLD, fill = null) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s, s);
+  shadow(c, 30, 12, .5);
+  const g = c.createRadialGradient(-r * .3, -r * .4, r * .1, 0, 0, r);
+  g.addColorStop(0, fill ? fill[0] : '#1C4580'); g.addColorStop(1, fill ? fill[1] : NAVY);
+  c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  noShadow(c);
+  c.lineWidth = Math.max(2.5, r * .06); c.strokeStyle = ring; c.stroke();
+  iconFn(c, 0, 0, r * 1.05, WHITE);
+  c.restore();
+}
+
+// ---------------------------------------------------------------- icon set
+// each icon is drawn centred on (x,y) inside a box of size s
+function ln(c, col, s, w = .085) { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = s * w; c.lineCap = 'round'; c.lineJoin = 'round'; }
+const IC = {
+  house(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath();
+    c.moveTo(x - u * .75, y - u * .02); c.lineTo(x, y - u * .7); c.lineTo(x + u * .75, y - u * .02); c.stroke();
+    c.beginPath(); c.moveTo(x - u * .55, y - u * .15); c.lineTo(x - u * .55, y + u * .62); c.lineTo(x + u * .55, y + u * .62); c.lineTo(x + u * .55, y - u * .15); c.stroke();
+    c.beginPath(); c.roundRect(x - u * .15, y + u * .2, u * .3, u * .42, 2); c.stroke(); },
+  case(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.roundRect(x - u * .7, y - u * .3, u * 1.4, u * .95, u * .12); c.stroke();
+    c.beginPath(); c.roundRect(x - u * .25, y - u * .55, u * .5, u * .25, u * .08); c.stroke();
+    c.beginPath(); c.moveTo(x - u * .7, y + u * .08); c.lineTo(x + u * .7, y + u * .08); c.stroke(); },
+  user(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.arc(x, y - u * .3, u * .28, 0, 7); c.stroke();
+    c.beginPath(); c.arc(x, y + u * .62, u * .55, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); },
+  family(c, x, y, s, col) { ln(c, col, s, .075); const u = s / 2;
+    [[-.38, .26, 1], [.38, .26, 1], [0, .2, .62]].forEach(([dx, r, k]) => {
+      const hx = x + dx * u, hy = y - u * .32 + (1 - k) * u * .32;
+      c.beginPath(); c.arc(hx, hy, u * r * .62, 0, 7); c.stroke();
+      c.beginPath(); c.arc(hx, hy + u * .78 * k, u * .42 * k, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); }); },
+  shield(c, x, y, s, col, check = true) { ln(c, col, s); const u = s / 2; c.beginPath();
+    c.moveTo(x, y - u * .72); c.lineTo(x + u * .58, y - u * .48); c.lineTo(x + u * .52, y + u * .12);
+    c.quadraticCurveTo(x + u * .4, y + u * .52, x, y + u * .74); c.quadraticCurveTo(x - u * .4, y + u * .52, x - u * .52, y + u * .12);
+    c.lineTo(x - u * .58, y - u * .48); c.closePath(); c.stroke();
+    if (check) { c.beginPath(); c.moveTo(x - u * .24, y); c.lineTo(x - u * .04, y + u * .2); c.lineTo(x + u * .28, y - u * .2); c.stroke(); } },
+  coins(c, x, y, s, col) { ln(c, col, s, .075); const u = s / 2;
+    for (let i = 0; i < 3; i++) { const yy = y + u * .45 - i * u * .32; c.beginPath(); c.ellipse(x, yy, u * .55, u * .18, 0, 0, 7); c.stroke(); }
+    c.beginPath(); c.moveTo(x - u * .55, y + u * .45); c.lineTo(x - u * .55, y + u * .62); c.moveTo(x + u * .55, y + u * .45); c.lineTo(x + u * .55, y + u * .62); c.stroke();
+    c.beginPath(); c.ellipse(x, y + u * .62, u * .55, u * .18, 0, 0, Math.PI); c.stroke(); },
+  warn(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.moveTo(x, y - u * .68); c.lineTo(x + u * .72, y + u * .58); c.lineTo(x - u * .72, y + u * .58); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(x, y - u * .2); c.lineTo(x, y + u * .16); c.stroke(); c.beginPath(); c.arc(x, y + u * .38, s * .045, 0, 7); c.fill(); },
+  q(c, x, y, s, col) { c.fillStyle = col; font(c, 900, s * .78); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y + s * .04); },
+  check(c, x, y, s, col) { ln(c, col, s, .11); const u = s / 2; c.beginPath(); c.moveTo(x - u * .45, y); c.lineTo(x - u * .1, y + u * .35); c.lineTo(x + u * .5, y - u * .35); c.stroke(); },
+  chat(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.roundRect(x - u * .7, y - u * .55, u * 1.4, u * .95, u * .25); c.stroke();
+    c.beginPath(); c.moveTo(x - u * .3, y + u * .4); c.lineTo(x - u * .42, y + u * .72); c.lineTo(x, y + u * .4); c.stroke();
+    for (let i = -1; i <= 1; i++) { c.beginPath(); c.arc(x + i * u * .32, y - u * .08, s * .045, 0, 7); c.fill(); } },
+  heart(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.moveTo(x, y + u * .6);
+    c.bezierCurveTo(x - u * 1.0, y - u * .05, x - u * .5, y - u * .85, x, y - u * .3);
+    c.bezierCurveTo(x + u * .5, y - u * .85, x + u * 1.0, y - u * .05, x, y + u * .6); c.stroke(); },
+  share(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.moveTo(x + u * .1, y - u * .6); c.lineTo(x + u * .7, y - u * .05); c.lineTo(x + u * .1, y + u * .45);
+    c.moveTo(x + u * .7, y - u * .05); c.quadraticCurveTo(x - u * .4, y - u * .1, x - u * .62, y + u * .62); c.stroke(); },
+  userplus(c, x, y, s, col) { IC.user(c, x - s * .1, y, s, col); ln(c, col, s); const u = s / 2; c.beginPath(); c.moveTo(x + u * .55, y - u * .55); c.lineTo(x + u * .55, y - u * .05); c.moveTo(x + u * .3, y - u * .3); c.lineTo(x + u * .8, y - u * .3); c.stroke(); },
+  down(c, x, y, s, col) { ln(c, col, s, .1); const u = s / 2; c.beginPath(); c.moveTo(x, y - u * .6); c.lineTo(x, y + u * .5); c.moveTo(x - u * .4, y + u * .1); c.lineTo(x, y + u * .55); c.lineTo(x + u * .4, y + u * .1); c.stroke(); },
+  ig(c, x, y, s, col) { ln(c, col, s, .09); const u = s / 2; c.beginPath(); c.roundRect(x - u * .8, y - u * .8, u * 1.6, u * 1.6, u * .45); c.stroke();
+    c.beginPath(); c.arc(x, y, u * .38, 0, 7); c.stroke(); c.beginPath(); c.arc(x + u * .45, y - u * .45, s * .05, 0, 7); c.fill(); },
+  tt(c, x, y, s, col) { ln(c, col, s, .1); const u = s / 2; c.beginPath(); c.moveTo(x + u * .05, y - u * .8); c.lineTo(x + u * .05, y + u * .35); c.stroke();
+    c.beginPath(); c.arc(x - u * .28, y + u * .38, u * .33, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(x + u * .05, y - u * .8); c.quadraticCurveTo(x + u * .15, y - u * .3, x + u * .7, y - u * .3); c.stroke(); },
+  cal(c, x, y, s, col) { ln(c, col, s); const u = s / 2; c.beginPath(); c.roundRect(x - u * .65, y - u * .5, u * 1.3, u * 1.15, u * .12); c.stroke();
+    c.beginPath(); c.moveTo(x - u * .65, y - u * .15); c.lineTo(x + u * .65, y - u * .15); c.moveTo(x - u * .3, y - u * .7); c.lineTo(x - u * .3, y - u * .35); c.moveTo(x + u * .3, y - u * .7); c.lineTo(x + u * .3, y - u * .35); c.stroke(); },
+};
+const ic = name => (c, x, y, s, col) => IC[name](c, x, y, s, col);
+
+// --------------------------------------------------------------- decoration
+function rings(c, t, a, k = 1) {     // orbit rings around the head (back layer)
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.translate(HEAD.x, HEAD.y - 10);
+  const R = [300, 360, 430];
+  R.forEach((r, i) => {
+    c.save(); c.rotate(t * (i % 2 ? -.18 : .12) + i);
+    c.scale(1, .97);
+    c.lineWidth = i === 1 ? 3 : 2; c.strokeStyle = i === 1 ? 'rgba(243,216,139,0.55)' : 'rgba(217,180,90,0.32)';
+    c.setLineDash(i === 0 ? [] : i === 1 ? [60, 22, 6, 22] : [2, 14]);
+    c.beginPath(); c.arc(0, 0, r * k, 0, Math.PI * 2); c.stroke();
+    // travelling dot
+    c.setLineDash([]); c.fillStyle = GOLD2; shadow(c, 18, 0, .0); c.shadowColor = 'rgba(243,216,139,0.9)';
+    c.beginPath(); c.arc(r * k, 0, i === 1 ? 7 : 5, 0, 7); c.fill(); noShadow(c);
+    c.restore();
+  });
+  c.restore();
+}
+function glow(c, x, y, r, a, col = '217,180,90') {
+  const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.35 * a})`); g.addColorStop(1, `rgba(${col},0)`);
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function dust(c, t, a) {             // slow rising gold particles
+  if (a <= 0) return;
+  c.save();
+  for (let i = 0; i < 34; i++) {
+    const sx = (Math.sin(i * 91.7) * .5 + .5) * W, sp = 18 + (i % 5) * 9;
+    const y = H - ((t * sp + i * 157) % (H + 100)), x = sx + Math.sin(t * .6 + i) * 18;
+    const r = 1.5 + (i % 4) * .9, al = (.25 + .35 * (Math.sin(t * 2 + i) * .5 + .5)) * a;
+    c.fillStyle = `rgba(243,216,139,${al})`; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function floatIcon(c, t, x, y, r, name, w) {   // floating badge with bob + depth
+  if (!w.on || w.a <= 0) return;
+  const bob = Math.sin(t * 1.6 + x * .01) * 10;
+  badge(c, x, y + bob + (1 - eo(w.p)) * 40, r, ic(name), w.a, .7 + .3 * eb(w.p));
+}
+
+// ------------------------------------------------------------ top header chip
+function topChip(c, t, a) {
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a;
+  font(c, 700, 24, 'I'); const txt = 'EDUKASI KEWANGAN & TAKAFUL'; const tw = c.measureText(txt).width;
+  const x = 540 - (tw + 64) / 2, y = 236;
+  rr(c, x, y, tw + 64, 44, 22); c.fillStyle = 'rgba(10,30,60,0.78)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(217,180,90,0.8)'; c.stroke();
+  c.fillStyle = GOLD2; c.beginPath(); c.arc(x + 26, y + 22, 6, 0, 7); c.fill();
+  c.fillStyle = WHITE; c.textBaseline = 'middle'; c.letterSpacing = '2px'; c.fillText(txt, x + 42, y + 23);
+  c.restore();
+}
+
+// ------------------------------------------------------------- scene panels
+// The info panel lives in the top band (y 296..560), above the speaker's head.
+const PX = 150, PY = 300, PW = 780;
+
+function text(c, s, x, y, {size = 40, w = 800, col = WHITE, align = 'left', f = 'M', ls = 0} = {}) {
+  font(c, w, size, f); c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.letterSpacing = ls + 'px'; c.fillText(s, x, y); c.letterSpacing = '0px';
+}
+
+function scenePlanAB(c, m, t) {   // "Plan A ... Plan B untuk hutang rumah"
+  const end = Wd(16) - .15;
+  const A = win(m, Wd(5) - .15, end), B = win(m, Wd(11) - .15, end);
+  const cw = 370, ch = 230;
+  [[A, PX, 'PLAN A', 'Yang kita rancang', ic('check'), -.12], [B, PX + PW - cw, 'PLAN B', null, ic('q'), .12]].forEach(([w, x, title, sub, icn, ry], k) => {
+    if (!w.on) return;
+    c.save();
+    const s = .75 + .25 * eb(w.p), cx = x + cw / 2, cy = PY + ch / 2;
+    persp(c, cx, cy, ry * (1 - eo(w.p)) * 3 + ry * .25 + Math.sin(t * 1.2 + k) * .03, 0, s);
+    c.globalAlpha = w.a;
+    panel(c, x, PY, cw, ch, 1);
+    badge(c, x + 64, PY + 70, 40, icn, 1, 1, GOLD, k ? ['#F3D88B', '#B8913A'] : null);
+    text(c, title, x + 120, PY + 72, {size: 54, w: 900, col: k ? GOLD2 : WHITE});
+    if (k === 0) text(c, sub, x + 34, PY + 168, {size: 28, w: 600, col: 'rgba(255,255,255,0.85)', f: 'I'});
+    else {
+      const hw = win(m, Wd(14) - .1, end, .3);
+      if (!hw.on) text(c, 'Dah sedia?', x + 34, PY + 168, {size: 28, w: 600, col: 'rgba(255,255,255,0.85)', f: 'I'});
+      else { c.save(); c.globalAlpha *= hw.a; pill(c, x + 28, PY + 170, 'HUTANG RUMAH', {size: 28, icon: ic('house'), a: 1}); c.restore(); }
+    }
+    c.restore();
+  });
+}
+
+function nodes3(c, m, t, {title, items, times, breakAt = null, a = 1}) {
+  c.save(); c.globalAlpha = a;
+  panel(c, PX, PY, PW, 262, 1);
+  text(c, title, PX + 36, PY + 44, {size: 30, w: 800, col: GOLD2, ls: 3});
+  const xs = [PX + 140, PX + PW / 2, PX + PW - 140], y = PY + 140;
+  // connecting line, drawn progressively
+  const broke = breakAt !== null && m >= breakAt;
+  for (let i = 0; i < 2; i++) {
+    const p = eio((m - times[i]) / Math.max(.3, times[i + 1] - times[i]));
+    if (p <= 0) continue;
+    const x0 = xs[i] + 62, x1 = xs[i + 1] - 62;
+    c.lineWidth = 5; c.lineCap = 'round';
+    if (broke && i === 0) {           // cracked link
+      const k = eo((m - breakAt) / .25), mid = (x0 + x1) / 2, sh = Math.sin(m * 60) * 4 * (1 - k);
+      c.strokeStyle = RED; c.setLineDash([]);
+      c.beginPath(); c.moveTo(x0, y); c.lineTo(mid - 18 - 14 * k, y + sh); c.lineTo(mid - 6 - 14 * k, y - 16 * k); c.stroke();
+      c.beginPath(); c.moveTo(mid + 6 + 14 * k, y + 16 * k); c.lineTo(mid + 18 + 14 * k, y - sh); c.lineTo(x1, y); c.stroke();
+      continue;
+    }
+    c.strokeStyle = broke ? 'rgba(217,180,90,0.35)' : goldGrad(c, x0, y, x1, y);
+    c.setLineDash([16, 10]); c.lineDashOffset = -m * 40;
+    c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + (x1 - x0) * p, y); c.stroke(); c.setLineDash([]);
+    // arrow head
+    if (p > .95) { c.fillStyle = broke ? 'rgba(217,180,90,0.35)' : GOLD; c.beginPath(); c.moveTo(x1 + 4, y); c.lineTo(x1 - 12, y - 10); c.lineTo(x1 - 12, y + 10); c.fill(); }
+  }
+  items.forEach(([name, label], i) => {
+    const w = clamp((m - times[i]) / .35);
+    if (w <= 0) return;
+    const dim = broke && i > 0 ? .45 : 1, shake = broke && i > 0 ? Math.sin(m * 50 + i) * 3 * Math.max(0, 1 - (m - breakAt) / .5) : 0;
+    c.save(); c.globalAlpha *= eo(w) * dim;
+    badge(c, xs[i] + shake, y, 54, ic(name), 1, .6 + .4 * eb(w));
+    text(c, label, xs[i], y + 92, {size: 28, w: 700, col: WHITE, align: 'center', f: 'I'});
+    c.restore();
+  });
+  if (broke) {   // warning badge on the crack
+    const k = clamp((m - breakAt) / .3);
+    badge(c, (xs[0] + xs[1]) / 2, y - 6, 34, ic('warn'), eo(k), .5 + .5 * eb(k), RED, ['#F08A80', '#B53A32']);
+  }
+  c.restore();
+}
+
+function sceneRisk(c, m, t, w) {   // hilang upaya / meninggal dunia
+  c.save(); c.globalAlpha = w.a;
+  panel(c, PX, PY, PW, 262, 1);
+  badge(c, PX + 74, PY + 76, 40, ic('warn'), 1, 1, RED, ['#F08A80', '#B53A32']);
+  text(c, 'RISIKO PENCARI NAFKAH', PX + 132, PY + 78, {size: 32, w: 800, col: WHITE, ls: 1});
+  const a1 = win(m, Wd(37) - .1, 99, .3), a2 = win(m, Wd(40) - .1, 99, .3);
+  if (a1.on) { c.save(); c.globalAlpha *= a1.a; const s = .8 + .2 * eb(a1.p); c.translate(PX + 190, PY + 188); c.scale(s, s); pill(c, 0, 0, 'HILANG UPAYA', {size: 28, align: 'center', bg: 'rgba(255,255,255,0.96)', fg: NAVY}); c.restore(); }
+  if (a2.on) { c.save(); c.globalAlpha *= a2.a; const s = .8 + .2 * eb(a2.p); c.translate(PX + PW - 196, PY + 188); c.scale(s, s); pill(c, 0, 0, 'MENINGGAL DUNIA', {size: 28, align: 'center'}); c.restore(); }
+  text(c, 'atau', PX + 372, PY + 188, {size: 26, w: 600, col: 'rgba(255,255,255,0.7)', align: 'center', f: 'I'});
+  c.restore();
+}
+
+function sceneWho(c, m, t, w) {    // siapa akan sambung tanggungjawab dia?
+  c.save(); c.globalAlpha = w.a;
+  const s = .85 + .15 * eb(w.p);
+  c.translate(540, PY + 130); c.scale(s, s); c.translate(-540, -(PY + 130));
+  panel(c, PX, PY, PW, 262, 1);
+  text(c, 'SIAPA AKAN SAMBUNG', 540, PY + 82, {size: 46, w: 800, col: WHITE, align: 'center'});
+  const g = goldGrad(c, 0, PY + 130, 0, PY + 210);
+  const k = clamp((m - Wd(45) + .1) / .3);
+  c.save(); c.globalAlpha *= .25 + .75 * eo(k);
+  text(c, 'TANGGUNGJAWAB?', 540, PY + 168, {size: 66, w: 900, col: g, align: 'center'});
+  c.restore();
+  c.restore();
+}
+
+function sceneMLTT(c, m, t, w) {
+  c.save(); c.globalAlpha = w.a;
+  const s = .82 + .18 * eb(w.p);
+  c.translate(540, PY + 130); c.scale(s, s); persp(c, 540, PY + 130, Math.sin(t * .9) * .05); c.translate(-540, -(PY + 130));
+  panel(c, PX, PY, PW, 262, 1);
+  badge(c, PX + 110, PY + 120, 74, (cc, x, y, sz, col) => IC.shield(cc, x, y, sz, col, true), 1, 1, GOLD, ['#F3D88B', '#B8913A']);
+  // sheen sweep across MLTT
+  text(c, 'MLTT', PX + 214, PY + 92, {size: 92, w: 900, col: goldGrad(c, 0, PY + 50, 0, PY + 135)});
+  const sw = (m - Wd(47)) * 1.4 % 3;
+  if (sw < 1) { c.save(); c.globalCompositeOperation = 'source-atop'; c.restore(); }
+  text(c, 'Mortgage Level Term Takaful', PX + 218, PY + 160, {size: 27, w: 600, col: 'rgba(255,255,255,0.9)', f: 'I'});
+  const k = win(m, Wd(51) - .1, 99, .3);
+  if (k.on) { c.save(); c.globalAlpha *= k.a; const ss = .8 + .2 * eb(k.p); c.translate(PX + 218, PY + 214); c.scale(ss, ss); pill(c, 0, 0, 'PLAN B KEWANGAN KELUARGA', {size: 24, icon: ic('check')}); c.restore(); }
+  c.restore();
+}
+
+function sceneFund(c, m, t, w) {   // dana bila berlaku risiko yang dilindungi
+  c.save(); c.globalAlpha = w.a;
+  panel(c, PX, PY, PW, 262, 1);
+  text(c, 'BAGAIMANA MLTT MEMBANTU', PX + 36, PY + 40, {size: 26, w: 800, col: GOLD2, ls: 2});
+  const y = PY + 128, xl = PX + 150, xr = PX + PW - 150;
+  const kR = win(m, Wd(60) - .1, 99, .35), kD = win(m, Wd(56) - .1, 99, .35), kA = clamp((m - Wd(61)) / .6), kS = win(m, Wd(63) - .1, 99, .3);
+  // risk (left) -> fund (right)
+  if (kR.on) { c.save(); c.globalAlpha *= kR.a; badge(c, xl, y, 56, ic('warn'), 1, .6 + .4 * eb(kR.p)); text(c, 'Risiko berlaku', xl, y + 90, {size: 27, w: 700, align: 'center', f: 'I'}); c.restore(); }
+  if (kD.on) {
+    c.save(); c.globalAlpha *= kD.a;
+    // rising bar chart = fund
+    const bx = xr - 58, by = y + 52, hs = [50, 78, 108];
+    hs.forEach((h, i) => { const p = eo((m - Wd(56) - i * .12) / .5); rr(c, bx + i * 42, by - h * p, 30, h * p, 6); c.fillStyle = goldGrad(c, 0, by - h, 0, by); c.fill(); });
+    IC.coins(c, xr + 70, y - 40, 44, GOLD2);
+    text(c, 'Dana disediakan', xr, y + 90, {size: 27, w: 700, align: 'center', f: 'I'});
+    c.restore();
+  }
+  if (kA > 0) {   // flowing arrow
+    const x0 = xl + 72, x1 = xr - 92, xe = x0 + (x1 - x0) * eio(kA);
+    c.lineWidth = 5; c.strokeStyle = GOLD; c.setLineDash([14, 10]); c.lineDashOffset = -m * 50;
+    c.beginPath(); c.moveTo(x0, y); c.lineTo(xe, y); c.stroke(); c.setLineDash([]);
+    if (kA >= 1) { c.fillStyle = GOLD; c.beginPath(); c.moveTo(x1 + 6, y); c.lineTo(x1 - 12, y - 11); c.lineTo(x1 - 12, y + 11); c.fill(); }
+  }
+  if (kS.on) {     // protected stamp on the arrow
+    c.save(); c.globalAlpha *= kS.a; const s = .5 + .5 * eb(kS.p); c.translate(540, y - 6); c.scale(s, s);
+    pill(c, 0, 0, 'DILINDUNGI', {size: 26, align: 'center', icon: (cc, x, yy, sz, col) => IC.shield(cc, x, yy, sz, col, true)});
+    c.restore();
+  }
+  c.restore();
+}
+
+function scenePlanFail(c, m, t, w) {  // kalau Plan A tak jadi seperti dirancang
+  c.save(); c.globalAlpha = w.a;
+  panel(c, PX, PY, PW, 262, 1);
+  badge(c, PX + 74, PY + 76, 40, ic('chat'), 1);
+  text(c, 'SOALAN UNTUK ANDA', PX + 132, PY + 78, {size: 32, w: 800, col: WHITE, ls: 1});
+  const k = win(m, Wd(71) - .1, 99, .35);
+  if (k.on) {
+    const f = clamp((m - Wd(75) + .05) / .35);   // "tak jadi" -> fall
+    c.save(); c.globalAlpha *= k.a;
+    const cx = 540, cy = PY + 182;
+    c.translate(cx, cy + eo(f) * 6); c.rotate(-eo(f) * .06); c.scale(.8 + .2 * eb(k.p), .8 + .2 * eb(k.p)); c.translate(-cx, -cy);
+    rr(c, cx - 230, cy - 42, 460, 84, 42); c.fillStyle = 'rgba(255,255,255,0.96)'; c.fill();
+    text(c, 'PLAN A', cx - 40, cy + 2, {size: 40, w: 900, col: NAVY, align: 'center'});
+    IC.check(c, cx + 110, cy, 44, f > 0 ? '#9AA6B8' : '#2E9E6A');
+    if (f > 0) {   // strike + label
+      c.lineWidth = 8; c.lineCap = 'round'; c.strokeStyle = RED;
+      c.beginPath(); c.moveTo(cx - 200, cy + 6); c.lineTo(cx - 200 + 400 * eo(f), cy - 4); c.stroke();
+    }
+    c.restore();
+    const l = clamp((m - Wd(78)) / .35);
+    if (l > 0) { c.save(); c.globalAlpha *= eo(l); text(c, 'Tak jadi seperti dirancang?', 540, PY + 250 - 4 + 8 * (1 - eo(l)), {size: 24, w: 600, col: GOLD2, align: 'center', f: 'I'}); c.restore(); }
+  }
+  c.restore();
+}
+
+function sceneBackup(c, m, t, w) {   // dah sediakan backup plan? komen kat bawah
+  c.save(); c.globalAlpha = w.a;
+  const s = .85 + .15 * eb(w.p);
+  c.translate(540, PY + 130); c.scale(s, s); c.translate(-540, -(PY + 130));
+  panel(c, PX, PY, PW, 262, 1);
+  // checkbox
+  const bx = PX + 60, by = PY + 72;
+  rr(c, bx, by, 86, 86, 18); c.lineWidth = 5; c.strokeStyle = GOLD2; c.stroke();
+  const pulse = .5 + .5 * Math.sin(t * 6);
+  IC.q(c, bx + 43, by + 43, 70, `rgba(243,216,139,${.6 + .4 * pulse})`);
+  text(c, 'BACKUP PLAN', bx + 120, by + 30, {size: 50, w: 900, col: goldGrad(c, 0, by, 0, by + 60)});
+  text(c, 'untuk keluarga anda?', bx + 122, by + 82, {size: 30, w: 600, col: WHITE, f: 'I'});
+  const k = win(m, Wd(88) - .1, 99, .3);
+  if (k.on) {
+    c.save(); c.globalAlpha *= k.a; const ss = .7 + .3 * eb(k.p); c.translate(540, PY + 216); c.scale(ss, ss);
+    pill(c, 0, 0, 'KOMEN KAT BAWAH', {size: 26, align: 'center', icon: ic('chat')});
+    c.restore();
+  }
+  c.restore();
+}
+
+// ---------------------------------------------------------------- subtitles
+const KEY = new Set(['plan', 'a', 'b', 'hutang', 'rumah', 'tiba-tiba', 'pencari', 'nafkah', 'hilang', 'upaya', 'meninggal', 'dunia',
+  'tanggungjawab', 'mltt', 'kewangan', 'dana', 'risiko', 'dilindungi', 'backup', 'komen']);
+const STRONG = new Set(['mltt', 'tanggungjawab', 'dilindungi', 'backup']);
+let CHUNKS = null;
+function norm(w) { return w.toLowerCase().replace(/[.,?!]/g, ''); }
+function buildChunks() {
+  const ws = D.words.map(([s, e, w], i) => ({s, e, w, i, n: norm(w)}));
+  // "Plan" followed by A/B only counts as key in that pairing; "a" alone is never key
+  ws.forEach((x, i) => {
+    x.key = KEY.has(x.n);
+    if (x.n === 'a' || x.n === 'b') x.key = i > 0 && ws[i - 1].n === 'plan';
+    if (x.n === 'plan') x.key = true;
+    if (x.n === 'rumah') x.key = i > 0 && ws[i - 1].n === 'hutang';
+    x.strong = STRONG.has(x.n) || ((x.n === 'plan') && ws[i + 1] && ['b', 'a'].includes(ws[i + 1].n) && i > 0 && ws[i - 1].n === 'sediakan');
+  });
+  ws.forEach((x, i) => { if ((x.n === 'b' || x.n === 'plan') && x.strong) {} });
+  const chunks = []; let cur = [];
+  const len = a => a.reduce((s, x) => s + x.w.length + 1, 0);
+  ws.forEach((x, i) => {
+    // keep "Plan A/B" together
+    const pairNext = x.n === 'plan' && ws[i + 1] && ['a', 'b'].includes(ws[i + 1].n);
+    if (cur.length && (cur.length >= 3 || len(cur) + x.w.length > 17) && !(cur[cur.length - 1].n === 'plan' && ['a', 'b'].includes(x.n))) { chunks.push(cur); cur = []; }
+    if (pairNext && cur.length >= 2) { chunks.push(cur); cur = []; }
+    cur.push(x);
+    if (/[.,?!]$/.test(x.w)) { chunks.push(cur); cur = []; }
+  });
+  if (cur.length) chunks.push(cur);
+  chunks.forEach((ch, k) => {
+    ch.t0 = ch[0].s - .06;
+    ch.t1 = k + 1 < chunks.length ? chunks[k + 1][0].s - .06 : ch[ch.length - 1].e + .4;
+    ch.t1 = Math.min(ch.t1, ch[ch.length - 1].e + .9);
+  });
+  CHUNKS = chunks;
+}
+
+function subtitles(c, m) {
+  if (!CHUNKS) buildChunks();
+  const ch = CHUNKS.find(k => m >= k.t0 && m < k.t1);
+  if (!ch) return;
+  const Y = 1262, MAXW = 800;
+  let size = 76;
+  const sp = () => size * .42;
+  const measure = () => { font(c, 900, size); return ch.map(x => c.measureText(x.w.toUpperCase()).width); };
+  let ws = measure(), tot = ws.reduce((a, b) => a + b, 0) + sp() * (ch.length - 1) + ch.filter(x => x.key).length * size * .3;
+  while (tot > MAXW && size > 50) { size -= 2; ws = measure(); tot = ws.reduce((a, b) => a + b, 0) + sp() * (ch.length - 1) + ch.filter(x => x.key).length * size * .3; }
+  let x = 540 - tot / 2;
+  const out = clamp((ch.t1 - m) / .12);
+  ch.forEach((wd, i) => {
+    const padK = wd.key ? size * .15 : 0;
+    const p = clamp((m - (wd.s - .05)) / .14);
+    const next = ch[i + 1] ? ch[i + 1].s : ch.t1;
+    const active = m >= wd.s - .05 && m < next - .05;
+    const cx = x + padK + ws[i] / 2;
+    x += ws[i] + padK * 2 + sp();
+    if (p <= 0) return;
+    const s = (.7 + .3 * eb(p)) * (active ? 1.08 : 1);
+    c.save(); c.globalAlpha = eo(p) * out;
+    c.translate(cx, Y + (1 - eo(p)) * 22); c.scale(s, s);
+    font(c, 900, size); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const txt = wd.w.toUpperCase();
+    if (wd.key && wd.strong) {
+      shadow(c, 20, 8, .45);
+      rr(c, -ws[i] / 2 - size * .2, -size * .62, ws[i] + size * .4, size * 1.22, size * .22); c.fillStyle = goldGrad(c, 0, -size * .6, 0, size * .6); c.fill();
+      noShadow(c);
+      c.fillStyle = NAVY; c.fillText(txt, 0, size * .04);
+    } else {
+      c.lineJoin = 'round'; c.lineWidth = size * .2; c.strokeStyle = 'rgba(6,18,38,0.92)';
+      shadow(c, 18, 6, .55); c.strokeText(txt, 0, size * .04); noShadow(c);
+      c.fillStyle = wd.key ? (active ? GOLD2 : GOLD) : WHITE; c.fillText(txt, 0, size * .04);
+      if (wd.key && active) {    // underline sweep
+        c.fillStyle = GOLD2; rr(c, -ws[i] / 2, size * .52, ws[i] * eo(clamp((m - wd.s) / .25)), size * .08, 3); c.fill();
+      }
+    }
+    c.restore();
+  });
+}
+
+// ---------------------------------------------------------------- watermark
+function watermark(c, a = 1) {
+  c.save(); c.globalAlpha = a;
+  const y = 1414, size = 24;
+  font(c, 600, size, 'I');
+  const t1 = '@syaliana_soffian', t2 = '@syaliana.soffian';
+  const w1 = c.measureText(t1).width, w2 = c.measureText(t2).width;
+  const tw = 28 + 8 + w1 + 30 + 28 + 8 + w2 + 36;
+  rr(c, SAFE.l, y - 22, tw, 44, 22); c.fillStyle = 'rgba(8,22,46,0.62)'; c.fill();
+  c.lineWidth = 1.2; c.strokeStyle = 'rgba(217,180,90,0.55)'; c.stroke();
+  let x = SAFE.l + 18;
+  IC.ig(c, x + 12, y, 22, GOLD2); x += 30;
+  c.fillStyle = WHITE; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(t1, x, y + 1); x += w1 + 22;
+  c.fillStyle = 'rgba(217,180,90,0.7)'; c.beginPath(); c.arc(x - 8, y, 3, 0, 7); c.fill();
+  IC.tt(c, x + 10, y, 22, GOLD2); x += 28;
+  c.fillStyle = WHITE; c.fillText(t2, x, y + 1);
+  c.restore();
+}
+
+// ------------------------------------------------------------- cover + end
+function cover(b, f, t) {
+  const z = 1 + t * .03;
+  rings(b, t, .9, z);
+  glow(b, HEAD.x, HEAD.y, 520, 1);
+  dust(b, t + 3, 1);
+  // darken lower body for the hook text
+  const g = f.createLinearGradient(0, 900, 0, 1500); g.addColorStop(0, 'rgba(6,18,38,0)'); g.addColorStop(.45, 'rgba(6,18,38,0.78)'); g.addColorStop(1, 'rgba(6,18,38,0.9)');
+  f.fillStyle = g; f.fillRect(0, 900, W, 1020);
+  const tg = f.createLinearGradient(0, 0, 0, 420); tg.addColorStop(0, 'rgba(6,18,38,0.8)'); tg.addColorStop(1, 'rgba(6,18,38,0)');
+  f.fillStyle = tg; f.fillRect(0, 0, W, 420);
+  // top chip
+  f.save(); f.translate(540, 280); f.scale(z, z);
+  pill(f, 0, 0, 'PLAN B KEWANGAN', {size: 30, align: 'center', icon: ic('shield')});
+  f.restore();
+  // hook
+  f.save(); f.translate(540, 1210); f.scale(z, z);
+  text(f, 'KALAU ANDA TIADA ESOK,', 0, -118, {size: 50, w: 800, col: WHITE, align: 'center'});
+  const gg = goldGrad(f, 0, -70, 0, 120);
+  f.lineJoin = 'round'; f.lineWidth = 14; f.strokeStyle = 'rgba(6,18,38,0.9)';
+  font(f, 900, 104); f.textAlign = 'center'; f.textBaseline = 'middle';
+  ['SIAPA BAYAR', 'RUMAH NI?'].forEach((s, i) => { f.strokeText(s, 0, -16 + i * 112); f.fillStyle = gg; f.fillText(s, 0, -16 + i * 112); });
+  f.restore();
+  // gold rule
+  f.fillStyle = GOLD; rr(f, 540 - 60, 1060, 120, 6, 3); f.fill();
+}
+
+function endCard(b, f, e) {   // e = seconds into the end card (0..1)
+  // full navy veil
+  const g = f.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(10,30,60,0.86)'); g.addColorStop(1, 'rgba(5,14,30,0.94)');
+  f.fillStyle = g; f.globalAlpha = eo(e / .18); f.fillRect(0, 0, W, H); f.globalAlpha = 1;
+  rings(f, e + 10, .5 * eo(e / .3), 1.0);
+  const st = i => clamp((e - .06 - i * .07) / .22);
+  const cy = 830;
+  // 3 small action icons
+  [['userplus', 'FOLLOW'], ['heart', 'LIKE'], ['share', 'SHARE']].forEach(([n, l], i) => {
+    const p = st(i); if (p <= 0) return;
+    const x = 540 + (i - 1) * 190;
+    f.save(); f.globalAlpha = eo(p); badge(f, x, cy - 150, 48, ic(n), 1, .6 + .4 * eb(p));
+    text(f, l, x, cy - 72, {size: 30, w: 800, col: GOLD2, align: 'center', ls: 3}); f.restore();
+  });
+  const p3 = st(3);
+  if (p3 > 0) { f.save(); f.globalAlpha = eo(p3); f.fillStyle = GOLD; rr(f, 540 - 140 * eo(p3), cy - 10, 280 * eo(p3), 3, 2); f.fill(); f.restore(); }
+  const row = (i, icn, label, handle, y) => {
+    const p = st(i); if (p <= 0) return;
+    f.save(); f.globalAlpha = eo(p); f.translate(0, (1 - eo(p)) * 20);
+    font(f, 700, 38, 'I'); const tw = f.measureText(handle).width; const x0 = 540 - (tw + 56) / 2;
+    IC[icn](f, x0 + 18, y, 36, GOLD2);
+    f.fillStyle = WHITE; f.textAlign = 'left'; f.textBaseline = 'middle'; f.fillText(handle, x0 + 56, y + 2);
+    text(f, label, 540, y - 42, {size: 20, w: 600, col: 'rgba(255,255,255,0.6)', align: 'center', f: 'I', ls: 3});
+    f.restore();
+  };
+  row(4, 'ig', 'INSTAGRAM', '@syaliana_soffian', cy + 82);
+  row(5, 'tt', 'TIKTOK', '@syaliana.soffian', cy + 196);
+  const p6 = st(6);
+  if (p6 > 0) {
+    f.save(); f.globalAlpha = eo(p6); f.translate(540, cy + 318); const s = .8 + .2 * eb(p6); f.scale(s, s);
+    pill(f, 0, 0, 'DM for FREE Consultation for Takaful', {size: 28, align: 'center', icon: ic('chat'), weight: 700});
+    f.restore();
+  }
+}
+
+// ------------------------------------------------------------------- frame
+function draw(t) {
+  bctx.clearRect(0, 0, W, H); fctx.clearRect(0, 0, W, H);
+  const C = D.cover, M = D.duration;
+  if (t < C) { cover(bctx, fctx, t); watermark(fctx, 1); return; }
+  const m = t - C;
+  if (m >= M) { endCard(bctx, fctx, m - M); return; }
+
+  // back layer ----------------------------------------------------------
+  const hot = (a, b) => win(m, Wd(a) - .1, Wd(b) - .1, .4, .4).a;
+  const ringA = .55 + .45 * Math.max(hot(42, 47), hot(47, 55));
+  rings(bctx, m, ringA * clamp(m / .4), 1 + .04 * Math.sin(m * .8));
+  glow(bctx, HEAD.x, HEAD.y, 560, .5 + .5 * Math.max(hot(42, 47), hot(47, 55)));
+  dust(bctx, m, .9);
+  // floating side icons (behind the speaker -> depth)
+  const L = 205, R = 875;
+  floatIcon(bctx, m, R, 700, 62, 'house', win(m, Wd(14) - .2, Wd(27)));
+  floatIcon(bctx, m, L, 660, 54, 'coins', win(m, Wd(3), Wd(16)));
+  floatIcon(bctx, m, L, 700, 58, 'case', win(m, Wd(20) - .1, Wd(27)));
+  floatIcon(bctx, m, R, 960, 52, 'family', win(m, Wd(25) - .1, Wd(30)));
+  floatIcon(bctx, m, L, 700, 60, 'user', win(m, Wd(30) - .1, Wd(42)));
+  floatIcon(bctx, m, R, 720, 60, 'shield', win(m, Wd(47), Wd(64)));
+  floatIcon(bctx, m, L, 720, 56, 'coins', win(m, Wd(57), Wd(64)));
+  floatIcon(bctx, m, R, 700, 58, 'chat', win(m, Wd(64), Wd(79)));
+  floatIcon(bctx, m, L, 720, 58, 'family', win(m, Wd(83), M + 1));
+  // big "?" behind head during the question
+  const qa = win(m, Wd(42) - .1, Wd(47) - .1, .3, .3);
+  if (qa.on) { bctx.save(); bctx.globalAlpha = qa.a * .9; font(bctx, 900, 300); bctx.fillStyle = goldGrad(bctx, 0, 500, 0, 900); bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
+    bctx.fillText('?', 880, 760 + Math.sin(m * 2) * 12); bctx.fillText('?', 200, 820 - Math.sin(m * 2) * 12); bctx.restore(); }
+
+  // front layer ---------------------------------------------------------
+  // legibility gradients
+  const g = fctx.createLinearGradient(0, 1080, 0, 1500); g.addColorStop(0, 'rgba(6,18,38,0)'); g.addColorStop(1, 'rgba(6,18,38,0.55)');
+  fctx.fillStyle = g; fctx.fillRect(0, 1080, W, 840);
+  topChip(fctx, m, clamp(m / .3));
+
+  const scenes = [
+    [Wd(0), Wd(16), (c, mm, w) => scenePlanAB(c, mm, t)],
+    [Wd(16), Wd(37), (c, mm, w) => nodes3(c, mm, t, {title: 'PLAN A KITA', items: [['case', 'Bekerja'], ['house', 'Rumah lunas'], ['family', 'Keluarga']],
+      times: [Wd(20) - .1, Wd(21) - .1, Wd(25) - .1], breakAt: Wd(29) - .05, a: w.a})],
+    [Wd(37), Wd(42), (c, mm, w) => sceneRisk(c, mm, t, w)],
+    [Wd(42), Wd(47), (c, mm, w) => sceneWho(c, mm, t, w)],
+    [Wd(47), Wd(55), (c, mm, w) => sceneMLTT(c, mm, t, w)],
+    [Wd(55), Wd(64), (c, mm, w) => sceneFund(c, mm, t, w)],
+    [Wd(64), Wd(79), (c, mm, w) => scenePlanFail(c, mm, t, w)],
+    [Wd(79), M + 1, (c, mm, w) => sceneBackup(c, mm, t, w)],
+  ];
+  scenes.forEach(([t0, t1, fn]) => {
+    const w = win(m, t0 - .12, t1 - .12, .3, .2);
+    if (w.on) { fctx.save(); fctx.globalAlpha = w.a; fctx.translate(0, (1 - eo(w.p)) * -24); fn(fctx, m, w); fctx.restore(); }
+  });
+  subtitles(fctx, m);
+  watermark(fctx, 1);
+}
+window.setData = d => { D = d; CHUNKS = null; };
+window.draw = draw;
+window.ready = document.fonts.ready.then(() => Promise.all([...'6789'].map(w => document.fonts.load(`${w}00 40px M`)).concat([document.fonts.load('600 20px I'), document.fonts.load('700 20px I')])));
+</script>
+</body>
+</html>
