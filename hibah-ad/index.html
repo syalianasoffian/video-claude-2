@@ -21,12 +21,9 @@ body { text-shadow: 0 3px 16px rgba(0,0,0,.7); }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: M, sans-serif; color: #fff; }
 #bgwrap { position: absolute; inset: 0; overflow: hidden; }
 #bg { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 42%; }
-#tint { position: absolute; inset: 0;
-  background:
-    radial-gradient(120% 70% at 50% 42%, rgba(60,6,14,.10) 0%, rgba(30,3,8,.38) 60%, rgba(10,1,3,.7) 100%),
-    linear-gradient(180deg, rgba(12,2,4,.45) 0%, rgba(40,5,10,.12) 30%, rgba(40,5,10,.25) 62%, rgba(8,1,2,.85) 100%); }
-#dim { position: absolute; inset: 0; background: #0b0103; opacity: 0; }
-#grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay; }
+#tint { display: none; }
+#dim { display: none; }
+#grain { display: none; }
 #ui { position: absolute; inset: 0; }
 .abs { position: absolute; will-change: transform, opacity, filter; }
 .gold { text-shadow: none; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -44,16 +41,22 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 #prog { left: 330px; width: 420px; top: 316px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
 #prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold3), var(--gold1)); }
 
+.bgp { position: absolute; border-radius: 44px; background: linear-gradient(170deg, rgba(48,8,16,.86), rgba(18,5,8,.80));
+  border: 2px solid rgba(242,201,107,.5); box-shadow: 0 30px 70px rgba(0,0,0,.35); backdrop-filter: blur(3px); }
 /* ---------- S1 hook ---------- */
 #s1 { left: 0; top: 0; width: 1080px; height: 1920px; }
 #s1 .w { position: absolute; left: 120px; width: 840px; text-align: center; line-height: 1; }
-#s1 .w1 { top: 590px; font-family: P; font-weight: 900; font-size: 250px; letter-spacing: .01em; }
-#s1 .w2 { top: 860px; font-weight: 900; font-size: 128px; letter-spacing: .02em; }
-#s1 .w3 { top: 1010px; font-weight: 900; font-size: 128px; letter-spacing: .02em; }
-#s1 .line { position: absolute; left: 290px; width: 500px; top: 1170px; height: 6px; border-radius: 3px;
+#s1 .w1 { top: 345px; font-family: P; font-weight: 900; font-size: 230px; letter-spacing: .01em; }
+#s1 .w2 { top: 600px; font-weight: 900; font-size: 128px; letter-spacing: .02em; }
+#s1 .w3 { top: 735px; font-weight: 900; font-size: 128px; letter-spacing: .02em; }
+#s1 .line { position: absolute; left: 290px; width: 500px; top: 885px; height: 6px; border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--gold2), var(--gold1), var(--gold2), transparent); transform-origin: 50% 50%; }
+#s1 .w4 { top: 925px; font-weight: 900; font-size: 84px; letter-spacing: .03em; }
+#s1 .w5 { top: 1020px; font-family: P; font-weight: 900; font-size: 205px; letter-spacing: .01em; }
+#s1 .sweep2 { position: absolute; left: 120px; width: 840px; top: 1010px; height: 240px; overflow: hidden; mix-blend-mode: screen; }
+#s1 .sweep2 i { position: absolute; top: -40px; width: 140px; height: 330px; background: linear-gradient(90deg, transparent, rgba(255,245,210,.85), transparent); transform: skewX(-20deg); }
 #s1 .sub { position: absolute; left: 120px; width: 840px; top: 1210px; text-align: center; font-weight: 600; font-size: 40px; color: #f3e6e6; letter-spacing: .02em; }
-#s1 .sweep { position: absolute; left: 120px; width: 840px; top: 580px; height: 280px; overflow: hidden; mix-blend-mode: screen; }
+#s1 .sweep { position: absolute; left: 120px; width: 840px; top: 330px; height: 270px; overflow: hidden; mix-blend-mode: screen; }
 #s1 .sweep i { position: absolute; top: -40px; width: 140px; height: 380px; background: linear-gradient(90deg, transparent, rgba(255,245,210,.85), transparent); transform: skewX(-20deg); }
 
 /* ---------- cards ---------- */
@@ -175,15 +178,20 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S1 HOOK -->
   <div id="s1" class="abs">
+    <div class="bgp" style="left:120px;top:300px;width:840px;height:1000px"></div>
     <div class="w w1 gold shadow">BIJAK</div>
     <div class="w w2 shadow">CLIENT</div>
     <div class="w w3 shadow">SAYA NI</div>
     <div class="sweep"><i></i></div>
     <div class="line"></div>
+    <div class="w w4 shadow">AMBIL HIBAH</div>
+    <div class="w w5 gold shadow">SEJUTA</div>
+    <div class="sweep2"><i></i></div>
   </div>
 
   <!-- S2 PROFILE -->
   <div id="s2" class="abs">
+    <div class="bgp" style="left:0;top:-60px;width:840px;height:820px"></div>
     <div class="ring"></div>
     <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 3H4v6a5 5 0 0 0 10 0V3h-1"/><path d="M9 14v1.5a5.5 5.5 0 0 0 11 0V13"/><circle cx="20" cy="11" r="2"/></svg></div>
     <div class="l1 shadow">Seorang</div>
@@ -193,6 +201,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S3 HIBAH -->
   <div id="s3" class="abs">
+    <div class="bgp" style="left:0;top:-50px;width:840px;height:920px"></div>
     <div class="a shadow">Ambil Hibah</div>
     <div class="b gold shadow">SEJUTA</div>
     <div class="c"><span id="hibahN">RM1,000,000</span></div>
@@ -204,6 +213,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S4 FAMILY / HUTANG -->
   <div id="s4" class="abs">
+    <div class="bgp" style="left:0;top:-50px;width:840px;height:1060px"></div>
     <div class="a gold shadow">Apa-apa terjadi,</div>
     <div class="fam icon"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="12" cy="11.5" r="1.8"/><path d="M3 20v-5a4 4 0 0 1 8 0"/><path d="M13 15a4 4 0 0 1 8 0v5"/><path d="M9.5 20v-2.5a2.5 2.5 0 0 1 5 0V20"/></svg></div>
     <div class="b shadow">isterinya <b style="color:#fff">(surirumah)</b><br>boleh selesaikan</div>
@@ -217,6 +227,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S5 10 YEARS -->
   <div id="s5" class="abs">
+    <div class="bgp" style="left:0;top:-50px;width:840px;height:770px"></div>
     <div class="a shadow">dan <b style="color:#fff">cover komitmen</b> dia</div>
     <div class="b shadow">untuk tempoh hingga</div>
     <div class="big shadow"><span class="n gold" id="yrN">10</span><span class="u gold">TAHUN</span></div>
@@ -225,6 +236,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S6 BENEFITS -->
   <div id="s6" class="abs">
+    <div class="bgp" style="left:0;top:-40px;width:840px;height:1050px"></div>
     <div class="h">MANFAAT PERLINDUNGAN<b></b></div>
     <div class="row card" id="r1" style="top:100px">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.5 8.8-8 10.5-4.5-1.7-8-5.5-8-10.5v-6z"/><path d="M8.5 12h2l1.2-2.5 1.6 5 1.2-2.5h1.5"/></svg></div>
@@ -246,6 +258,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 
   <!-- S7 CTA -->
   <div id="s7" class="abs">
+    <div class="bgp" style="left:0;top:-50px;width:840px;height:820px"></div>
     <div class="a shadow">Klik button</div>
     <div class="glow" id="glow"></div>
     <div class="btn" id="btn"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8c-1-.4-2.3-1.7-2.7-2.7l.8-1-1-2z"/></svg>WHATSAPP</div>
@@ -261,7 +274,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; 
 <div class="z" style="left:0;top:220px;width:120px;height:1220px"></div><div class="z" style="left:960px;top:220px;width:120px;height:1220px"></div><div class="btns"></div><div class="safe"></div></div>
 
 <script>
-const DUR = 31.0;
+const DUR = 25.0;
 const $ = s => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const P = (t, a, b) => clamp((t - a) / (b - a));
@@ -274,150 +287,127 @@ const fmt = n => 'RM' + Math.round(n).toLocaleString('en-US');
 if (new URLSearchParams(location.search).has('guides')) $('#guides').style.display = 'block';
 
 // scene windows [in, out]
-const S = { s1: [0, 3.4], s2: [3.4, 7.4], s3: [7.4, 12.0], s4: [12.0, 15.6], s5: [15.6, 18.6], s6: [18.6, 26.6], s7: [26.6, 31.2] };
-const CUTS = [3.4, 7.4, 12.0, 15.6, 18.6, 26.6];
+const S = { s1: [0, 3.0], s2: [3.0, 5.8], s3: [5.8, 9.4], s4: [9.4, 12.2], s5: [12.2, 14.6], s6: [14.6, 21.4], s7: [21.4, 25.2] };
+const CUTS = [3.0, 5.8, 9.4, 12.2, 14.6, 21.4];
 
-// element entrance: returns style string pieces
-function ent(el, t, t0, { d = .55, dy = 60, dx = 0, sc = 1, blur = 14, fn = outExpo, out = null, dOut = .35 } = {}) {
+function ent(el, t, t0, { d = .45, dy = 50, dx = 0, sc = 1, blur = 12, fn = outExpo, out = null, dOut = .3 } = {}) {
   let k = fn(P(t, t0, t0 + d));
   let o = clamp(P(t, t0, t0 + d * .6));
   let y = (1 - k) * dy, x = (1 - k) * dx, s = lerp(sc, 1, k), b = (1 - clamp(P(t, t0, t0 + d * .7))) * blur;
-  if (out != null) {
-    const q = ease(P(t, out - dOut, out));
-    o *= 1 - q; y -= q * 50; b += q * 16; s *= 1 + q * .04;
-  }
+  if (out != null) { const q = ease(P(t, out - dOut, out)); o *= 1 - q; y -= q * 50; b += q * 14; s *= 1 + q * .04; }
   el.style.opacity = o.toFixed(3);
   el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
   el.style.filter = b > .05 ? `blur(${b.toFixed(1)}px)` : '';
 }
-function show(id, t) { const [a, b] = S[id]; const el = $('#' + id); el.style.display = (t >= a - .01 && t <= b + .01) ? 'block' : 'none'; return t >= a - .01 && t <= b + .01; }
+function show(id, t) { const [a, b] = S[id]; const v = t >= a - .01 && t <= b + .01; $('#' + id).style.display = v ? 'block' : 'none'; return v; }
+function panel(id, t) { const [a, b] = S[id]; const el = $('#' + id + ' .bgp');
+  const k = id === 's1' ? 1 : outExpo(P(t, a - .05, a + .35)); const q = ease(P(t, b - .3, b));
+  el.style.opacity = (k * (1 - q)).toFixed(3); el.style.transform = `scale(${(lerp(.94, 1, k) * (1 + .03 * q)).toFixed(4)})`; }
 
 // particles
 const PTS = []; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 26; i++) { const e = document.createElement('div'); e.className = 'pt'; const r = 6 + rnd() * 18; e.style.width = e.style.height = r + 'px';
-  $('#pts').appendChild(e); PTS.push({ e, x: 120 + rnd() * 840, y: rnd() * 1920, v: 18 + rnd() * 40, ph: rnd() * 6.28, a: .25 + rnd() * .5 }); }
+for (let i = 0; i < 18; i++) { const e = document.createElement('div'); e.className = 'pt'; const r = 6 + rnd() * 14; e.style.width = e.style.height = r + 'px';
+  $('#pts').appendChild(e); PTS.push({ e, x: 120 + rnd() * 840, y: rnd() * 1920, v: 18 + rnd() * 40, ph: rnd() * 6.28, a: .2 + rnd() * .4 }); }
 
-// timeline ticks
 for (let i = 0; i <= 10; i++) { const tk = document.createElement('div'); tk.className = 'tk'; tk.style.left = (i * 76) + 'px'; $('#ticks').appendChild(tk);
-  if (i % 2 === 0 || i === 10) { const l = document.createElement('div'); l.className = 'yl'; l.style.left = (i * 76) + 'px'; l.textContent = i === 0 ? 'Hari ini' : i + ' thn'; $('#ticks').appendChild(l); } }
-
-// grain
-const gctx = $('#grain').getContext('2d'); const gimg = gctx.createImageData(540, 960);
-function grain(f) { let s = f * 9301 + 49297; const d = gimg.data; for (let i = 0; i < d.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = (s >> 16) & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gctx.putImageData(gimg, 0, 0); }
+  if (i % 2 === 0) { const l = document.createElement('div'); l.className = 'yl'; l.style.left = (i * 76) + 'px'; l.textContent = i === 0 ? 'Hari ini' : i + ' thn'; $('#ticks').appendChild(l); } }
 
 window.renderAt = async function (t) {
-  const f = Math.min(929, Math.floor(t * 30 + 1e-6));
+  const f = Math.min(749, Math.floor(t * 30 + 1e-6));
   const bg = $('#bg'); const src = `/bg/${String(f + 1).padStart(4, '0')}.jpg`;
   if (!bg.src.endsWith(src)) { bg.src = src; await bg.decode(); }
-  // cinematic push-in: global slow zoom + per-scene micro punch
+  // subtle cinematic push-in (no colour change)
   let sceneStart = 0; for (const c of CUTS) if (t >= c) sceneStart = c;
-  const punch = 1 + .035 * outCubic(P(t, sceneStart, sceneStart + 3.5));
-  bg.style.transform = `scale(${(1.04 + .08 * t / DUR) * punch})`;
-  // darken background more on text-heavy scenes
-  const dimv = t < 3.4 ? lerp(.5, .22, ease(P(t, 0, 1.2))) : (t > 18.4 && t < 26.8) ? .42 * ease(P(t, 18.4, 19)) * (1 - ease(P(t, 26.4, 26.8))) + .15 : .15;
-  $('#dim').style.opacity = dimv;
-  grain(f);
+  const punch = 1 + .025 * outCubic(P(t, sceneStart, sceneStart + 3));
+  bg.style.transform = `scale(${(1.02 + .06 * t / DUR) * punch})`;
   PTS.forEach(p => { const y = ((p.y - p.v * t) % 1920 + 1920) % 1920; const x = p.x + Math.sin(t * .6 + p.ph) * 24;
     p.e.style.transform = `translate(${x}px,${y}px)`; p.e.style.opacity = (p.a * (.6 + .4 * Math.sin(t * 2 + p.ph))).toFixed(3); });
 
-  // kicker + progress
-  ent($('#kicker'), t, 0.1, { dy: -30, d: .6 });
-  ent($('#prog'), t, 0.3, { dy: 0, blur: 0 });
-  $('#prog i').style.width = (100 * clamp(t / 30.2)) + '%';
+  // kicker + progress: visible from first frame
+  $('#kicker').style.opacity = 1; $('#prog').style.opacity = 1;
+  $('#prog i').style.width = (100 * clamp(t / 24.6)) + '%';
 
-  // transition streak + flash at cuts
-  let sk = -1; for (const c of CUTS) { if (t > c - .35 && t < c + .35) sk = P(t, c - .35, c + .35); }
+  let sk = -1; for (const c of CUTS) { if (t > c - .3 && t < c + .3) sk = P(t, c - .3, c + .3); }
   const st = $('#streak'), fl = $('#flash');
-  if (sk >= 0) { st.style.opacity = Math.sin(Math.PI * sk).toFixed(3); st.style.transform = `translateX(${lerp(0, 1900, ease(sk))}px) skewX(-14deg)`; fl.style.opacity = (.55 * Math.sin(Math.PI * sk)).toFixed(3); }
+  if (sk >= 0) { st.style.opacity = Math.sin(Math.PI * sk).toFixed(3); st.style.transform = `translateX(${lerp(0, 1900, ease(sk))}px) skewX(-14deg)`; fl.style.opacity = (.45 * Math.sin(Math.PI * sk)).toFixed(3); }
   else { st.style.opacity = 0; fl.style.opacity = 0; }
 
-  // ---------- S1 hook ----------
+  // ---------- S1 hook: fully visible on frame 0 ----------
   if (show('s1', t)) {
-    const o = S.s1[1];
-    ent($('#s1 .w1'), t, .12, { d: .5, dy: 0, sc: 1.6, blur: 24, out: o });
-    ent($('#s1 .w2'), t, .55, { d: .45, dy: 90, out: o });
-    ent($('#s1 .w3'), t, .85, { d: .45, dy: 90, out: o });
-    const ln = $('#s1 .line'); ln.style.opacity = 1 - ease(P(t, o - .35, o)); ln.style.transform = `scaleX(${outExpo(P(t, 1.2, 1.9))})`;
-    $('#s1 .sweep i').style.left = lerp(-200, 1000, ease(P(t, 1.3, 2.3))) + 'px';
-    $('#s1 .sweep').style.opacity = 1 - ease(P(t, o - .35, o));
-    // tiny breathing scale on hold
-    $('#s1').style.transform = `scale(${1 + .03 * P(t, .6, o)})`;
+    const o = S.s1[1]; panel('s1', t);
+    ['.w1', '.w2', '.w3', '.w4', '.w5', '.line'].forEach(c => ent($('#s1 ' + c), t, -1, { out: o }));
+    $('#s1 .sweep i').style.left = lerp(-200, 1000, ease(P(t, .25, 1.15))) + 'px';
+    $('#s1 .sweep2 i').style.left = lerp(-200, 1000, ease(P(t, 1.0, 1.9))) + 'px';
+    $('#s1 .sweep').style.opacity = $('#s1 .sweep2').style.opacity = 1 - ease(P(t, o - .3, o));
+    $('#s1').style.transform = `scale(${1 + .025 * ease(P(t, 0, o))})`;
   }
-  // ---------- S2 profile ----------
   if (show('s2', t)) {
-    const a = S.s2[0], o = S.s2[1];
-    ent($('#s2 .icon'), t, a + .05, { d: .6, dy: 0, sc: .3, fn: x => outBack(x), out: o });
-    const r = $('#s2 .ring'); ent(r, t, a + .2, { d: .6, dy: 0, sc: .6, out: o }); r.style.transform += ` rotate(${t * 30}deg)`;
-    ent($('#s2 .l1'), t, a + .35, { out: o });
-    ent($('#s2 .l2'), t, a + .55, { sc: 1.15, dy: 40, out: o });
-    ent($('#s2 .age'), t, a + 1.3, { dy: 50, out: o });
-    $('#ageN').textContent = Math.round(32 * outCubic(P(t, a + 1.4, a + 2.3)));
+    const a = S.s2[0], o = S.s2[1]; panel('s2', t);
+    ent($('#s2 .icon'), t, a + .05, { d: .5, dy: 0, sc: .3, fn: x => outBack(x), out: o });
+    const r = $('#s2 .ring'); ent(r, t, a + .15, { d: .5, dy: 0, sc: .6, out: o }); r.style.transform += ` rotate(${t * 30}deg)`;
+    ent($('#s2 .l1'), t, a + .25, { out: o });
+    ent($('#s2 .l2'), t, a + .4, { sc: 1.15, dy: 40, out: o });
+    ent($('#s2 .age'), t, a + .8, { dy: 50, out: o });
+    $('#ageN').textContent = Math.round(32 * outCubic(P(t, a + .9, a + 1.6)));
   }
-  // ---------- S3 hibah ----------
   if (show('s3', t)) {
-    const a = S.s3[0], o = S.s3[1];
+    const a = S.s3[0], o = S.s3[1]; panel('s3', t);
     ent($('#s3 .a'), t, a + .05, { out: o });
-    ent($('#s3 .b'), t, a + .3, { dy: 0, sc: 1.5, blur: 20, out: o });
-    ent($('#s3 .c'), t, a + .9, { dy: 40, out: o });
-    $('#hibahN').textContent = fmt(1e6 * outCubic(P(t, a + .95, a + 2.0)));
-    ent($('#s3 .sep'), t, a + 2.0, { dy: 0, out: o });
-    ent($('#s3 .d'), t, a + 2.1, { out: o });
-    ent($('#s3 .e'), t, a + 2.35, { sc: 1.3, dy: 0, out: o });
-    $('#carN').textContent = fmt(130 * outCubic(P(t, a + 2.35, a + 3.1)));
-    ent($('#s3 .f'), t, a + 2.7, { out: o });
+    ent($('#s3 .b'), t, a + .2, { dy: 0, sc: 1.5, blur: 18, out: o });
+    ent($('#s3 .c'), t, a + .55, { dy: 40, out: o });
+    $('#hibahN').textContent = fmt(1e6 * outCubic(P(t, a + .6, a + 1.5)));
+    ent($('#s3 .sep'), t, a + 1.4, { dy: 0, out: o });
+    ent($('#s3 .d'), t, a + 1.45, { out: o });
+    ent($('#s3 .e'), t, a + 1.65, { sc: 1.3, dy: 0, out: o });
+    $('#carN').textContent = fmt(130 * outCubic(P(t, a + 1.65, a + 2.3)));
+    ent($('#s3 .f'), t, a + 1.9, { out: o });
   }
-  // ---------- S4 family / hutang ----------
   if (show('s4', t)) {
-    const a = S.s4[0], o = S.s4[1];
+    const a = S.s4[0], o = S.s4[1]; panel('s4', t);
     ent($('#s4 .a'), t, a + .05, { out: o });
-    ent($('#s4 .fam'), t, a + .3, { dy: 0, sc: .4, fn: x => outBack(x), out: o });
-    ent($('#s4 .b'), t, a + .55, { out: o });
-    ent($('#s4 .c'), t, a + .9, { sc: 1.2, dy: 0, out: o });
+    ent($('#s4 .fam'), t, a + .2, { dy: 0, sc: .4, fn: x => outBack(x), out: o });
+    ent($('#s4 .b'), t, a + .35, { out: o });
+    ent($('#s4 .c'), t, a + .55, { sc: 1.2, dy: 0, out: o });
     ['#d1', '#d2', '#d3'].forEach((id, i) => {
-      const el = $(id); ent(el, t, a + 1.3 + i * .18, { dy: 80, out: o });
-      const ok = el.querySelector('.ok'); const k = P(t, a + 2.0 + i * .25, a + 2.4 + i * .25);
+      const el = $(id); ent(el, t, a + .85 + i * .12, { dy: 80, out: o });
+      const ok = el.querySelector('.ok'); const k = P(t, a + 1.35 + i * .2, a + 1.7 + i * .2);
       ok.style.opacity = clamp(k * 3); ok.style.transform = `scale(${k > 0 ? outBack(k, 2.5) : 0})`;
     });
   }
-  // ---------- S5 10 years ----------
   if (show('s5', t)) {
-    const a = S.s5[0], o = S.s5[1];
+    const a = S.s5[0], o = S.s5[1]; panel('s5', t);
     ent($('#s5 .a'), t, a + .05, { out: o });
-    ent($('#s5 .b'), t, a + .3, { out: o });
-    ent($('#s5 .big'), t, a + .5, { sc: 1.4, dy: 0, blur: 20, out: o });
-    const k = ease(P(t, a + .7, a + 2.3));
+    ent($('#s5 .b'), t, a + .2, { out: o });
+    ent($('#s5 .big'), t, a + .35, { sc: 1.4, dy: 0, blur: 18, out: o });
+    const k = ease(P(t, a + .45, a + 1.6));
     $('#yrN').textContent = Math.max(1, Math.round(10 * k));
-    ent($('#s5 .bar'), t, a + .5, { dy: 40, out: o });
+    ent($('#s5 .bar'), t, a + .35, { dy: 40, out: o });
     $('#yrFill').style.width = (760 * k) + 'px';
-    document.querySelectorAll('#s5 .tk').forEach((e, i) => e.classList.toggle('on', k * 10 >= i - .01 && t > a + .6));
+    document.querySelectorAll('#s5 .tk').forEach((e, i) => e.classList.toggle('on', k * 10 >= i - .01 && t > a + .45));
   }
-  // ---------- S6 benefits ----------
   if (show('s6', t)) {
-    const a = S.s6[0], o = S.s6[1];
+    const a = S.s6[0], o = S.s6[1]; panel('s6', t);
     ent($('#s6 .h'), t, a + .05, { dy: -30, out: o });
-    const RT = [a + .3, a + 2.3, a + 4.3, a + 6.3], VAL = [1e6, 1e6, 2e6, 5e4];
+    const RT = [a + .2, a + 1.6, a + 3.0, a + 4.6], VAL = [1e6, 1e6, 2e6, 5e4];
     RT.forEach((r0, i) => {
-      const el = $('#r' + (i + 1)); ent(el, t, r0, { dx: i % 2 ? 140 : -140, dy: 0, d: .6, out: o });
-      $('#a' + (i + 1)).textContent = fmt(VAL[i] * outCubic(P(t, r0 + .25, r0 + 1.25)));
-      // spotlight current row, dim previous ones slightly
-      const next = RT[i + 1] ?? 99; const dimk = i < 3 ? .35 * ease(P(t, next, next + .4)) * (1 - ease(P(t, a + 7.3, a + 7.7))) : 0;
+      const el = $('#r' + (i + 1)); ent(el, t, r0, { dx: i % 2 ? 140 : -140, dy: 0, d: .5, out: o });
+      $('#a' + (i + 1)).textContent = fmt(VAL[i] * outCubic(P(t, r0 + .2, r0 + 1.0)));
+      const next = RT[i + 1] ?? 99; const dimk = i < 3 ? .3 * ease(P(t, next, next + .3)) * (1 - ease(P(t, a + 5.6, a + 5.9))) : 0;
       el.style.opacity = (parseFloat(el.style.opacity) * (1 - dimk)).toFixed(3);
     });
-    // pulse on haji row
-    const hk = P(t, RT[2] + 1.2, RT[2] + 2.0);
+    const hk = P(t, RT[2] + .9, RT[2] + 1.6);
     $('#r3').style.boxShadow = `0 40px 80px rgba(0,0,0,.5), 0 0 ${(60 * Math.sin(Math.PI * hk)).toFixed(0)}px rgba(255,210,120,.8)`;
   }
-  // ---------- S7 CTA ----------
   if (show('s7', t)) {
-    const a = S.s7[0];
+    const a = S.s7[0]; panel('s7', t);
     ent($('#s7 .a'), t, a + .05);
-    ent($('#btn'), t, a + .3, { dy: 0, sc: .5, fn: x => outBack(x, 2) });
-    const pk = ((t - a - 1) % 1.1 + 1.1) % 1.1 / 1.1, on = t > a + 1;
+    ent($('#btn'), t, a + .2, { dy: 0, sc: .5, fn: x => outBack(x, 2) });
+    const pk = ((t - a - .8) % 1.1 + 1.1) % 1.1 / 1.1, on = t > a + .8;
     const g = $('#glow'); g.style.opacity = on ? (1 - pk) * .9 : 0; g.style.transform = `scale(${1 + pk * .18}, ${1 + pk * .5})`;
     if (on) $('#btn').style.transform = `scale(${1 + .035 * Math.sin(Math.PI * clamp(pk * 2))})`;
-    ent($('#s7 .b'), t, a + .8);
-    ent($('#s7 .c'), t, a + 1.0, { sc: 1.15, dy: 30 });
-    const ar = $('#s7 .arrows'); ent(ar, t, a + 1.8, { dy: -30 }); if (t > a + 2.4) ar.style.transform = `translateY(${Math.abs(Math.sin((t - a) * 3.2)) * 22}px)`;
+    ent($('#s7 .b'), t, a + .55);
+    ent($('#s7 .c'), t, a + .7, { sc: 1.15, dy: 30 });
+    const ar = $('#s7 .arrows'); ent(ar, t, a + 1.3, { dy: -30 }); if (t > a + 1.8) ar.style.transform = `translateY(${Math.abs(Math.sin((t - a) * 3.2)) * 22}px)`;
   }
 };
 window.ready = true;

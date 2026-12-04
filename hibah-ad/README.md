@@ -1,4 +1,4 @@
-# Hibah Sejuta — Meta Ads creative (9:16, 31 s) — DRAFT 1
+# Hibah Sejuta — Meta Ads creative (9:16, 25 s) — DRAFT 2
 
 Text-led premium motion-graphics ad over the client's scenic river/mosque footage
 (1080×1920, 30 fps, HDR HLG → SDR Rec.709 with a warm cinematic tonemap).

@@ -6,7 +6,7 @@ const ROOT = __dirname;
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1]; };
 const BG = path.resolve(opt('--bg') || path.join(ROOT, 'build/bg'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
-const FPS = 30, DUR = 31.0;
+const FPS = 30, DUR = 25.0;
 
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
   page.on('pageerror', e => console.log('[err]', e.message));
   await page.goto('http://localhost:8766/index.html' + (args.includes('--guides') ? '?guides=1' : ''));
   await page.waitForFunction('window.ready === true');
-  await page.evaluate(async () => { for (let t = 0; t < 31; t += 1) await window.renderAt(t); await document.fonts.ready; });
+  await page.evaluate(async () => { for (let t = 0; t < 25; t += 1) await window.renderAt(t); await document.fonts.ready; });
   const stills = opt('--stills');
   if (stills) {
     const dir = path.join(ROOT, 'build/stills'); fs.mkdirSync(dir, { recursive: true });

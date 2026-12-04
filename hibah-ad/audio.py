@@ -4,15 +4,15 @@ import os, wave
 import numpy as np
 
 SR = 48000
-DUR = 31.0
+DUR = 25.0
 N = int(SR * DUR)
 T = np.arange(N) / SR
 rng = np.random.default_rng(3)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
 
-CUTS = [3.4, 7.4, 12.0, 15.6, 18.6, 26.6]
-COUNTS = [5.0, 8.4, 9.8, 16.3, 18.9, 20.9, 22.9, 24.9]  # count-up starts
-HITS = [0.12, 7.7, 12.9, 19.0, 23.0, 25.0, 26.9]  # soft accents (big reveals)
+CUTS = [3.0, 5.8, 9.4, 12.2, 14.6, 21.4]
+COUNTS = [3.9, 6.4, 7.45, 12.65, 15.0, 16.4, 17.8, 19.4]  # count-up starts
+HITS = [0.0, 6.0, 9.95, 14.8, 17.6, 19.2, 21.6]  # soft accents (big reveals)
 
 def midi(m): return 440 * 2 ** ((m - 69) / 12)
 
@@ -32,7 +32,7 @@ def add(sig, t0, gain=1.0, pan=0.0):
     L[i:j] += s * (1 - max(0, pan)); R[i:j] += s * (1 + min(0, pan))
 
 # chord progression (D major, emotive): Bm G D A | Bm G D A(sus) -> D at end
-BAR = 3.875
+BAR = 25 / 8
 CH = [[47, 59, 62, 66], [43, 59, 62, 67], [50, 57, 62, 66], [45, 57, 61, 64],
       [47, 59, 62, 66], [43, 59, 62, 67], [50, 57, 62, 66], [45, 57, 62, 64]]
 for k, ch in enumerate(CH):
@@ -48,20 +48,20 @@ for k, ch in enumerate(CH):
 
 # piano-ish arpeggio from 3.4 s (8ths @ 124 bpm)
 step = 60 / 124 / 2
-t = 3.4; idx = 0
+t = 0.0; idx = 0
 while t < DUR - 1.5:
     ch = CH[min(7, int(t / BAR))]; notes = [ch[1] + 12, ch[2] + 12, ch[3] + 12, ch[2] + 12, ch[1] + 24, ch[3] + 12]
     m = notes[idx % len(notes)]; f = midi(m); n = int(1.6 * SR); tt = np.arange(n) / SR
     sig = (np.sin(2 * np.pi * f * tt) + .35 * np.sin(4 * np.pi * f * tt) * np.exp(-tt * 6) + .12 * np.sin(6 * np.pi * f * tt) * np.exp(-tt * 9))
     sig *= np.exp(-tt * 3.2) * np.minimum(1, tt / .004)
     vel = .05 if idx % 4 == 0 else .032
-    if t < 12: vel *= .75
+    if t < 9.4: vel *= .75
     add(sig, t, vel, pan=.35 * np.sin(idx))
     t += step; idx += 1
 
 # soft pulse kick on beats from 12 s for momentum
-beat = 60 / 124; t = 12.0
-while t < 26.4:
+beat = 60 / 124; t = 9.4
+while t < 21.2:
     n = int(.35 * SR); tt = np.arange(n) / SR
     f = 50 + 70 * np.exp(-tt * 30); sig = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 9)
     add(sig, t, .16); t += beat
@@ -69,8 +69,8 @@ while t < 26.4:
 # hook impact (boom + shimmer) and riser into it
 n = int(3 * SR); tt = np.arange(n) / SR
 boom = np.sin(2 * np.pi * np.cumsum(38 + 90 * np.exp(-tt * 12)) / SR) * np.exp(-tt * 2.2)
-add(boom, 0.12, .55)
-add(band_noise(int(2.2 * SR), 3000, 12000) * np.exp(-np.arange(int(2.2 * SR)) / SR * 2.5), 0.12, .05)
+add(boom, 0.0, .55)
+add(band_noise(int(2.2 * SR), 3000, 12000) * np.exp(-np.arange(int(2.2 * SR)) / SR * 2.5), 0.0, .05)
 
 def whoosh(d=.7):
     n = int(d * SR); x = np.linspace(0, 1, n)
@@ -91,13 +91,13 @@ for c in COUNTS:  # ticking during count-ups
         add(np.sin(2 * np.pi * 2400 * tt) * np.exp(-tt * 260), c + k * .085 * (1 + k * .08), .05, pan=.2)
 
 # CTA: gentle rising shimmer + resolving D chord
-n = int(4.4 * SR); tt = np.arange(n) / SR
+n = int(3.6 * SR); tt = np.arange(n) / SR
 for m in (62, 66, 69, 74, 78):
-    add(np.sin(2 * np.pi * midi(m) * tt) * env_adsr(n, .8, 2.0), 26.6, .016)
+    add(np.sin(2 * np.pi * midi(m) * tt) * env_adsr(n, .8, 2.0), 21.4, .016)
 
 # master fade, soft clip
 fade = np.ones(N); fi = int(.05 * SR); fo = int(1.4 * SR)
-fade[:fi] = np.linspace(0, 1, fi); fade[-fo:] = np.linspace(1, 0, fo)
+fade[-fo:] = np.linspace(1, 0, fo)
 st = np.stack([L, R], 1) * fade[:, None]
 st = np.tanh(st * 1.4) / 1.4
 st /= np.abs(st).max() / .9
