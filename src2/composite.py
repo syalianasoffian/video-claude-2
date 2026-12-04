@@ -46,19 +46,27 @@ def ease(x):
     x = min(1.0, max(0.0, x))
     return x * x * (3 - 2 * x)
 
-BASE = [1.00, 1.07, 1.03, 1.09]       # alternate framing on every jump cut
-PUNCH = [(11, 16, .07), (29, 30, .06), (40, 42, .06), (42, 47, .10), (47, 50, .08),
-         (58, 59, .05), (63, 64, .06), (71, 75, .05), (83, 86, .08), (88, 91, .05)]
+# One continuous zoom curve: gentle base breathing + eased punch-ins on key
+# phrases, then Gaussian-smoothed so there is never a jump (not even at cuts).
+PUNCH = [(11, 16, .05), (40, 42, .04), (42, 47, .07), (47, 50, .05),
+         (63, 64, .04), (83, 86, .05), (88, 91, .03)]
+
+def _zoom_raw(m):
+    z = 1.04 + 0.012 * np.sin(m * 2 * np.pi / 14.0)
+    for a, b, amt in PUNCH:
+        t0, t1 = Wd(a) - .25, (Wd(b) - .1 if b < len(WORDS) else DUR)
+        z += amt * ease((m - t0) / .7) * (1 - ease((m - t1) / .9))
+    return z
+
+_N = int(DUR * FPS) + 2
+_zr = np.array([_zoom_raw(i / FPS) for i in range(_N)])
+_k = np.exp(-0.5 * (np.arange(-24, 25) / 8.0) ** 2); _k /= _k.sum()
+_zs = np.convolve(np.pad(_zr, 24, mode="edge"), _k, mode="valid")
 
 def zoom_main(m):
-    _, k = main_to_src(m)
-    o0 = seg_out[k][0]
-    z = BASE[k % len(BASE)] + 0.006 * (m - o0)            # slow push within a shot
-    for a, b, amt in PUNCH:
-        t0, t1 = Wd(a) - .12, (Wd(b) - .1 if b < len(WORDS) else DUR)
-        if t0 - .05 <= m <= t1 + .5:
-            z += amt * ease((m - t0) / .3) * (1 - ease((m - t1) / .45))
-    return z
+    return float(_zs[min(_N - 1, max(0, int(round(m * FPS))))])
+
+XF = 5   # dissolve length (frames) at every pause cut
 
 # ------------------------------------------------------------------ look
 def curve_lut():
@@ -163,6 +171,9 @@ enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_f
 src_idx, cur, cur_mask, ema = -1, None, None, None
 last_seg = None
 
+from collections import OrderedDict
+ring = OrderedDict()          # recent decoded source frames, for dissolves
+
 def frame_at(sidx):
     global src_idx, cur
     while src_idx < sidx:
@@ -171,7 +182,10 @@ def frame_at(sidx):
             break
         cur = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
         src_idx += 1
-    return cur
+        ring[src_idx] = cur
+        while len(ring) > 40:
+            ring.popitem(last=False)
+    return ring.get(sidx, cur)
 
 cover_frame = read_frame_at(COVER_SRC)
 cover_mask = person_mask(cover_frame)
@@ -184,9 +198,20 @@ for i in range(TOTAL):
     elif kind == "main":
         sidx = int(round(s * FPS))
         fr = frame_at(sidx)
-        k = main_to_src(i / FPS - COVER)[1]
+        m_now = i / FPS - COVER
+        k = main_to_src(m_now)[1]
+        # dissolve from the previous shot's continuation into this one
+        if k > 0:
+            j = int(round((m_now - seg_out[k][0]) * FPS))
+            if 0 <= j < XF:
+                pidx = int(round(SEGS[k - 1][1] * FPS)) + j
+                prev = ring.get(pidx)
+                if prev is not None:
+                    a = (j + 1) / (XF + 1)
+                    a = a * a * (3 - 2 * a)
+                    fr = cv2.addWeighted(fr, a, prev, 1 - a, 0)
         mk = person_mask(fr)
-        ema = mk if (ema is None or k != last_seg) else 0.55 * mk + 0.45 * ema
+        ema = mk if ema is None else 0.6 * mk + 0.4 * ema
         last_seg = k
         img = compose(fr, ema, z, layers)
         last_main = (fr.copy(), ema.copy(), z)

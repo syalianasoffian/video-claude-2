@@ -27,4 +27,4 @@ Pipeline (source at `build2/original.mov`, selfie model at `build2/selfie.tflite
 3. `node src2/render_gfx.js build2/edl.json build2/gfx` – overlay layers (`src2/gfx.html`)
 4. `python3 src2/audio.py build2/edl.json build2/mix.wav` – voice clean-up, music, ducking
 5. `python3 src2/composite.py build2/edl.json build2/gfx build2/video_noaudio.mp4`
-6. `ffmpeg -i build2/video_noaudio.mp4 -i build2/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/mltt_planb_draft.mp4`
+6. `ffmpeg -i build2/video_noaudio.mp4 -i build2/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/mltt_planb_final.mp4`

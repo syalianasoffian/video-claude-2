@@ -18,8 +18,8 @@ thr = -43.0  # pauses in this recording sit around -45..-60 dB, speech around -2
 quiet = db < thr
 print(f"floor {floor:.1f} speech {speech:.1f} thr {thr:.1f}")
 
-KEEP_PAD = 0.07   # keep this much silence on each side of a cut
-MIN_GAP = 0.20
+KEEP_PAD = 0.11   # keep this much silence on each side of a cut (natural breath)
+MIN_GAP = 0.37   # only trim clearly long pauses; fewer cuts = smoother
 runs, i = [], 0
 while i < len(quiet):
     if quiet[i]:

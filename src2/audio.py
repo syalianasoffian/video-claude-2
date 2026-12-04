@@ -20,9 +20,9 @@ def ff_write(path, x):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-c:a", "pcm_s16le", path], input=x.astype(np.float32).tobytes(), check=True)
 
-# 1) cut pauses (10 ms equal-power crossfade at each join)
+# 1) cut pauses (35 ms equal-power crossfade at each join)
 raw = ff_read(["-i", SRC])
-xf = int(0.010 * SR)
+xf = int(0.035 * SR)
 voice = np.zeros(0, np.float32)
 for s, e in edl["segments"]:
     seg = raw[int(s * SR):int(e * SR)].copy()
