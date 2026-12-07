@@ -839,10 +839,11 @@ def get_cover_src(src):
 
 
 def work(args):
-    src, a, b, out, guides = args
+    src, a, b, out, guides, crop = args
+    cy, oh = crop if crop else (0, H)
     frozen = get_frozen(src)
     cover_src = get_cover_src(src)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{oh}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "15",
                             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-colorspace", "bt709", out], stdin=subprocess.PIPE)
@@ -852,7 +853,8 @@ def work(args):
     for o in range(a, b + 1):
         i = o - IF
         f = next(src_iter, None) if 0 <= i <= last_src else None
-        enc.stdin.write(render_frame(o, f, frozen, cover_src, guides).tobytes())
+        fr = render_frame(o, f, frozen, cover_src, guides)
+        enc.stdin.write(np.ascontiguousarray(fr[cy:cy + oh]).tobytes())
     enc.stdin.close()
     enc.wait()
     return out
@@ -865,6 +867,8 @@ def main():
     ap.add_argument("--guides", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--still", type=float, nargs="*", help="render stills at these times instead")
+    ap.add_argument("--crop", type=int, nargs=2, metavar=("Y", "HEIGHT"),
+                    help="crop output rows, e.g. --crop 130 1350 for a 4:5 feed version")
     args = ap.parse_args()
     if args.still:
         frozen = get_frozen(args.src)
@@ -875,13 +879,16 @@ def main():
             f = None
             if 0 <= i <= SRC_LAST_GOOD + 1:
                 f = next(read_frames(args.src, i, i))
-            Image.fromarray(render_frame(o, f, frozen, cover_src, args.guides)).save(f"{args.out}_{ts:05.2f}.jpg", quality=88)
+            fr = render_frame(o, f, frozen, cover_src, args.guides)
+            if args.crop:
+                fr = fr[args.crop[0]:args.crop[0] + args.crop[1]]
+            Image.fromarray(fr).save(f"{args.out}_{ts:05.2f}.jpg", quality=88)
         return
     n = NFRAMES
     k = args.workers
     bounds = [(n * j // k, n * (j + 1) // k - 1) for j in range(k)]
     tmpdir = os.path.dirname(os.path.abspath(args.out))
-    jobs = [(args.src, a, b, os.path.join(tmpdir, f"_chunk{j}.mp4"), args.guides) for j, (a, b) in enumerate(bounds)]
+    jobs = [(args.src, a, b, os.path.join(tmpdir, f"_chunk{j}.mp4"), args.guides, args.crop) for j, (a, b) in enumerate(bounds)]
     with Pool(k) as p:
         outs = p.map(work, jobs)
     lst = os.path.join(tmpdir, "_chunks.txt")
