@@ -29,7 +29,7 @@ NFRAMES = int(round(TOTAL * FPS)) + IF
 BASE_KEYS = [(0.0, 1.16), (1.5, 1.04), (4.88, 1.09), (5.05, 1.05), (9.78, 1.12), (9.95, 1.04),
              (12.12, 1.11), (12.3, 1.03), (14.78, 1.10), (14.95, 1.02), (17.58, 1.10), (17.75, 1.04),
              (20.45, 1.10)]
-PUNCHES = [(5.5, 0.06), (6.86, 0.045), (9.14, 0.07), (13.3, 0.06), (16.76, 0.05), (19.66, 0.04)]
+PUNCHES = [(5.5, 0.04), (6.86, 0.035), (9.14, 0.05), (13.3, 0.045), (16.76, 0.04), (19.66, 0.03)]
 
 
 def zoom_at(t):
@@ -242,7 +242,7 @@ def title_plate():
     return _TITLE["im"]
 
 
-def top_label(fr, t, y_top=854, size=0.66):
+def top_label(fr, t, y_top=842, size=1.0):
     """Persistent title. In the video it sits just under the speaker's chin (y~810) and above the info panels,
     so it never covers the face. On the end card it sits at y=280 (inside Meta's ~14% top margin)."""
     a = env(t, 0.3, TOTAL + 1, 0.5, 0.0)
