@@ -33,3 +33,5 @@ Draft 3: persistent disclaimer at the bottom of the safe zone (y 1362–1438): "
 Final export: `node render.js --bg build/bg --out build/final_master.mp4`, then mux with H.264 High 4.2, CRF 17 (max 16 Mbps), GOP 60, AAC 192k 48 kHz, faststart → output/hibah-sejuta-FINAL.mp4 (-14.5 LUFS). Cover: first frame → output/hibah-sejuta-FINAL-cover.png.
 
 Final 30 s: scene timeline is authored in 25 units and played on a 1.2× slower clock (`TS` in index.html, `K` in audio.py) → output/hibah-sejuta-FINAL-30s.mp4. Storyboard times above ×1.2.
+
+4:5 Feed version: `ffmpeg -i output/hibah-sejuta-FINAL-30s.mp4 -vf crop=1080:1350:0:150` → output/hibah-sejuta-FINAL-30s-4x5.mp4 (all text incl. kicker and disclaimer stays in frame).
