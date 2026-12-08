@@ -134,5 +134,10 @@ window.CUES = {
    "saya": 2.36,
    "sekarang": 2.66
   }
+ },
+ "outro": {
+  "start": 52.574,
+  "dur": 1.0,
+  "k": {}
  }
 };
