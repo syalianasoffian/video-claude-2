@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-i', path.join(B, 'base.mp4'),
       '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-', '-i', path.join(B, 'mix.wav'),
       '-filter_complex', '[0:v]eq=contrast=1.04:saturation=1.06:gamma=0.98[b];[b][1:v]overlay=format=auto,format=yuv420p[v]',
-      '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-r', String(fps),
+      '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-r', String(fps),
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
     for (let f = 0; f < n; f++) {

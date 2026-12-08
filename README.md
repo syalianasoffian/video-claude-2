@@ -24,5 +24,5 @@ Pipeline (source clip at `build/reels/original.mov`, transcript words at `build/
 1. `python3 reels/edit.py` – edit list (kept ranges, subtitle pages, scene times, zooms) → `build/reels/timeline.json`
 2. `python3 reels/audio.py` – cleaned/levelled voice + soft synthesized music bed (ducked) + SFX → `build/reels/mix.wav`
 3. `python3 reels/frames.py` – cover freeze, cut footage with face-anchored zooms, blurred ending → `build/reels/base.mp4`
-4. `node reels/render.js` – renders `reels/overlay.html` per frame and composites everything → `output/mrtt_takaful_draft.mp4`
+4. `node reels/render.js` – renders `reels/overlay.html` per frame and composites everything → `output/mrtt_takaful_draft.mp4` (final: `--out output/MLTT_Takaful_FINAL.mp4`)
    (`--stills 0,5,12 --guides` for preview frames with the safe-zone guide)
