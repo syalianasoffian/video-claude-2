@@ -1,0 +1,30 @@
+// Simple line icons (24x24, stroke = currentColor), drawn for this project.
+const I = {
+  house: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>',
+  doc: '<path d="M6 2.8h8.2L19 7.6V21H6z"/><path d="M14 2.8V8h5"/><path d="M9 12h7M9 15.5h7M9 19h4"/>',
+  pen: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  bulb: '<path d="M9 18h6M10 21.2h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  warn: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/>',
+  woman: '<circle cx="12" cy="7" r="3.6"/><path d="M8.2 6.3C8.2 3.5 15.8 3.5 15.8 6.3"/><path d="M5 21c0-4.6 3.2-7.6 7-7.6s7 3 7 7.6"/>',
+  user: '<circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 21c0-4.4 3.3-7.4 7.5-7.4s7.5 3 7.5 7.4"/>',
+  shield: '<path d="M12 2.8 4.5 5.8v5.6c0 4.8 3.2 8.6 7.5 9.8 4.3-1.2 7.5-5 7.5-9.8V5.8z"/><path d="m8.6 12 2.4 2.4 4.6-4.8"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
+  bank: '<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10.5v7M9.7 10.5v7M14.3 10.5v7M19 10.5v7"/><path d="M3 20.5h18"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m4.5 12.5 5 5 10-11"/>',
+  users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.9 2.8-6.6 6.2-6.6s6.2 2.7 6.2 6.6"/><path d="M15.6 4.9a3.4 3.4 0 0 1 0 6.3M17.6 13.7c2.2.8 3.6 3 3.6 6.3"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  scroll: '<path d="M7 3.5h11v14.5a2.5 2.5 0 0 1-2.5 2.5H6"/><path d="M7 3.5a2.5 2.5 0 0 0-2.5 2.5v1.5H7"/><path d="M6 20.5a2.5 2.5 0 0 0 2.5-2.5v-1H3.5v1A2.5 2.5 0 0 0 6 20.5z"/><path d="M10.5 8h5M10.5 11.5h5"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  coins: '<ellipse cx="9" cy="7" rx="5.5" ry="2.6"/><path d="M3.5 7v4c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6V7"/><path d="M9.5 16.2c.6 1.2 2.8 2.2 5.5 2.2 3 0 5.5-1.2 5.5-2.6v-4c0-1.2-1.8-2.2-4.3-2.5"/>',
+  hand: '<path d="M7.5 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M10.5 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M13.5 10V5a1.5 1.5 0 0 1 3 0v7"/><path d="M16.5 10.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1A6 6 0 0 1 7 19l-3-4.3a1.5 1.5 0 0 1 2.4-1.8L7.5 14"/>',
+  arrow: '<path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/>',
+  ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+  tt: '<path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 3.5c.4 2.6 2.3 4.4 5 4.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+};
+export const icon = (name, cls = '') =>
+  `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[name]}</svg>`;

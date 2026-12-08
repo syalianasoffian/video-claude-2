@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MRTT Takaful reel overlay</title>
+<style>
+@font-face { font-family: Mont; font-weight: 600; src: url(/node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2); }
+@font-face { font-family: Mont; font-weight: 700; src: url(/node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2); }
+@font-face { font-family: Mont; font-weight: 800; src: url(/node_modules/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2); }
+@font-face { font-family: Mont; font-weight: 900; src: url(/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 500; src: url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2); }
+:root {
+  --navy: #0b1f3a; --navy2: #132c52; --deep: #061428;
+  --gold: #d9b45a; --gold2: #f3d98b; --goldD: #a9822f; --white: #ffffff;
+  --goldG: linear-gradient(180deg, #fbe7a6 0%, #e2bd62 45%, #b98d34 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; font-family: Inter, sans-serif; color: #fff; }
+body.bg { background: #888; }
+.abs { position: absolute; will-change: transform, opacity; }
+.ico { width: 100%; height: 100%; display: block; }
+.gold { color: var(--gold2); }
+.gtxt { background: var(--goldG); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* glass navy card with gold hairline */
+.card { background: linear-gradient(150deg, rgba(19,44,82,.94), rgba(8,24,48,.94)); border: 2px solid rgba(217,180,90,.85);
+  border-radius: 28px; box-shadow: 0 26px 50px rgba(3,10,25,.45), 0 4px 0 rgba(169,130,47,.55), inset 0 1px 0 rgba(255,255,255,.18); }
+.pill { border-radius: 999px; }
+.kick { font-family: Mont; font-weight: 800; font-size: 22px; letter-spacing: .16em; color: var(--gold2); text-transform: uppercase; }
+.ttl { font-family: Mont; font-weight: 800; font-size: 40px; line-height: 1.12; letter-spacing: -.01em; }
+.circ { border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #1d3d6d, #0b1f3a 70%);
+  border: 3px solid var(--gold); box-shadow: 0 0 0 8px rgba(217,180,90,.14), 0 16px 30px rgba(0,0,0,.35); color: var(--gold2); }
+.circ.goldfill { background: var(--goldG); color: var(--navy); border-color: #fff3cf; }
+.badge { position: absolute; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 3px solid #fff; }
+.badge.ok { background: var(--goldG); color: var(--navy); }
+.badge.no { background: #fff; color: var(--navy); border-color: var(--navy); }
+.badge .ico { width: 26px; height: 26px; }
+
+/* top topic chip */
+#topic { left: 120px; top: 236px; height: 54px; padding: 0 22px 0 8px; display: flex; align-items: center; gap: 12px; }
+#topic .d { width: 38px; height: 38px; border-radius: 50%; background: var(--goldG); color: var(--navy); padding: 7px; }
+#topic span { font-family: Mont; font-weight: 800; font-size: 21px; letter-spacing: .12em; }
+#topicLine { left: 132px; top: 300px; height: 3px; width: 300px; background: linear-gradient(90deg, var(--gold), transparent); transform-origin: 0 50%; }
+
+/* mid band (diagram) card */
+#mid { left: 140px; top: 928px; width: 760px; height: 236px; perspective: 1400px; }
+#mid .card { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; padding: 24px 30px; }
+
+/* subtitles */
+#subs { left: 120px; top: 1186px; width: 780px; height: 186px; display: flex; align-items: center; justify-content: center; }
+.page { position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%); line-height: 1.16; }
+.wd { display: inline-block; font-family: Mont; font-weight: 900; font-size: 70px; letter-spacing: -.005em; margin: 0 20px; position: relative;
+  color: #fff; -webkit-text-stroke: 12px var(--navy); paint-order: stroke fill; text-shadow: 0 8px 18px rgba(3,10,25,.45); }
+.wd.key { color: var(--gold2); }
+.wd .hl { position: absolute; left: -8px; right: -8px; top: 6px; bottom: 2px; border-radius: 14px; background: var(--navy); border: 3px solid var(--gold);
+  z-index: -1; box-shadow: 0 10px 22px rgba(3,10,25,.35); }
+
+/* watermark */
+#wm { z-index: 5; left: 120px; width: 780px; top: 1392px; height: 44px; display: flex; justify-content: center; }
+#wm .in { display: flex; align-items: center; gap: 22px; padding: 0 22px; height: 44px; border-radius: 22px; background: rgba(11,31,58,.62);
+  border: 1.5px solid rgba(217,180,90,.55); font-family: Inter; font-weight: 600; font-size: 22px; color: rgba(255,255,255,.95); white-space: nowrap; }
+#wm .h { display: flex; align-items: center; gap: 8px; }
+#wm .h .ico { width: 22px; height: 22px; color: var(--gold2); }
+#wm .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+
+/* floating ambient icons */
+.amb { width: 92px; height: 92px; }
+.amb .circ { width: 100%; height: 100%; padding: 22px; }
+.ring { position: absolute; border-radius: 50%; border: 2px dashed rgba(217,180,90,.7); }
+
+/* left column */
+.side { left: 120px; }
+.chip2 { display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: 22px; width: 268px; }
+.chip2 .c { width: 54px; height: 54px; flex: none; border-radius: 50%; background: var(--goldG); color: var(--navy); padding: 12px; }
+.chip2 b { font-family: Mont; font-weight: 800; font-size: 23px; line-height: 1.12; }
+
+/* cover */
+#cover { inset: 0; }
+#cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,20,40,0) 30%, rgba(6,20,40,.55) 46%, rgba(6,20,40,.93) 62%, rgba(6,20,40,.97) 100%); }
+#cover .k { left: 120px; top: 930px; height: 60px; padding: 0 26px; display: flex; align-items: center; gap: 12px; background: var(--goldG); color: var(--navy);
+  font-family: Mont; font-weight: 900; font-size: 30px; letter-spacing: .06em; border-radius: 30px; }
+#cover .k .ico { width: 30px; height: 30px; }
+#cover .hd { left: 120px; top: 1018px; width: 840px; font-family: Mont; font-weight: 900; font-size: 78px; line-height: 1.02; letter-spacing: -.02em; text-transform: uppercase; }
+#cover .hd div { white-space: nowrap; }
+#cover .sb { left: 120px; top: 1312px; font-family: Inter; font-weight: 600; font-size: 34px; color: rgba(255,255,255,.92); display: flex; align-items: center; gap: 12px; }
+#cover .sb .ico { width: 34px; height: 34px; color: var(--gold2); }
+#cover .bar { left: 120px; top: 1290px; width: 120px; height: 6px; border-radius: 3px; background: var(--goldG); }
+
+/* ending */
+#ending { inset: 0; }
+#ending .shade { position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 45%, rgba(19,44,82,.55), rgba(6,20,40,.88)); }
+#ending .box { left: 150px; width: 780px; top: 640px; height: 640px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; }
+#ending .fls { font-family: Mont; font-weight: 800; font-size: 40px; letter-spacing: .14em; }
+#ending .fls i { font-style: normal; color: var(--gold); margin: 0 10px; }
+#ending .rule { width: 120px; height: 3px; border-radius: 2px; background: var(--goldG); }
+#ending .hd { display: flex; align-items: center; gap: 14px; font-family: Inter; font-weight: 600; font-size: 32px; }
+#ending .hd .ico { width: 34px; height: 34px; color: var(--gold2); }
+#ending .hd small { font-size: 24px; color: rgba(255,255,255,.7); font-weight: 500; margin-right: 2px; }
+#ending .dm { margin-top: 8px; padding: 16px 30px; border-radius: 999px; border: 2px solid var(--gold); background: rgba(11,31,58,.85);
+  font-family: Inter; font-weight: 600; font-size: 28px; display: flex; align-items: center; gap: 12px; }
+#ending .dm .ico { width: 30px; height: 30px; color: var(--gold2); }
+
+/* guides */
+#guides { inset: 0; pointer-events: none; display: none; }
+#guides .z { position: absolute; left: 120px; right: 120px; top: 220px; bottom: 480px; border: 3px dashed #ff3b6b; }
+#guides .br { position: absolute; right: 0; bottom: 480px; width: 200px; height: 620px; background: rgba(255,59,107,.18); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="overlay.js"></script>
+</body>
+</html>
