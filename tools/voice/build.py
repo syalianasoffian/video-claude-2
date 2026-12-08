@@ -10,6 +10,7 @@ SCENES = [("hook", ["hook1", "hook2", "hook3"]), ("staf", ["s1a", "s1b"]), ("bil
           ("loan", ["s3a", "s3b", "s3c"]), ("keyman", ["sol1", "sol2"]), ("cta", ["cta"])]
 LEAD = 0.3      # a scene opens this long before its first word
 TAIL = 1.9      # hold after the last word
+OUTRO = 1.0     # follow/like/share end card
 
 
 def norm(w):
@@ -67,12 +68,14 @@ def align():
 
 def main():
     lines = {l["id"]: l for l in align()}
-    total = VO["duration"] + TAIL
+    main_end = round(VO["duration"] + TAIL, 3)
+    total = round(main_end + OUTRO, 3)
     # scene windows
     scenes = []
     for i, (sid, ids) in enumerate(SCENES):
         st = 0.0 if i == 0 else round(lines[ids[0]]["start"] - LEAD, 3)
         scenes.append([sid, st, ids])
+    scenes.append(["outro", main_end, []])
     for i, s in enumerate(scenes):
         s.append(round((scenes[i + 1][1] if i + 1 < len(scenes) else total) - s[1], 3))
     cues = {}
@@ -111,6 +114,7 @@ def main():
     hosts = []
     for sid, st, ids, dur in scenes:
         hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{st}" data-duration="{dur}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>')
+    hosts.append(f'      <div id="watermark" data-composition-id="watermark" data-composition-src="compositions/watermark.html" data-start="0" data-duration="{main_end}" data-track-index="40" data-track-kind="graphics" data-width="1080" data-height="1920"></div>')
     import soundfile as sf, subprocess
     def dur(n):
         try: return sf.info(f"{PROJ}/assets/sfx/{n}").duration
@@ -208,6 +212,9 @@ def make_sfx(cues, lines):
     add("whoosh-short.mp3", S("cta") - 0.08, 0.35)
     add("click-soft.mp3", A("cta", "whatsapp") + 0.27, 0.6)
     add("notification.mp3", A("cta", "whatsapp") + 0.45, 0.35)
+    # outro card
+    add("whoosh-short.mp3", S("outro") - 0.1, 0.3)
+    add("pop.mp3", S("outro") + 0.12, 0.3)
     return out
 
 
@@ -245,7 +252,7 @@ INDEX = """<!doctype html>
 CAPTIONS = """<template>
   <style>
     #root { position: absolute; inset: 0; pointer-events: none; }
-    .cg { position: absolute; left: 120px; width: 660px; bottom: 680px; text-align: center; opacity: 0; visibility: hidden; }
+    .cg { position: absolute; left: 120px; width: 660px; bottom: 736px; text-align: center; opacity: 0; visibility: hidden; }
     .cb { display: inline-block; padding: 10px 20px 12px; background: var(--ink); border-radius: 10px; box-shadow: 0 0 0 4px #fff; transform: rotate(-1deg);
           font-family: var(--f-heavy); font-size: 50px; line-height: 1.12; color: #fff; letter-spacing: .5px; }
     .cw { display: inline-block; padding: 0 6px; border-radius: 6px; }
