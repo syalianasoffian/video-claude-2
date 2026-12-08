@@ -37,8 +37,8 @@ const cover = el(`<div id="cover" class="abs">
 const topic = el(`<div id="topic" class="abs card pill"><div class="d">${icon('shield')}</div><span>TIPS TAKAFUL · MLTT</span></div>`);
 const topicLine = el(`<div id="topicLine" class="abs"></div>`);
 const wm = el(`<div id="wm" class="abs"><div class="in">
-  <div class="h">${icon('ig')}<span>Instagram @syaliana_soffian</span></div><div class="sep"></div>
-  <div class="h">${icon('tt')}<span>Tiktok @syaliana.soffian</span></div></div></div>`);
+  <div class="h">${icon('ig')}<span>@syaliana_soffian</span></div><div class="sep"></div>
+  <div class="h">${icon('tt')}<span>@syaliana.soffian</span></div></div></div>`);
 
 // ---------- ambient floating icons around the speaker ----------
 const AMB = [
@@ -76,7 +76,7 @@ S.hook = scene(`<div style="${row}">
   <div class="circ" style="width:150px;height:150px;flex:none;padding:34px">${icon('house')}</div>
   <div><div class="kick">Topik hari ini</div><div class="ttl" style="margin-top:10px">Perlindungan<br><span class="gtxt">hutang rumah</span> anda</div></div></div>`);
 S.sign = scene(`<div style="${row}">
-  <div class="doc" style="position:relative;width:138px;height:176px;flex:none;border-radius:12px;background:#fdfbf4;box-shadow:0 14px 26px rgba(0,0,0,.35);transform:rotate(-4deg)">
+  <div class="doc" style="position:relative;width:128px;height:166px;flex:none;border-radius:12px;background:#fdfbf4;box-shadow:0 14px 26px rgba(0,0,0,.35);transform:rotate(-4deg)">
     <div style="position:absolute;left:16px;right:16px;top:16px;height:10px;border-radius:5px;background:#d9b45a"></div>
     ${[0, 1, 2].map(i => `<div style="position:absolute;left:16px;right:30px;top:${40 + i * 13}px;height:5px;border-radius:3px;background:#c9d1dd"></div>`).join('')}
     <svg viewBox="0 0 120 60" style="position:absolute;left:10px;top:92px;width:118px;height:62px" fill="none" stroke="#0b1f3a" stroke-width="3.2" stroke-linecap="round">
@@ -154,10 +154,10 @@ S.many = scene(`<div style="height:100%;display:flex;flex-direction:column;justi
   <div style="display:flex;gap:14px">${[0, 1, 2, 3, 4, 5, 6].map(i => `<div class="pp circ ${i % 3 === 1 ? '' : 'goldfill'}" style="width:74px;height:74px;padding:16px">${icon('user')}</div>`).join('')}</div></div>`);
 S.claim = scene(`<div style="${row};justify-content:center;gap:18px">
   ${[['Hari ini', 'Mohon', 'd1'], ['Esok', 'Musibah berlaku', 'd2']].map(([a, b, c], i) => `${i ? `<svg viewBox="0 0 90 30" style="width:90px;height:30px;flex:none" fill="none" stroke="#f3d98b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="arr2" d="M4 15h76M68 5l12 10-12 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>` : ''}
-    <div class="${c}" style="position:relative;width:230px;height:170px;border-radius:20px;background:rgba(255,255,255,.07);border:2px solid rgba(217,180,90,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+    <div class="${c}" style="position:relative;width:230px;height:158px;border-radius:20px;background:rgba(255,255,255,.07);border:2px solid rgba(217,180,90,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
       <div style="width:52px;height:52px;color:#f3d98b">${icon('cal')}</div>
       <div class="kick" style="font-size:22px">${a}</div><div style="font-family:Mont;font-weight:700;font-size:22px;text-align:center;line-height:1.1">${b}</div>
-      ${i ? `<div class="stamp" style="position:absolute;left:-26px;right:-26px;bottom:-30px;height:64px;border-radius:14px;background:var(--goldG);color:#0b1f3a;
+      ${i ? `<div class="stamp" style="position:absolute;left:-26px;right:-26px;bottom:-22px;height:58px;border-radius:14px;background:var(--goldG);color:#0b1f3a;
         display:flex;align-items:center;justify-content:center;gap:8px;font-family:Mont;font-weight:900;font-size:28px;border:3px solid #fff;box-shadow:0 14px 26px rgba(0,0,0,.4)">
         <div style="width:32px;height:32px">${icon('check')}</div>BOLEH CLAIM</div>` : ''}
     </div>`).join('')}</div>`);
@@ -185,8 +185,8 @@ const ending = el(`<div id="ending" class="abs"><div class="shade"></div>
   <div class="abs box">
     <div class="fls e1">FOLLOW<i>·</i>LIKE<i>&amp;</i>SHARE</div>
     <div class="rule e2"></div>
-    <div class="hd e3">${icon('ig')}<small>Instagram</small>@syaliana_soffian</div>
-    <div class="hd e4">${icon('tt')}<small>Tiktok</small>@syaliana.soffian</div>
+    <div class="hd e3">${icon('ig')}@syaliana_soffian</div>
+    <div class="hd e4">${icon('tt')}@syaliana.soffian</div>
     <div class="dm e5">${icon('chat')}DM for <b class="gold">&nbsp;FREE&nbsp;</b> Consultation for Takaful</div>
   </div></div>`);
 const E = [1, 2, 3, 4, 5].map(i => $(ending, '.e' + i));
@@ -259,7 +259,7 @@ window.renderAt = (t) => {
     const g = outExpo(P(t, T.t35 + .45, T.t35 + .9)); set($(S.bars, '.gap'), g, `scaleX(${lerp(.6, 1, g)})`); $(S.bars, '.gap').style.transformOrigin = '0 50%';
   }
   { // burden
-    const d = P(t, T.hutang - .1, T.hutang + .6), y = lerp(-130, 30, outBounce(d));
+    const d = P(t, T.hutang - .1, T.hutang + .6), y = lerp(-40, 24, outBounce(d));
     set($(S.burden, '.blk'), clamp(d * 4), `translateY(${y}px) perspective(500px) rotateX(18deg)`);
     const sq = d > .3 ? Math.sin(clamp((d - .3) / .7) * Math.PI) * .12 : 0;
     set($(S.burden, '.wf'), 1, `scaleY(${1 - sq}) scaleX(${1 + sq * .6})`);

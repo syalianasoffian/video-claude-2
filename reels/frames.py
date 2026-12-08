@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build", "reels")
 TL = json.load(open(os.path.join(B, "timeline.json")))
 W, H, FPS = 1080, 1920, TL["fps"]
-CX, CY = 590, 600                      # zoom anchor ~ face centre
+CX, CY = 590, 860                      # zoom anchor ~ chin: punch-ins push the face up, never down onto the graphics
 BASE = [1.0, 1.045, 1.0, 1.05]          # alternate framing at every cut hides jump cuts
 
 def smooth(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
