@@ -34,7 +34,7 @@ const cover = el(`<div id="cover" class="abs">
 </div>`);
 
 // ---------- persistent chrome ----------
-const topic = el(`<div id="topic" class="abs card pill"><div class="d">${icon('shield')}</div><span>TIPS TAKAFUL · MRTT</span></div>`);
+const topic = el(`<div id="topic" class="abs card pill"><div class="d">${icon('shield')}</div><span>TIPS TAKAFUL · MLTT</span></div>`);
 const topicLine = el(`<div id="topicLine" class="abs"></div>`);
 const wm = el(`<div id="wm" class="abs"><div class="in">
   <div class="h">${icon('ig')}<span>Instagram @syaliana_soffian</span></div><div class="sep"></div>
@@ -117,9 +117,9 @@ S.burden = scene(`<div style="${row}">
 S.sol = scene(`<div style="${row}">
   <div style="position:relative;width:156px;height:156px;flex:none"><div class="ring rr" style="inset:-10px"></div>
     <div class="circ goldfill" style="width:156px;height:156px;padding:34px">${icon('shield')}</div></div>
-  <div><div class="kick">Suami yang bijak</div><div style="font-family:Mont;font-weight:700;font-size:30px;margin-top:8px">Terus apply</div>
+  <div><div class="kick">Suami yang bijak</div><div style="font-family:Mont;font-weight:700;font-size:30px;margin-top:8px">Akan mohon</div>
     <div class="shine" style="position:relative;overflow:hidden;font-family:Mont;font-weight:900;font-size:62px;line-height:1.05;letter-spacing:-.01em">
-      <span class="gtxt">MRTT TAKAFUL</span><div class="sw" style="position:absolute;top:0;bottom:0;width:80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg)"></div></div></div></div>`);
+      <span class="gtxt">MLTT TAKAFUL</span><div class="sw" style="position:absolute;top:0;bottom:0;width:80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg)"></div></div></div></div>`);
 const num = n => `<div style="font-family:Mont;font-weight:900;font-size:92px;line-height:1;width:110px;flex:none" class="gtxt">${n}</div>`;
 S.b1 = scene(`<div style="${row};gap:18px">${num('01')}
   <div style="width:250px;flex:none"><div class="kick" style="font-size:19px">Kelebihan</div><div class="ttl" style="font-size:38px;margin-top:6px">Coverage <span class="gtxt">tetap</span>, tak menurun</div></div>
@@ -150,7 +150,7 @@ S.b3 = scene(`<div style="${row};gap:18px">${num('03')}
       <div style="width:44px;height:44px;border-radius:50%;background:var(--goldG);color:#0b1f3a;padding:9px">${icon('scroll')}</div>Urus harta pusaka suami</div>
   </div></div>`);
 S.many = scene(`<div style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px">
-  <div class="ttl" style="font-size:36px;text-align:center">Ramai terus mohon <span class="gtxt">MRTT Takaful</span></div>
+  <div class="ttl" style="font-size:36px;text-align:center">Ramai yang memohon <span class="gtxt">MLTT Takaful</span></div>
   <div style="display:flex;gap:14px">${[0, 1, 2, 3, 4, 5, 6].map(i => `<div class="pp circ ${i % 3 === 1 ? '' : 'goldfill'}" style="width:74px;height:74px;padding:16px">${icon('user')}</div>`).join('')}</div></div>`);
 S.claim = scene(`<div style="${row};justify-content:center;gap:18px">
   ${[['Hari ini', 'Mohon', 'd1'], ['Esok', 'Musibah berlaku', 'd2']].map(([a, b, c], i) => `${i ? `<svg viewBox="0 0 90 30" style="width:90px;height:30px;flex:none" fill="none" stroke="#f3d98b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="arr2" d="M4 15h76M68 5l12 10-12 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>` : ''}

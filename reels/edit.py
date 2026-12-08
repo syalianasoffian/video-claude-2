@@ -25,11 +25,22 @@ DUR = round(COVER + MAIN + ENDING, 3)
 
 # word, src_start, src_end   (transcript corrected by hand)
 WORDS = json.load(open(os.path.join(B, "words_raw.json")))
+# wording corrections requested by the speaker: replace the words spoken in [a, b) (src s) with new subtitle words
+REPLACE = [
+    (26.22, 31.02, [("Suami", 26.22, 26.92), ("yang", 26.92, 27.08), ("bijak", 27.08, 27.54), ("akan", 27.54, 28.06),
+                    ("mohon", 28.06, 29.02), ("MLTT", 29.02, 30.26), ("Takaful.", 30.26, 31.02)]),
+    (46.68, 50.96, [("Sebab", 46.68, 47.56), ("itu", 47.56, 47.84), ("ramai", 47.84, 48.98), ("yang", 48.98, 49.10),
+                    ("memohon", 49.10, 49.76), ("MLTT", 49.76, 50.40), ("Takaful.", 50.40, 50.96)]),
+]
+for a, b, new in REPLACE:
+    i = next(k for k, w in enumerate(WORDS) if w[1] >= a - .01)
+    j = next(k for k, w in enumerate(WORDS) if w[1] >= b - .01)
+    WORDS[i:j] = [[w, s0, s1, 1.0] for w, s0, s1 in new]
 FIX = {"lamsam": "lump sum", "paling": "paling"}
 KEY = {  # highlighted key phrases (lower-case, punctuation stripped)
     "rumah", "stop", "term", "mrtt", "10", "35", "tahun", "merisaukan", "isteri", "terbeban",
     "hutang", "bank", "meninggal", "dunia", "hilang", "upaya", "kekal", "bijak", "takaful",
-    "tetap", "menurun", "harta", "lump sum", "cash", "instant", "pusaka", "claim", "esok", "free", "consultation", "dm"}
+    "tetap", "menurun", "harta", "mltt", "lump sum", "cash", "instant", "pusaka", "claim", "esok", "free", "consultation", "dm"}
 
 words = []
 for i, (w, a, b, *_ ) in enumerate(WORDS):
@@ -40,7 +51,7 @@ for i, (w, a, b, *_ ) in enumerate(WORDS):
 
 # subtitle pages: number of words per caption page (phrase-based, hand-tuned)
 COUNTS = [3, 2, 2, 2, 3, 2, 3, 3, 2, 3, 3, 2, 2, 4, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2,
-          3, 3, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 3, 2, 3, 3, 3, 2, 4, 3, 2, 3, 3, 1]
+          3, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 3, 2, 3, 3, 2, 2, 4, 3, 2, 3, 3, 1]
 assert sum(COUNTS) == len(words), (sum(COUNTS), len(words))
 pages, i = [], 0
 for c in COUNTS:
