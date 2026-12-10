@@ -219,14 +219,14 @@ function scene(t, s, e, fn, fin = 0.35, fout = 0.3) {
 
 function sCover(t) {
   chip('MLTT TAKAFUL');
-  txt('Kalau korang tiada esok…', 540, 392, 44, C.muted, 700);
-  txt('SIAPA BAYAR', 540, 486, 84, C.white, 900);
-  txt('LOAN RUMAH?', 540, 580, 84, C.gold, 900);
+  txt('Cuma RM3 sehari…', 540, 376, 44, C.muted, 700);
+  txt('LINDUNGI RUMAH', 540, 464, 84, C.white, 900);
+  txt('RM350,000?', 540, 556, 84, C.gold, 900);
   const T = t + 3;
-  cloud(540, 790, 190, C.storm); bolt(650, 850, 44, 0.9);
-  const hs = house(540, 1140, 320, { family: 1, shake: T });
-  rain(T, 0, 370, 710, 840, 1140, hs.roof, { n: 34, coins: 0.55 });
-  txt('?', 852, 960, 130, C.red, 900);
+  x.fillStyle = '#C9A04A'; x.fillRect(536, 840, 8, 200);
+  const hs = house(540, 1170, 300, { family: 1 });
+  const us = umbrella(540, 842, 540, 1, 0.8 + 0.2 * Math.sin(T * 4));
+  rain(T, 0, 230, 850, 680, 1170, X => Math.min(us(X), hs.roof(X)), { n: 46, speed: 1250 });
 }
 function sHouse(t) { // narration seg 0 + 1
   chips(t, [[c.vs, '01 · FIKIR SEKEJAP'], [c.siapa, '02 · MASALAH']]);
