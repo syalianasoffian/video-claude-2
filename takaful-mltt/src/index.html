@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:400;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2)}
+@font-face{font-family:P;font-weight:800;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2)}
+:root{--navy:#0A1F44;--deep:#061430;--gold:#E8B842;--gold2:#F6D77A;--soft:#9FB3D9;--red:#E5534B;--card:#11295A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--deep);font-family:P,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 38%,#163A78 0%,#0A1F44 45%,#061430 100%)}
+#grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:60px 60px}
+.abs{position:absolute}
+.scene{position:absolute;inset:0;opacity:0}
+.c{left:0;width:1080px;text-align:center}
+.chip{display:inline-block;padding:8px 26px;border-radius:40px;border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:28px;letter-spacing:2px}
+.title{font-weight:800;font-size:58px;line-height:1.15}
+.title b{color:var(--gold)}
+.card{background:var(--card);border-radius:28px;border:2px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.gold{color:var(--gold)}
+.muted{color:var(--soft)}
+#subs{position:absolute;left:160px;width:760px;top:1185px;height:165px;display:flex;align-items:center;justify-content:center;text-align:center}
+#subs div{font-weight:700;font-size:46px;line-height:1.25;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.5)}
+#subs span{display:inline-block;margin:0 6px}
+#subs span.on{color:var(--gold2)}
+#wm{position:absolute;left:0;width:1080px;top:1378px;height:46px;display:flex;justify-content:center;align-items:center;gap:34px;font-size:24px;font-weight:600;color:rgba(255,255,255,.85)}
+#wm .h{display:flex;align-items:center;gap:10px}
+#wm svg{width:30px;height:30px}
+.guide{position:absolute;border:3px dashed #0f0;pointer-events:none;display:none}
+.ic svg{width:100%;height:100%}
+.stat{position:absolute;left:150px;width:780px;height:196px;display:flex;align-items:center;gap:30px;padding:0 36px}
+.stat .icon{width:110px;height:110px;flex:none;border-radius:26px;background:rgba(232,184,66,.14);display:flex;align-items:center;justify-content:center}
+.stat .lab{font-size:30px;font-weight:600;color:var(--soft)}
+.stat .val{font-size:66px;font-weight:800;color:#fff;line-height:1.05}
+.stat .val small{font-size:40px}
+.cost{}
+.row{position:absolute;left:190px;width:700px;height:96px;display:flex;align-items:center;gap:26px;font-size:36px;font-weight:600}
+.row .n{width:70px;height:70px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;font-size:34px;display:flex;align-items:center;justify-content:center;flex:none}
+.node{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:700;font-size:30px}
+.node .disc{width:170px;height:170px;border-radius:50%;background:var(--card);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.node .disc svg{width:96px;height:96px}
+</style></head>
+<body>
+<div id="bg"></div><div id="grid"></div>
+<svg id="dots" class="abs" width="1080" height="1920" style="left:0;top:0"></svg>
+
+<!-- ===== COVER (hook) — fully composed on frame 0 so it works as the thumbnail ===== -->
+<div class="scene" id="cover">
+  <div class="abs c" style="top:270px"><span class="chip">RUMAH PERTAMA</span></div>
+  <div id="cvH" class="abs ic" style="left:370px;top:360px;width:340px;height:300px"></div>
+  <div class="abs c title" style="top:700px;font-size:62px">Kalau kau <b>TIADA</b>,<br>siapa bayar<br>loan rumah ni?</div>
+  <div class="abs c" style="top:1000px"><span style="display:inline-block;padding:14px 34px;border-radius:20px;background:rgba(229,83,75,.16);border:2px solid #E5534B;font-size:32px;font-weight:700">Baki loan <span style="color:#FF8A80">25 tahun</span> lagi ⚠</span></div>
+</div>
+
+<!-- ===== S1: beli rumah pertama — deposit, legal fee, renovation ===== -->
+<div class="scene" id="s1">
+  <div class="abs c title" style="top:290px">Beli <b>rumah pertama</b> 🏠</div>
+  <div id="h1" class="abs ic" style="left:380px;top:420px;width:320px;height:290px"></div>
+  <div id="k1" class="abs cost" style="left:125px;top:770px"></div>
+  <div id="k2" class="abs cost" style="left:415px;top:770px"></div>
+  <div id="k3" class="abs cost" style="left:705px;top:770px"></div>
+  <div id="ok1" class="abs c" style="top:1040px"><span style="display:inline-block;padding:12px 34px;border-radius:40px;background:rgba(232,184,66,.15);border:2px solid var(--gold);font-size:32px;font-weight:700">Semua memang <span class="gold">penting</span> ✓</span></div>
+</div>
+
+<!-- ===== S2: problem — pencari nafkah tiada, loan masih panjang ===== -->
+<div class="scene" id="s2">
+  <div class="abs c title" style="top:290px">Tapi ramai <b>TERLUPA</b>…</div>
+  <div id="bw" class="abs" style="left:390px;top:430px;width:300px;display:flex;flex-direction:column;align-items:center">
+    <div style="position:relative;width:230px;height:230px">
+      <div id="bwOn" style="position:absolute;inset:0;border-radius:50%;background:#1E3B78;border:5px solid var(--gold);padding:38px"></div>
+      <div id="bwOff" style="position:absolute;inset:0;border-radius:50%;border:5px dashed rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:800;color:rgba(255,255,255,.75);opacity:0">?</div>
+    </div>
+    <div style="margin-top:18px;font-size:34px;font-weight:700">Pencari nafkah</div>
+    <div id="bwT" style="font-size:30px;font-weight:700;color:#FF8A80;opacity:0">tiada…</div>
+  </div>
+  <div id="ln" class="abs card" style="left:150px;top:860px;width:780px;height:220px;padding:34px 40px">
+    <div style="display:flex;justify-content:space-between;font-size:30px;font-weight:700"><span>Baki loan rumah</span><span id="lnT" class="gold">masih panjang</span></div>
+    <div style="margin-top:26px;height:36px;border-radius:18px;background:rgba(255,255,255,.1);overflow:hidden"><div id="lnB" style="height:100%;width:0;border-radius:18px;background:linear-gradient(90deg,#E8B842,#F6D77A)"></div></div>
+    <svg id="lnA" width="700" height="40" style="margin-top:10px"><path d="M10 20 H660 M630 5 L662 20 L630 35" fill="none" stroke="#9FB3D9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  </div>
+</div>
+
+<!-- ===== S3: timeline 35 years, musibah at year 10, 25 years left ===== -->
+<div class="scene" id="s3">
+  <div class="abs c" style="top:250px"><span class="chip">CONTOH</span></div>
+  <div class="abs c title" style="top:330px">Loan rumah <b id="y35">0 tahun</b></div>
+  <svg id="tl" class="abs" style="left:130px;top:470px" width="820" height="330"></svg>
+  <div id="rem" class="abs card" style="left:190px;top:840px;width:700px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #E5534B;background:rgba(229,83,75,.1)">
+    <div style="font-size:30px;font-weight:600;color:var(--soft)">Masih ada</div>
+    <div id="y25" style="font-size:96px;font-weight:800;line-height:1.05;color:#FF8A80">0 tahun</div>
+    <div id="remL" style="font-size:32px;font-weight:700">lagi <span style="color:#FF8A80">beban pinjaman</span></div>
+  </div>
+</div>
+
+<!-- ===== S4: rumah jadi beban pasangan ===== -->
+<div class="scene" id="s4">
+  <div class="abs c title" style="top:290px">Rumah impian jadi <b>beban</b></div>
+  <div id="h4" class="abs ic" style="left:420px;top:410px;width:240px;height:215px"></div>
+  <svg id="ar4" class="abs" style="left:500px;top:640px" width="80" height="120"><path d="M40 5 V100 M15 75 L40 105 L65 75" fill="none" stroke="#E8B842" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  <div id="wt" class="abs" style="left:395px;top:770px;width:290px;height:80px;border-radius:16px;background:#5A6B8C;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;letter-spacing:2px;box-shadow:0 10px 0 #3D4B66">BEBAN LOAN</div>
+  <div id="sp" class="abs" style="left:440px;top:860px;width:200px;display:flex;flex-direction:column;align-items:center">
+    <div class="ic" style="width:150px;height:150px;border-radius:50%;background:#17305F;border:4px solid rgba(255,255,255,.4);padding:22px" id="spI"></div>
+    <div style="font-size:30px;font-weight:700;margin-top:8px">Pasangan</div>
+  </div>
+  <div id="pt4" class="abs card" style="left:150px;top:1070px;width:780px;height:96px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:32px;font-weight:700;border:3px solid #E5534B;background:#2A2550">
+    <span class="ic" style="width:52px;height:52px" id="crk"></span>jika perlindungan <span style="color:#FF8A80">tak mencukupi</span></div>
+</div>
+
+<!-- ===== S5: penyelesaian — MLTT Takaful (flow + comparison) ===== -->
+<div class="scene" id="s5">
+  <div class="abs c" style="top:250px"><span class="chip">PENYELESAIAN</span></div>
+  <div class="abs c title" style="top:330px"><b>MLTT</b> Takaful</div>
+  <div id="f1" class="node" style="left:120px;top:460px;width:250px"></div>
+  <div id="f2" class="node" style="left:415px;top:460px;width:250px"></div>
+  <div id="f3" class="node" style="left:710px;top:460px;width:250px"></div>
+  <svg id="fa" class="abs" style="left:120px;top:520px" width="840" height="80"></svg>
+  <div id="cpL" class="abs card" style="left:140px;top:770px;width:385px;height:360px;padding:28px 24px;text-align:center;border:3px solid rgba(229,83,75,.7)">
+    <div style="font-size:26px;font-weight:700;color:#FF8A80;letter-spacing:1px">TANPA PERLINDUNGAN</div>
+    <div style="font-size:30px;font-weight:600;margin-top:22px">Isteri tanggung</div>
+    <div style="height:28px;border-radius:14px;background:rgba(255,255,255,.1);margin:22px 10px 0;overflow:hidden"><div style="height:100%;width:100%;background:#E5534B;border-radius:14px"></div></div>
+    <div style="font-size:40px;font-weight:800;margin-top:22px;color:#FF8A80">Beribu-ribu</div>
+    <div style="font-size:26px;font-weight:600;color:var(--soft)">baki pinjaman</div>
+  </div>
+  <div id="cpR" class="abs card" style="left:555px;top:770px;width:385px;height:360px;padding:28px 24px;text-align:center;border:3px solid var(--gold)">
+    <div style="font-size:26px;font-weight:700;color:var(--gold);letter-spacing:1px">DENGAN MLTT</div>
+    <div style="font-size:30px;font-weight:600;margin-top:22px">Beban isteri</div>
+    <div style="height:28px;border-radius:14px;background:rgba(255,255,255,.1);margin:22px 10px 0;overflow:hidden"><div id="cpB" style="height:100%;width:100%;background:linear-gradient(90deg,#E8B842,#F6D77A);border-radius:14px"></div></div>
+    <div id="cpV" style="font-size:40px;font-weight:800;margin-top:22px;color:var(--gold)">RM0</div>
+    <div style="font-size:26px;font-weight:600;color:var(--soft)">tak terbeban ✓</div>
+  </div>
+</div>
+
+<!-- ===== S6: financial impact — RM350k cover vs RM90/bulan ===== -->
+<div class="scene" id="s6">
+  <div class="abs c" style="top:250px"><span class="chip">CONTOH PELAN MLTT</span></div>
+  <div class="abs c title" style="top:330px">Kecil bayar, <b>besar</b> lindung</div>
+  <div id="st1" class="stat card" style="top:480px"></div>
+  <div id="st2" class="stat card" style="top:700px"></div>
+  <div id="cmp" class="abs" style="left:150px;top:930px;width:780px">
+    <div style="display:flex;align-items:center;gap:18px;font-size:26px;font-weight:600"><span style="width:200px" class="muted">Caruman</span><div style="flex:1;height:26px"><div id="cb1" style="height:100%;width:0;border-radius:13px;background:#9FB3D9"></div></div></div>
+    <div style="display:flex;align-items:center;gap:18px;font-size:26px;font-weight:600;margin-top:18px"><span style="width:200px" class="gold">Perlindungan</span><div style="flex:1;height:26px"><div id="cb2" style="height:100%;width:0;border-radius:13px;background:linear-gradient(90deg,#E8B842,#F6D77A)"></div></div></div>
+  </div>
+</div>
+
+<!-- ===== S7: takeaway + CTA ===== -->
+<div class="scene" id="s7">
+  <div class="abs c title" style="top:290px;font-size:60px">Lindungi rumah,<br>lindungi <b>keluarga</b></div>
+  <div id="h7" class="abs ic" style="left:360px;top:500px;width:360px;height:330px"></div>
+  <div id="cta" class="abs" style="left:190px;top:900px;width:700px;height:120px;border-radius:70px;background:linear-gradient(90deg,#E8B842,#F6D77A);color:var(--navy);display:flex;align-items:center;justify-content:center;gap:14px;font-size:38px;font-weight:800;box-shadow:0 14px 40px rgba(232,184,66,.35)">💬 DM terus untuk konsultasi</div>
+</div>
+
+<!-- ===== END CARD (1 s) ===== -->
+<div class="scene" id="end">
+  <div class="abs c" style="top:560px;font-size:30px;font-weight:600;color:var(--soft);letter-spacing:3px">JANGAN LUPA</div>
+  <div class="abs c" style="top:610px;font-size:60px;font-weight:800;letter-spacing:1px">FOLLOW · LIKE <span class="gold">&amp;</span> SHARE</div>
+  <div class="abs" style="left:240px;top:770px;width:600px;display:flex;flex-direction:column;gap:22px">
+    <div class="card" style="height:96px;display:flex;align-items:center;gap:22px;padding:0 34px;font-size:34px;font-weight:600"><span class="ig" style="width:52px;height:52px"></span>@syaliana_soffian</div>
+    <div class="card" style="height:96px;display:flex;align-items:center;gap:22px;padding:0 34px;font-size:34px;font-weight:600"><span class="tt" style="width:52px;height:52px"></span>@syaliana.soffian</div>
+  </div>
+  <div class="abs" style="left:190px;top:1030px;width:700px;height:130px;border-radius:30px;border:3px solid var(--gold);background:rgba(232,184,66,.1);display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="font-size:34px;font-weight:700">💬 DM for <span class="gold">FREE</span> Consultation</div>
+    <div style="font-size:28px;font-weight:600;color:var(--soft)">for Takaful</div>
+  </div>
+</div>
+
+<div id="subs"><div></div></div>
+<div id="wm"><div class="h"><span class="ig"></span>@syaliana_soffian</div><div class="h"><span class="tt"></span>@syaliana.soffian</div></div>
+<div class="guide" style="left:120px;top:220px;width:840px;height:1220px"></div>
+<script src="../build/timeline.js"></script>
+<script src="../build/meta.js"></script>
+<script src="main.js"></script>
+</body></html>
