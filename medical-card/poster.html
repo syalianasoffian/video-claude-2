@@ -23,9 +23,10 @@ html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(
 #hl .shine { position: absolute; top: -40%; left: 0; width: 120px; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); transform: rotate(18deg); mix-blend-mode: overlay; }
 #untuk { font-weight: 800; font-size: 30px; letter-spacing: .3em; color: var(--gold2); display: flex; align-items: center; gap: 18px; white-space: nowrap; }
 #untuk i { display: block; width: 90px; height: 3px; background: var(--gold); border-radius: 2px; }
-.prof { display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 8px; border-radius: 999px; background: #fff; color: var(--burg); font-weight: 900; font-size: 27px; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
-.prof .ic { width: 50px; height: 50px; border-radius: 50%; background: var(--burg); color: var(--gold2); display: grid; place-items: center; }
-.prof .ic svg { width: 32px; height: 32px; }
+#profs { display: flex; gap: 10px; }
+.prof { display: flex; align-items: center; gap: 10px; padding: 7px 20px 7px 7px; border-radius: 999px; background: #fff; color: var(--burg); font-weight: 900; font-size: 31px; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.prof .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--burg); color: var(--gold2); display: grid; place-items: center; }
+.prof .ic svg { width: 36px; height: 36px; }
 
 /* hero */
 #hero { width: 960px; height: 250px; border-radius: 36px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 4px solid var(--gold);
@@ -69,8 +70,8 @@ html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(
 <div id="poster">
   <!-- headline -->
   <div class="c" id="hl" style="left:540px;top:80px"><span class="goldtxt">MEDICAL CARD</span><div class="shine" id="shine"></div></div>
-  <div class="c" id="untuk" style="left:540px;top:170px"><i></i>UNTUK<i></i></div>
-  <div id="profs"></div>
+  <div class="c" id="untuk" style="left:540px;top:164px"><i></i>UNTUK<i></i></div>
+  <div class="c" id="profs" style="left:540px;top:248px"></div>
 
   <!-- hero: RM3 juta -->
   <div class="c" id="hero" style="left:540px;top:440px">
@@ -100,10 +101,9 @@ html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(
   <div class="c card" id="k4" style="left:784px;top:938px"><div class="bar"></div>
     <div class="ic"><svg viewBox="0 0 64 64" class="ico"><circle cx="32" cy="36" r="22"/><path d="M26 6h12M32 6v8M50 16l4-4"/><path id="hand" d="M32 36V22" style="transform-origin:32px 36px"/></svg></div>
     <div class="lab">Rawatan</div>
-    <div class="pills" style="top:78px;flex-direction:column;gap:6px;left:138px">
-      <span id="q1" style="display:inline-block;width:max-content">✓ Pantas</span>
-      <span id="q2" style="display:inline-block;width:max-content;position:absolute;left:150px;top:0">✓ Selesa</span>
-      <span id="q3" style="display:inline-block;width:max-content">✓ Privasi</span></div></div>
+    <div class="pills" style="top:76px;left:136px;display:grid;grid-template-columns:auto auto;gap:7px 7px">
+      <span id="q1" style="font-size:24px;padding:7px 12px">✓ Pakar</span><span id="q2" style="font-size:24px;padding:7px 12px">✓ Pantas</span>
+      <span id="q3" style="font-size:24px;padding:7px 12px">✓ Selesa</span><span id="q4" style="font-size:24px;padding:7px 12px">✓ Privasi</span></div></div>
   <div class="c ring" id="ring1" style="left:296px;top:700px"></div><div class="c ring" id="ring2" style="left:784px;top:700px"></div>
   <div class="c ring" id="ring3" style="left:296px;top:938px"></div><div class="c ring" id="ring4" style="left:784px;top:938px"></div>
 
@@ -158,8 +158,7 @@ const PROF = [['<rect x="8" y="22" width="48" height="32" rx="5"/><path d="M24 2
   ['<rect x="6" y="8" width="52" height="34" rx="4"/><path d="M14 18h20M14 27h28M32 42v12M20 56h24"/>', 'Guru'],
   ['<path d="M4 26L32 14l28 12-28 12z"/><path d="M16 31v11c0 6 32 6 32 0V31M60 26v16"/>', 'Pensyarah'],
   ['<path d="M14 6v14a10 10 0 0 0 20 0V6"/><path d="M24 30v8a12 12 0 0 0 24 0v-6"/><circle cx="48" cy="26" r="6"/>', 'Doktor']];
-const PX = [168, 437, 657, 895];
-PROF.forEach(([ic, name], i) => { const d = document.createElement('div'); d.className = 'c prof'; d.style.left = PX[i] + 'px'; d.style.top = '245px';
+PROF.forEach(([ic, name], i) => { const d = document.createElement('div'); d.className = 'prof';
   d.innerHTML = `<div class="ic"><svg viewBox="0 0 64 64" class="ico">${ic}</svg></div>${name}`; $('#profs').appendChild(d); pop(d, 1.1 + i * .35); });
 
 A('#hero', 2.9, .6, { o: [0, 1], y: [60, 0], s: [.9, 1] }, 'back');
@@ -176,7 +175,7 @@ C('#cnt15', 8.5, 1.0, 0, 15, n => Math.round(n));
 pop('#pc1', 9.4); pop('#pc2', 9.75);
 C('#cnt2500', 10.5, 1.0, 0, 2500, n => 'RM' + Math.round(n).toLocaleString('en-US'));
 A('#gift', 10.8, .7, { r: [-20, 0] }, 'elastic');
-pop('#q1', 12.6); pop('#q2', 12.95); pop('#q3', 13.3);
+pop('#q1', 12.5); pop('#q2', 12.8); pop('#q3', 13.1); pop('#q4', 13.4);
 
 A('#cta1', 14.3, .5, { o: [0, 1], y: [24, 0] });
 pop('#wa', 14.9, .6);
