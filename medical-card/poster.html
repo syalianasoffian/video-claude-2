@@ -119,7 +119,7 @@ html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(
 <script>
 const Q = new URLSearchParams(location.search), RATIO = Q.get('r') || '9x16';
 // poster block is 1080 x 1330 (design units); fit it per ratio
-const L = RATIO === '4x5' ? { H: 1350, top: 18, scale: 1.0 } : { H: 1920, top: 272, scale: 0.735 };
+const L = RATIO === '4x5' ? { H: 1350, top: 88, scale: 0.88 } : { H: 1920, top: 272, scale: 0.735 };
 document.documentElement.style.setProperty('--H', L.H + 'px');
 const $ = s => document.querySelector(s);
 $('#poster').style.top = L.top + 'px'; $('#poster').style.transform = `scale(${L.scale})`;
