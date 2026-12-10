@@ -11,3 +11,17 @@ Pipeline:
 3. `node src/render.js` – renders `src/index.html` (Three.js) frame by frame in headless Chromium → `build/video_noaudio.mp4`
    (`--stills 1,5,9` for preview frames)
 4. Mux: `ffmpeg -i build/video_noaudio.mp4 -i build/mix.wav -c:v copy -c:a aac output/takaful.mp4`
+
+---
+
+# Takaful MLTT reel — 9:16 animated infographic (`reels/`)
+
+52 s vertical (1080×1920) explainer from `reels/assets/narration.m4a`: 1 s hook cover → narration with
+animated diagrams & karaoke subtitles → 1 s Follow/Like/Share card. All text/graphics stay inside the
+TikTok/Reels safe zone (220 px top, 480 px bottom, 120 px sides); watermark with both handles throughout.
+
+1. `python3 reels/audio.py` – voice clean-up (denoise, EQ, dynamic levelling, compression, −14 LUFS),
+   long pauses tightened to ~0.3 s, SFX + soft music bed → `build/reels/mix.wav`, `build/reels/timeline.json`
+   (word timings come from `reels/data/transcript.json`, a Whisper transcript with spelling fixes in `audio.py`)
+2. `node reels/render.js` (`--stills 0,12.5 --guides` for preview frames with the safe zone shaded)
+3. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/takaful_reels_draft.mp4`

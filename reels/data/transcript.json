@@ -1,0 +1,567 @@
+[
+ {
+  "start": 0.0,
+  "end": 7.72,
+  "text": " Okay guys, aku nak korang fikir sekejap. Rumah kita ada bumbung untuk melindungi keluarga daripada hujan.",
+  "words": [
+   {
+    "w": " Okay",
+    "s": 0.0,
+    "e": 0.98
+   },
+   {
+    "w": " guys,",
+    "s": 0.98,
+    "e": 1.22
+   },
+   {
+    "w": " aku",
+    "s": 1.4,
+    "e": 1.48
+   },
+   {
+    "w": " nak",
+    "s": 1.48,
+    "e": 1.62
+   },
+   {
+    "w": " korang",
+    "s": 1.62,
+    "e": 1.88
+   },
+   {
+    "w": " fikir",
+    "s": 1.88,
+    "e": 2.34
+   },
+   {
+    "w": " sekejap.",
+    "s": 2.34,
+    "e": 3.34
+   },
+   {
+    "w": " Rumah",
+    "s": 3.64,
+    "e": 3.82
+   },
+   {
+    "w": " kita",
+    "s": 3.82,
+    "e": 4.38
+   },
+   {
+    "w": " ada",
+    "s": 4.38,
+    "e": 4.78
+   },
+   {
+    "w": " bumbung",
+    "s": 4.78,
+    "e": 5.24
+   },
+   {
+    "w": " untuk",
+    "s": 5.24,
+    "e": 5.56
+   },
+   {
+    "w": " melindungi",
+    "s": 5.56,
+    "e": 6.16
+   },
+   {
+    "w": " keluarga",
+    "s": 6.16,
+    "e": 6.8
+   },
+   {
+    "w": " daripada",
+    "s": 6.8,
+    "e": 7.32
+   },
+   {
+    "w": " hujan.",
+    "s": 7.32,
+    "e": 7.72
+   }
+  ]
+ },
+ {
+  "start": 8.08,
+  "end": 12.28,
+  "text": " Tapi siapa yang melindungi rumah itu daripada risiko keuangan?",
+  "words": [
+   {
+    "w": " Tapi",
+    "s": 8.08,
+    "e": 8.34
+   },
+   {
+    "w": " siapa",
+    "s": 8.34,
+    "e": 8.84
+   },
+   {
+    "w": " yang",
+    "s": 8.84,
+    "e": 9.04
+   },
+   {
+    "w": " melindungi",
+    "s": 9.04,
+    "e": 9.58
+   },
+   {
+    "w": " rumah",
+    "s": 9.58,
+    "e": 10.08
+   },
+   {
+    "w": " itu",
+    "s": 10.08,
+    "e": 10.56
+   },
+   {
+    "w": " daripada",
+    "s": 10.56,
+    "e": 11.04
+   },
+   {
+    "w": " risiko",
+    "s": 11.04,
+    "e": 11.74
+   },
+   {
+    "w": " keuangan?",
+    "s": 11.74,
+    "e": 12.28
+   }
+  ]
+ },
+ {
+  "start": 12.96,
+  "end": 17.0,
+  "text": " Korang beli rumah supaya keluarga korang dapat hidup selamat, selesa.",
+  "words": [
+   {
+    "w": " Korang",
+    "s": 12.96,
+    "e": 13.36
+   },
+   {
+    "w": " beli",
+    "s": 13.36,
+    "e": 13.58
+   },
+   {
+    "w": " rumah",
+    "s": 13.58,
+    "e": 14.0
+   },
+   {
+    "w": " supaya",
+    "s": 14.0,
+    "e": 14.52
+   },
+   {
+    "w": " keluarga",
+    "s": 14.52,
+    "e": 14.98
+   },
+   {
+    "w": " korang",
+    "s": 14.98,
+    "e": 15.24
+   },
+   {
+    "w": " dapat",
+    "s": 15.24,
+    "e": 15.48
+   },
+   {
+    "w": " hidup",
+    "s": 15.48,
+    "e": 15.78
+   },
+   {
+    "w": " selamat,",
+    "s": 15.78,
+    "e": 16.5
+   },
+   {
+    "w": " selesa.",
+    "s": 16.76,
+    "e": 17.16
+   }
+  ]
+ },
+ {
+  "start": 17.64,
+  "end": 20.32,
+  "text": " Tapi rumah itu masih ada loan-nya kan?",
+  "words": [
+   {
+    "w": " Tapi",
+    "s": 17.64,
+    "e": 17.88
+   },
+   {
+    "w": " rumah",
+    "s": 17.88,
+    "e": 18.2
+   },
+   {
+    "w": " itu",
+    "s": 18.2,
+    "e": 18.5
+   },
+   {
+    "w": " masih",
+    "s": 18.5,
+    "e": 18.86
+   },
+   {
+    "w": " ada",
+    "s": 18.86,
+    "e": 19.34
+   },
+   {
+    "w": " loan",
+    "s": 19.34,
+    "e": 19.54
+   },
+   {
+    "w": "-nya",
+    "s": 19.54,
+    "e": 19.8
+   },
+   {
+    "w": " kan?",
+    "s": 19.8,
+    "e": 20.32
+   }
+  ]
+ },
+ {
+  "start": 20.7,
+  "end": 26.0,
+  "text": " Kalau lah esok pencari nafkah tak mampu lagi nak bekerja atau meninggal dunia,",
+  "words": [
+   {
+    "w": " Kalau",
+    "s": 20.7,
+    "e": 20.9
+   },
+   {
+    "w": " lah",
+    "s": 20.9,
+    "e": 21.32
+   },
+   {
+    "w": " esok",
+    "s": 21.32,
+    "e": 21.96
+   },
+   {
+    "w": " pencari",
+    "s": 21.96,
+    "e": 22.52
+   },
+   {
+    "w": " nafkah",
+    "s": 22.52,
+    "e": 23.04
+   },
+   {
+    "w": " tak",
+    "s": 23.04,
+    "e": 23.36
+   },
+   {
+    "w": " mampu",
+    "s": 23.36,
+    "e": 23.82
+   },
+   {
+    "w": " lagi",
+    "s": 23.82,
+    "e": 24.1
+   },
+   {
+    "w": " nak",
+    "s": 24.1,
+    "e": 24.28
+   },
+   {
+    "w": " bekerja",
+    "s": 24.28,
+    "e": 24.98
+   },
+   {
+    "w": " atau",
+    "s": 24.98,
+    "e": 25.26
+   },
+   {
+    "w": " meninggal",
+    "s": 25.26,
+    "e": 25.84
+   },
+   {
+    "w": " dunia,",
+    "s": 25.84,
+    "e": 26.24
+   }
+  ]
+ },
+ {
+  "start": 26.24,
+  "end": 31.46,
+  "text": " keluarga mungkin berdepan hujan keuangan yang tak dijangka.",
+  "words": [
+   {
+    "w": " keluarga",
+    "s": 26.24,
+    "e": 27.38
+   },
+   {
+    "w": " mungkin",
+    "s": 27.38,
+    "e": 27.82
+   },
+   {
+    "w": " berdepan",
+    "s": 27.82,
+    "e": 28.46
+   },
+   {
+    "w": " hujan",
+    "s": 28.46,
+    "e": 28.96
+   },
+   {
+    "w": " keuangan",
+    "s": 28.96,
+    "e": 29.52
+   },
+   {
+    "w": " yang",
+    "s": 29.52,
+    "e": 29.92
+   },
+   {
+    "w": " tak",
+    "s": 29.92,
+    "e": 30.26
+   },
+   {
+    "w": " dijangka.",
+    "s": 30.26,
+    "e": 31.46
+   }
+  ]
+ },
+ {
+  "start": 31.86,
+  "end": 36.22,
+  "text": " MLTT tak careful ni ibarat payung perlindungan keuangan korang.",
+  "words": [
+   {
+    "w": " MLTT",
+    "s": 31.86,
+    "e": 32.22
+   },
+   {
+    "w": " tak",
+    "s": 32.22,
+    "e": 32.48
+   },
+   {
+    "w": " careful",
+    "s": 32.48,
+    "e": 32.84
+   },
+   {
+    "w": " ni",
+    "s": 32.84,
+    "e": 33.1
+   },
+   {
+    "w": " ibarat",
+    "s": 33.1,
+    "e": 33.78
+   },
+   {
+    "w": " payung",
+    "s": 33.78,
+    "e": 34.4
+   },
+   {
+    "w": " perlindungan",
+    "s": 34.4,
+    "e": 35.14
+   },
+   {
+    "w": " keuangan",
+    "s": 35.14,
+    "e": 35.58
+   },
+   {
+    "w": " korang.",
+    "s": 35.58,
+    "e": 36.22
+   }
+  ]
+ },
+ {
+  "start": 36.4,
+  "end": 45.42,
+  "text": " Dia bukan untuk menghalang musibah daripada berlaku, tetapi boleh membantu korang menghadapi kesan musibah itu.",
+  "words": [
+   {
+    "w": " Dia",
+    "s": 36.4,
+    "e": 36.6
+   },
+   {
+    "w": " bukan",
+    "s": 36.6,
+    "e": 37.06
+   },
+   {
+    "w": " untuk",
+    "s": 37.06,
+    "e": 37.48
+   },
+   {
+    "w": " menghalang",
+    "s": 37.48,
+    "e": 38.16
+   },
+   {
+    "w": " musibah",
+    "s": 38.16,
+    "e": 38.72
+   },
+   {
+    "w": " daripada",
+    "s": 38.72,
+    "e": 39.16
+   },
+   {
+    "w": " berlaku,",
+    "s": 39.16,
+    "e": 40.02
+   },
+   {
+    "w": " tetapi",
+    "s": 40.14,
+    "e": 41.12
+   },
+   {
+    "w": " boleh",
+    "s": 41.12,
+    "e": 41.82
+   },
+   {
+    "w": " membantu",
+    "s": 41.82,
+    "e": 42.6
+   },
+   {
+    "w": " korang",
+    "s": 42.6,
+    "e": 43.04
+   },
+   {
+    "w": " menghadapi",
+    "s": 43.04,
+    "e": 43.8
+   },
+   {
+    "w": " kesan",
+    "s": 43.8,
+    "e": 44.38
+   },
+   {
+    "w": " musibah",
+    "s": 44.38,
+    "e": 45.0
+   },
+   {
+    "w": " itu.",
+    "s": 45.0,
+    "e": 45.42
+   }
+  ]
+ },
+ {
+  "start": 46.36,
+  "end": 51.62,
+  "text": " MLTT RM350,000 serendah RM90 sebulan.",
+  "words": [
+   {
+    "w": " MLTT",
+    "s": 46.36,
+    "e": 47.04
+   },
+   {
+    "w": " RM350",
+    "s": 47.04,
+    "e": 48.08
+   },
+   {
+    "w": ",000",
+    "s": 48.08,
+    "e": 48.74
+   },
+   {
+    "w": " serendah",
+    "s": 48.74,
+    "e": 49.34
+   },
+   {
+    "w": " RM90",
+    "s": 49.34,
+    "e": 50.22
+   },
+   {
+    "w": " sebulan.",
+    "s": 50.22,
+    "e": 51.62
+   }
+  ]
+ },
+ {
+  "start": 51.8,
+  "end": 53.8,
+  "text": " Korang DM terus untuk konsultasi.",
+  "words": [
+   {
+    "w": " Korang",
+    "s": 51.8,
+    "e": 52.06
+   },
+   {
+    "w": " DM",
+    "s": 52.06,
+    "e": 52.28
+   },
+   {
+    "w": " terus",
+    "s": 52.28,
+    "e": 52.66
+   },
+   {
+    "w": " untuk",
+    "s": 52.66,
+    "e": 53.1
+   },
+   {
+    "w": " konsultasi.",
+    "s": 53.1,
+    "e": 53.8
+   }
+  ]
+ }
+]

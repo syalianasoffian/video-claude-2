@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Takaful reel</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// 9:16 animated infographic. Everything is a pure function of time t (seconds): window.renderAt(t).
+// Safe zone (TikTok / Reels): x 120..960, y 220..1440. All text & graphics stay inside it.
+const W = 1080, H = 1920, SAFE = { l: 120, r: 960, t: 220, b: 1440 };
+const C = { navy: '#0A1B36', navy2: '#12294F', navy3: '#1D3F75', line: '#2E558F', gold: '#E8B64C', gold2: '#F7D57E',
+  white: '#FFFFFF', muted: '#A9BAD6', red: '#F0545B', grey: '#6B7891', storm: '#2C3447', light: '#DCE6F4' };
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const GUIDES = location.search.includes('guides');
+let TL, c;
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const P = (t, s, d) => clamp((t - s) / d);
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => { const k = 1.70158; return 1 + (k + 1) * Math.pow(p - 1, 3) + k * Math.pow(p - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const F = (sz, wt = 700) => `${wt} ${sz}px Inter`;
+const fmt = v => Math.round(v).toLocaleString('en-US');
+const mix = (a, b, p) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  const A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], p))).join(',')})`; };
+
+// ------------------------------------------------------------------ primitives
+function rr(X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+function alpha(a, fn) { if (a <= 0.001) return; x.save(); x.globalAlpha *= a; fn(); x.restore(); }
+function pop(cx, cy, p, fn) { if (p <= 0) return; const s = back(p); x.save(); x.translate(cx, cy); x.scale(s, s); x.translate(-cx, -cy); x.globalAlpha *= clamp(p * 2.5); fn(); x.restore(); }
+function txt(s, X, Y, sz, col, wt = 700, al = 'center', ls = 0) {
+  x.font = F(sz, wt); x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.letterSpacing = ls + 'px'; x.fillText(s, X, Y); x.letterSpacing = '0px';
+}
+// *word* = gold highlight; wraps to maxW; centred on X,Y
+function rich(s, X, Y, sz, wt = 800, maxW = 820, base = C.white, hi = C.gold, lh = 1.2) {
+  const toks = []; let on = false;
+  s.split(/(\*)/).forEach(p => { if (p === '*') { on = !on; return; }
+    p.split(' ').forEach((w, i) => { if (!w) return; if (i === 0 && toks.length && /^[^\s\w]/.test(w)) toks.push({ w, hi: on, glue: true }); else toks.push({ w, hi: on }); }); });
+  x.font = F(sz, wt); const sp = x.measureText(' ').width; const lines = []; let cur = [], cw = 0;
+  for (const tk of toks) { tk.m = x.measureText(tk.w).width; const g = tk.glue && cur.length ? 0 : sp;
+    if (cur.length && !tk.glue && cw + sp + tk.m > maxW) { lines.push({ cur, cw }); cur = []; cw = 0; }
+    tk.gap = cur.length ? (tk.glue ? 0 : sp) : 0; cw += tk.gap + tk.m; cur.push(tk); }
+  if (cur.length) lines.push({ cur, cw });
+  const y0 = Y - (lines.length - 1) * sz * lh / 2; x.textBaseline = 'middle'; x.textAlign = 'left';
+  lines.forEach((L, i) => { let xx = X - L.cw / 2; L.cur.forEach(tk => { xx += tk.gap; x.fillStyle = tk.hi ? hi : base; x.fillText(tk.w, xx, y0 + i * sz * lh); xx += tk.m; }); });
+}
+function hbox(X, Y, w, h, p, col = C.gold, lw = 4, r = 22) {
+  if (p <= 0) return; const per = 2 * (w + h); x.save(); x.strokeStyle = col; x.lineWidth = lw; x.setLineDash([per * p, per * 2]);
+  x.shadowColor = col; x.shadowBlur = 18; rr(X, Y, w, h, r); x.stroke(); x.restore();
+}
+function arrow(x1, y1, x2, y2, p, col = C.gold, lw = 6) {
+  if (p <= 0) return; const xe = lerp(x1, x2, p), ye = lerp(y1, y2, p), a = Math.atan2(y2 - y1, x2 - x1);
+  x.save(); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(x1, y1); x.lineTo(xe, ye); x.stroke();
+  x.beginPath(); x.moveTo(xe + Math.cos(a) * 6, ye + Math.sin(a) * 6);
+  x.lineTo(xe - Math.cos(a - .5) * 22, ye - Math.sin(a - .5) * 22); x.lineTo(xe - Math.cos(a + .5) * 22, ye - Math.sin(a + .5) * 22); x.fill(); x.restore();
+}
+function chip(s, Y = 262) {
+  x.font = F(22, 800); x.letterSpacing = '3px'; const w = x.measureText(s).width + 48; x.letterSpacing = '0px';
+  rr(540 - w / 2, Y - 21, w, 42, 21); x.fillStyle = 'rgba(232,182,76,0.12)'; x.fill(); x.strokeStyle = C.gold; x.lineWidth = 2; x.stroke();
+  txt(s, 540, Y + 1, 22, C.gold, 800, 'center', 3);
+}
+// list: [[time, text], ...] — crossfading headline in the header band
+function seq(t, list, draw) {
+  list.forEach(([s, v], i) => { const e = i + 1 < list.length ? list[i + 1][0] : 1e9; if (t < s || t > e + 0.25) return;
+    const pin = i === 0 ? 1 : eo(P(t, s, 0.35)), pout = P(t, e, 0.25);
+    alpha(pin * (1 - pout), () => { x.save(); x.translate(0, (1 - pin) * 22 - pout * 16); draw(v); x.restore(); }); });
+}
+const titles = (t, list, Y = 362) => seq(t, list, v => rich(v, 540, Y, 50, 800, 800));
+const chips = (t, list) => seq(t, list, v => chip(v));
+
+// ------------------------------------------------------------------ illustrations
+function person(cx, foot, h, col, head = col) {
+  const r = h * 0.17; x.fillStyle = head; x.beginPath(); x.arc(cx, foot - h + r, r, 0, 7); x.fill();
+  const bw = h * 0.46, top = foot - h + 2 * r + h * 0.04; x.fillStyle = col;
+  x.beginPath(); x.moveTo(cx - bw / 2, foot); x.lineTo(cx - bw / 2, top + bw * 0.35); x.quadraticCurveTo(cx - bw / 2, top, cx, top);
+  x.quadraticCurveTo(cx + bw / 2, top, cx + bw / 2, top + bw * 0.35); x.lineTo(cx + bw / 2, foot); x.closePath(); x.fill();
+}
+function family(cx, foot, h, p, t0 = 0) {
+  [[-0.32, 1, C.navy3], [0.30, 0.92, C.gold], [0, 0.62, '#4C78B8']].forEach(([dx, sc, col], i) =>
+    pop(cx + dx * h * 1.5, foot, clamp(p * 3 - i * 0.6), () => person(cx + dx * h * 1.5, foot, h * sc, col)));
+}
+function roofY(cx, top, w) { const ov = w * 0.1, rh = w * 0.42, half = w / 2 + ov;
+  return X => Math.abs(X - cx) > half ? 1e9 : top + 6 - rh * (1 - Math.abs(X - cx) / half); }
+function house(cx, base, w, o = {}) {
+  const bh = w * 0.62, top = base - bh, rh = w * 0.42, ov = w * 0.1;
+  x.save(); if (o.shake) x.translate(Math.sin(o.shake * 60) * 3, 0);
+  x.fillStyle = 'rgba(0,0,0,0.28)'; x.beginPath(); x.ellipse(cx, base + 6, w * 0.62, 14, 0, 0, 7); x.fill();
+  rr(cx - w / 2, top, w, bh, 10); x.fillStyle = C.white; x.fill();
+  rr(cx - w / 2 + 20, top + 34, w - 40, bh - 34, 8); x.fillStyle = C.light; x.fill();
+  if (o.family) family(cx, base, bh * 0.62, o.family);
+  x.fillStyle = C.white; x.fillRect(cx + w * 0.28, top - rh * 0.55, w * 0.09, rh * 0.5);           // chimney
+  x.save(); if (o.glow) { x.shadowColor = C.gold2; x.shadowBlur = 50 * o.glow; }
+  x.beginPath(); x.moveTo(cx - w / 2 - ov, top + 8); x.lineTo(cx, top - rh); x.lineTo(cx + w / 2 + ov, top + 8); x.closePath();
+  x.fillStyle = o.glow ? mix(C.gold, '#FFE39A', o.glow) : C.gold; x.fill(); x.restore();
+  x.strokeStyle = '#B8862A'; x.lineWidth = 5; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(cx - w / 2 - ov, top + 8); x.lineTo(cx, top - rh); x.lineTo(cx + w / 2 + ov, top + 8); x.stroke();
+  x.restore();
+  return { top, roof: roofY(cx, top, w), apex: top - rh };
+}
+function cloud(cx, cy, s, col) {
+  x.fillStyle = col; x.beginPath();
+  [[-.62, .12, .34], [-.26, -.14, .46], [.2, -.2, .5], [.6, .08, .36], [0, .14, .42]].forEach(([dx, dy, r]) => {
+    x.moveTo(cx + dx * s + r * s, cy + dy * s); x.arc(cx + dx * s, cy + dy * s, r * s, 0, 7); });
+  x.fill(); rr(cx - .62 * s, cy + .05 * s, 1.24 * s, .4 * s, .2 * s); x.fill();
+}
+function coin(X, Y, r) {
+  x.fillStyle = C.gold; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#B8862A'; x.lineWidth = 3; x.stroke();
+  txt('RM', X, Y + 1, r * 0.8, C.navy, 900);
+}
+function rain(t, t0, x0, x1, yTop, yBot, surf, o = {}) {
+  const T = t - t0; if (T < 0) return; const n = o.n || 60, sp0 = o.speed || 1150, Hh = yBot - yTop;
+  x.save(); x.globalAlpha *= clamp(T / 0.4) * (o.a ?? 1); x.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const X = x0 + hash(i) * (x1 - x0), sp = sp0 * (0.85 + 0.3 * hash(i + 99)), yy = yTop + ((T * sp + hash(i + 7) * Hh) % Hh);
+    const sy = Math.min(yBot, surf ? surf(X) : yBot), isCoin = o.coins && hash(i + 3) < o.coins;
+    if (yy < sy) { if (isCoin) coin(X, yy, 15); else { x.strokeStyle = o.col || 'rgba(175,205,255,0.8)'; x.lineWidth = 4;
+        x.beginPath(); x.moveTo(X, yy - 30); x.lineTo(X, yy); x.stroke(); } }
+    else { const dt = (yy - sy) / sp; if (dt < 0.14) { x.strokeStyle = o.splash || 'rgba(200,220,255,0.8)'; x.lineWidth = 3;
+        x.globalAlpha *= 1; const r = 6 + dt * 140; x.beginPath(); x.arc(X, sy, r, Math.PI * 1.15, Math.PI * 1.45); x.stroke();
+        x.beginPath(); x.arc(X, sy, r, Math.PI * 1.55, Math.PI * 1.85); x.stroke(); } }
+  }
+  x.restore();
+}
+function bolt(cx, cy, s, a) { alpha(a, () => { x.fillStyle = '#FFF4C8'; x.shadowColor = '#FFE9A0'; x.shadowBlur = 30; x.beginPath();
+  [[0, -1], [-.45, .1], [-.05, .1], [-.3, 1], [.45, -.2], [.05, -.2], [.3, -1]].forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * s, cy + b * s));
+  x.closePath(); x.fill(); }); }
+function umbrella(cx, baseY, w, open, glow = 0) {
+  if (open <= 0) return () => 1e9;
+  const r = w / 2 * open, h = w * 0.3 * (0.4 + 0.6 * open);
+  x.save(); if (glow) { x.shadowColor = C.gold2; x.shadowBlur = 60 * glow; }
+  const g = x.createLinearGradient(0, baseY - h, 0, baseY); g.addColorStop(0, '#FFE08C'); g.addColorStop(1, '#D9A238');
+  x.fillStyle = g; x.beginPath(); x.moveTo(cx - r, baseY); x.ellipse(cx, baseY, r, h, 0, Math.PI, 0);
+  const k = 5; for (let i = 0; i < k; i++) { const xa = cx + r - (2 * r) * i / k, xb = cx + r - (2 * r) * (i + 1) / k;
+    x.quadraticCurveTo((xa + xb) / 2, baseY - h * 0.16, xb, baseY); }
+  x.fill(); x.restore();
+  x.strokeStyle = '#B8862A'; x.lineWidth = 3;
+  for (let i = 1; i < 5; i++) { const xb = cx + r - (2 * r) * i / 5; x.beginPath(); x.moveTo(cx, baseY - h); x.quadraticCurveTo(lerp(cx, xb, .7), baseY - h * .7, xb, baseY); x.stroke(); }
+  x.fillStyle = '#B8862A'; x.fillRect(cx - 4, baseY - h - 22, 8, 24);
+  return X => Math.abs(X - cx) >= r ? 1e9 : baseY - h * Math.sqrt(1 - Math.pow((X - cx) / r, 2));
+}
+function badge(cx, cy, r, ok, p = 1) {
+  pop(cx, cy, p, () => { x.fillStyle = ok ? C.gold : C.red; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    x.strokeStyle = ok ? C.navy : C.white; x.lineWidth = r * 0.22; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+    if (ok) { x.moveTo(cx - r * .42, cy + r * .02); x.lineTo(cx - r * .1, cy + r * .34); x.lineTo(cx + r * .45, cy - r * .3); }
+    else { x.moveTo(cx - r * .35, cy - r * .35); x.lineTo(cx + r * .35, cy + r * .35); x.moveTo(cx + r * .35, cy - r * .35); x.lineTo(cx - r * .35, cy + r * .35); }
+    x.stroke(); });
+}
+function shield(cx, cy, s, col) { x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy - s); x.lineTo(cx + .82 * s, cy - .68 * s); x.lineTo(cx + .78 * s, cy + .05 * s);
+  x.quadraticCurveTo(cx + .62 * s, cy + .72 * s, cx, cy + s); x.quadraticCurveTo(cx - .62 * s, cy + .72 * s, cx - .78 * s, cy + .05 * s);
+  x.lineTo(cx - .82 * s, cy - .68 * s); x.closePath(); x.fill(); }
+function miniHouse(cx, cy, s, col) { x.fillStyle = col; x.beginPath(); x.moveTo(cx - s, cy - .05 * s); x.lineTo(cx, cy - s * .9); x.lineTo(cx + s, cy - .05 * s); x.fill();
+  x.fillRect(cx - .7 * s, cy - .1 * s, 1.4 * s, .9 * s); }
+function heart(cx, cy, s, col) { x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy + s * .8);
+  x.bezierCurveTo(cx - s * 1.3, cy - s * .1, cx - s * .6, cy - s * 1.1, cx, cy - s * .35);
+  x.bezierCurveTo(cx + s * .6, cy - s * 1.1, cx + s * 1.3, cy - s * .1, cx, cy + s * .8); x.fill(); }
+function shareIcon(cx, cy, s, col) { x.strokeStyle = col; x.lineWidth = s * .2; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(cx - s * .7, cy + s * .6); x.quadraticCurveTo(cx - s * .6, cy - s * .3, cx + s * .4, cy - s * .3); x.stroke();
+  x.fillStyle = col; x.beginPath(); x.moveTo(cx + s * .85, cy - s * .3); x.lineTo(cx + s * .25, cy - s * .8); x.lineTo(cx + s * .25, cy + s * .2); x.fill(); }
+function followIcon(cx, cy, s, col) { person(cx - s * .2, cy + s * .8, s * 1.6, col);
+  x.strokeStyle = col; x.lineWidth = s * .18; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + s * .55, cy - s * .2); x.lineTo(cx + s * 1.05, cy - s * .2);
+  x.moveTo(cx + s * .8, cy - s * .45); x.lineTo(cx + s * .8, cy + s * .05); x.stroke(); }
+function igLogo(cx, cy, s) {
+  const g = x.createLinearGradient(cx - s / 2, cy + s / 2, cx + s / 2, cy - s / 2);
+  [[0, '#FEDA75'], [.3, '#FA7E1E'], [.55, '#D62976'], [.8, '#962FBF'], [1, '#4F5BD5']].forEach(([o, col]) => g.addColorStop(o, col));
+  rr(cx - s / 2, cy - s / 2, s, s, s * .28); x.fillStyle = g; x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = s * .085; rr(cx - s * .3, cy - s * .3, s * .6, s * .6, s * .18); x.stroke();
+  x.beginPath(); x.arc(cx, cy, s * .14, 0, 7); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + s * .18, cy - s * .18, s * .045, 0, 7); x.fill();
+}
+function ttLogo(cx, cy, s) {
+  rr(cx - s / 2, cy - s / 2, s, s, s * .28); x.fillStyle = '#000'; x.fill();
+  const note = (ox, oy, col) => { const X = cx + ox, Y = cy + oy; x.strokeStyle = col; x.lineWidth = s * .1; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(X + s * .04, Y - s * .3); x.lineTo(X + s * .04, Y + .12 * s); x.stroke();
+    x.beginPath(); x.arc(X - s * .07, Y + s * .13, s * .11, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(X + s * .04, Y - s * .3); x.quadraticCurveTo(X + s * .08, Y - s * .14, X + s * .24, Y - s * .13); x.stroke(); };
+  note(-s * .025, -s * .02, '#25F4EE'); note(s * .025, s * .02, '#FE2C55'); note(0, 0, '#fff');
+}
+function handles(cy, sz, gap = 34, logo = sz * 1.35) {
+  x.font = F(sz, 600); const a = '@syaliana_soffian', b = '@syaliana.soffian';
+  const wa = x.measureText(a).width, wb = x.measureText(b).width, tot = logo + 10 + wa + gap + logo + 10 + wb; let X = 540 - tot / 2;
+  igLogo(X + logo / 2, cy, logo); X += logo + 10; txt(a, X, cy + 1, sz, C.white, 600, 'left'); X += wa + gap;
+  ttLogo(X + logo / 2, cy, logo); X += logo + 10; txt(b, X, cy + 1, sz, C.white, 600, 'left');
+  return tot;
+}
+
+// ------------------------------------------------------------------ chrome
+function background(t) {
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0D2448'); g.addColorStop(1, '#050D1E'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(540 + Math.sin(t * .3) * 90, 780, 0, 540, 780, 650);
+  rg.addColorStop(0, 'rgba(232,182,76,0.10)'); rg.addColorStop(1, 'rgba(232,182,76,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,0.045)'; const off = (t * 8) % 48;
+  for (let yy = -48; yy < H; yy += 48) for (let xx = 24; xx < W; xx += 48) { x.beginPath(); x.arc(xx, yy + off, 2, 0, 7); x.fill(); }
+}
+function subtitles(t) {
+  let cur = null; for (const s of TL.subs) if (t >= s.s && t < s.e) cur = s; if (!cur) return;
+  let sz = 50; x.font = F(sz, 800); const sp = x.measureText(' ').width;
+  let ws = cur.words.map(w => x.measureText(w.w).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  if (tw > 780) { const k = 780 / tw; sz *= k; ws = ws.map(v => v * k); tw = 780; }
+  const p = eo(P(t, cur.s, 0.16)), Y = 1262;
+  x.save(); x.translate(540, Y); x.scale(0.92 + 0.08 * p, 0.92 + 0.08 * p); x.translate(-540, -Y); x.globalAlpha *= p;
+  rr(540 - tw / 2 - 30, Y - 44, tw + 60, 88, 22); x.fillStyle = 'rgba(5,13,30,0.78)'; x.fill();
+  x.strokeStyle = 'rgba(232,182,76,0.35)'; x.lineWidth = 2; x.stroke();
+  let X = 540 - tw / 2; cur.words.forEach((w, i) => { const on = t >= w.s - 0.03 && (i === cur.words.length - 1 || t < cur.words[i + 1].s - 0.03);
+    txt(w.w, X, Y + 2, sz, on ? C.gold : C.white, 800, 'left'); X += ws[i] + sp; });
+  x.restore();
+}
+function watermark() {
+  x.save(); x.globalAlpha = 0.95; x.font = F(24, 600);
+  const tot = 32 * 1.35 * 2 + 20 + x.measureText('@syaliana_soffian').width + x.measureText('@syaliana.soffian').width + 34;
+  rr(540 - tot / 2 - 20, 1400 - 27, tot + 40, 54, 27); x.fillStyle = 'rgba(5,13,30,0.6)'; x.fill();
+  handles(1400, 24, 34, 32); x.restore();
+}
+
+// ------------------------------------------------------------------ scenes
+function scene(t, s, e, fn, fin = 0.35, fout = 0.3) {
+  if (t < s || t > e + fout) return; const pin = s <= 0 ? 1 : eo(P(t, s, fin)), pout = P(t, e, fout);
+  alpha(pin * (1 - pout), () => { x.save(); x.translate(0, (1 - pin) * 50); fn(t); x.restore(); });
+}
+
+function sCover(t) {
+  chip('MLTT TAKAFUL');
+  txt('Kalau korang tiada esok…', 540, 392, 44, C.muted, 700);
+  txt('SIAPA BAYAR', 540, 486, 84, C.white, 900);
+  txt('LOAN RUMAH?', 540, 580, 84, C.gold, 900);
+  const T = t + 3;
+  cloud(540, 790, 190, C.storm); bolt(650, 850, 44, 0.9);
+  const hs = house(540, 1140, 320, { family: 1, shake: T });
+  rain(T, 0, 370, 710, 840, 1140, hs.roof, { n: 34, coins: 0.55 });
+  txt('?', 852, 960, 130, C.red, 900);
+}
+function sHouse(t) { // narration seg 0 + 1
+  chips(t, [[c.vs, '01 · FIKIR SEKEJAP'], [c.siapa, '02 · MASALAH']]);
+  titles(t, [[c.vs, 'Okay guys, *fikir sekejap*…'], [c.rumah, 'Rumah ada *bumbung*'], [c.keluarga, 'Bumbung lindungi keluarga dari *hujan*'],
+    [c.siapa, 'Tapi siapa lindungi rumah dari *risiko kewangan?*']]);
+  // thought bubble
+  alpha(1 - P(t, c.rumah - 0.1, 0.35), () => pop(540, 760, P(t, c.think - 0.4, 0.5), () => {
+    person(380, 1080, 220, C.navy3, C.white);
+    [[455, 930, 14], [490, 880, 22]].forEach(([a, b, r]) => { x.fillStyle = C.white; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+    cloud(620, 740, 210, C.white); txt('?', 620, 740 + Math.sin(t * 5) * 6, 150, C.gold, 900);
+  }));
+  const risk = P(t, c.risiko - 0.2, 0.5), hp = eo(P(t, c.rumah, 0.6));
+  // cloud
+  alpha(eo(P(t, c.hujan - 0.3, 0.5)), () => { x.save(); x.translate(0, -(1 - eo(P(t, c.hujan - 0.3, 0.5))) * 60);
+    cloud(540, 575, 215, mix('#C9D6EA', C.storm, risk));
+    alpha(risk, () => txt('RISIKO KEWANGAN', 540, 590, 30, C.white, 800, 'center', 2)); x.restore(); });
+  bolt(700, 650, 50, risk * (1 - P(t, c.risiko + 0.2, 0.6)) + (t > c.risiko + 1.6 && t < c.risiko + 1.75 ? 0.8 : 0));
+  let roof = null;
+  alpha(hp, () => { x.save(); x.translate(0, (1 - hp) * 220);
+    const glow = P(t, c.bumbung, 0.3) * (1 - P(t, c.keluarga + 0.3, 0.6));
+    const hs = house(540, 1100, 400, { family: P(t, c.keluarga - 0.1, 0.9), glow, shake: risk ? t * risk : 0 }); roof = hs.roof;
+    // "Bumbung" callout
+    alpha(glow, () => { rr(140, 560 + 40, 190, 56, 28); x.fillStyle = C.gold; x.fill(); txt('Bumbung', 235, 628, 28, C.navy, 800);
+      arrow(250, 660, 340, 750, eo(P(t, c.bumbung + 0.1, 0.4))); });
+    x.restore(); });
+  if (roof) rain(t, c.hujan, 330, 760, 640, 1100, roof, { n: 46, coins: risk * 0.5, a: 1 });
+  pop(870, 780, P(t, c.siapa + 0.2, 0.5), () => { txt('?', 870, 780 + Math.sin(t * 4) * 8, 150, C.gold, 900); });
+}
+function sLoan(t) {
+  chip('03 · REALITI');
+  titles(t, [[c.beli, 'Beli rumah untuk *keluarga*'], [c.seg[3], 'Tapi… masih ada *LOAN*']]);
+  pop(320, 700, P(t, c.beli + 0.1, 0.5), () => { house(320, 760, 290, { family: 1 }); txt('Rumah impian', 320, 805, 28, C.muted, 600); });
+  [[c.selamat, 'Selamat', 560], [c.selesa, 'Selesa', 680]].forEach(([s, w, Y]) => {
+    badge(610, Y, 32, true, P(t, s - 0.1, 0.4)); alpha(eo(P(t, s, 0.3)), () => txt(w, 662 + (1 - eo(P(t, s, 0.3))) * 30, Y + 2, 46, C.white, 800, 'left')); });
+  const lp = eo(P(t, c.seg[3] + 0.2, 0.5));
+  alpha(lp, () => { x.save(); x.translate(0, (1 - lp) * 120);
+    rr(150, 860, 780, 270, 28); x.fillStyle = C.navy2; x.fill(); x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
+    txt('CONTOH BAKI LOAN RUMAH', 540, 910, 24, C.muted, 800, 'center', 3);
+    const v = 350000 * eio(P(t, c.loan, 1.0)); txt('RM' + fmt(v), 540, 1000, 92, C.gold, 900);
+    txt('masih perlu dibayar setiap bulan', 540, 1080, 28, C.white, 600);
+    hbox(150, 860, 780, 270, eo(P(t, c.loan + 1.0, 0.6)), C.gold, 4, 28);
+    x.restore(); });
+  arrow(320, 830, 320, 870, 0);
+}
+function sRisk(t) {
+  const sw = c.seg[5], p1 = 1 - P(t, sw - 0.1, 0.35), p2 = eo(P(t, sw - 0.1, 0.4));
+  chip('04 · RISIKO');
+  titles(t, [[c.esok, 'Kalaulah *esok*…'], [c.takMampu, 'Pendapatan *berhenti*, loan tak berhenti'], [sw, 'Keluarga berdepan *hujan kewangan*']]);
+  alpha(p1, () => {
+    const gone = P(t, c.takMampu, 0.5), dead = P(t, c.meninggal, 0.6);
+    pop(540, 600, P(t, c.esok + 0.1, 0.5), () => { alpha(1 - dead * 0.6, () => {
+      const col = mix('#FFFFFF', C.grey, gone); person(540, 700, 215, col, col);
+      rr(600, 610, 70, 54, 8); x.fillStyle = mix(C.gold, C.grey, gone); x.fill(); x.fillRect(620, 600, 30, 12); });
+      badge(625, 500, 30, false, P(t, c.takMampu, 0.4)); });
+    const lab = t < c.takMampu ? ['Pencari nafkah', C.gold, C.navy] : t < c.meninggal ? ['Tak mampu bekerja', C.red, C.white] : ['Meninggal dunia', C.red, C.white];
+    pop(540, 748, P(t, c.pencari, 0.4), () => { x.font = F(28, 800); const w = x.measureText(lab[0]).width + 50;
+      rr(540 - w / 2, 722, w, 52, 26); x.fillStyle = lab[1]; x.fill(); txt(lab[0], 540, 749, 28, lab[2], 800); });
+    // comparison bars
+    const g = eo(P(t, c.pencari, 0.6)), drop = eio(P(t, c.takMampu + 0.2, 1.0)), B = 1085, Hm = 220;
+    const hi = Hm * g * (1 - drop), hl = Hm * g;
+    alpha(g, () => {
+      x.fillStyle = mix(C.gold2, C.red, drop); rr(300, B - Math.max(hi, 4), 150, Math.max(hi, 4), 12); x.fill();
+      x.fillStyle = C.gold; rr(630, B - hl, 150, hl, 12); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(250, B, 580, 3);
+      txt(drop > 0.5 ? 'RM0' : 'Ada', 375, B - Math.max(hi, 4) - 30, 34, drop > 0.5 ? C.red : C.white, 900);
+      txt('Tetap!', 705, B - hl - 30, 34, C.gold, 900);
+      txt('Pendapatan', 375, 1122, 28, C.muted, 700); txt('Ansuran loan', 705, 1122, 28, C.muted, 700);
+      arrow(495, 880, 495, 1050, P(t, c.takMampu + 0.2, 0.8), C.red, 7);
+    });
+  });
+  alpha(p2, () => {
+    cloud(540, 580, 230, C.storm);
+    const fl = (k) => Math.max(0, 1 - Math.abs(t - k - 0.1) * 5);
+    bolt(680, 660, 52, fl(c.hujanKewangan) + fl(c.takDijangka)); bolt(400, 650, 40, fl(c.hujanKewangan + 0.5));
+    const hs = house(540, 1100, 380, { family: 1, shake: t });
+    rain(t, sw - 0.2, 300, 780, 640, 1100, hs.roof, { n: 60, coins: 0.55, speed: 1300 });
+    alpha(0.25 * (fl(c.hujanKewangan) + fl(c.takDijangka)), () => { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); });
+  });
+}
+function sUmbrella(t) {
+  chip('05 · PENYELESAIAN');
+  titles(t, [[c.mltt, '*MLTT Takaful*'], [c.payung - 0.1, 'Ibarat *payung* perlindungan kewangan']]);
+  const op = eo(P(t, c.payung - 0.2, 0.6)), gl = P(t, c.payung, 0.3) * (0.7 + 0.3 * Math.sin(t * 4));
+  alpha(op, () => { x.fillStyle = '#C9A04A'; x.fillRect(536, 660, 8, 250); });
+  const hs = house(540, 1100, 360, { family: 1 });
+  const us = umbrella(540, 662, 640, op, gl);
+  const surf = X => Math.min(us(X), hs.roof(X));
+  rain(t, c.mltt - 0.4, 190, 890, 440, 1100, surf, { n: 70, coins: 0.4 * (1 - op), speed: 1300 });
+  alpha(eo(P(t, c.payung + 0.4, 0.5)), () => { rr(310, 1118, 460, 46, 23); x.fillStyle = 'rgba(232,182,76,0.15)'; x.fill();
+    txt('Mortgage Level Term Takaful', 540, 1142, 24, C.gold2, 700); });
+}
+function sFunction(t) {
+  chip('06 · FUNGSI TAKAFUL');
+  titles(t, [[c.bukan - 0.2, 'Apa fungsi *Takaful*?']]);
+  const pl = eo(P(t, c.bukan, 0.4)), pr = eo(P(t, c.tetapi, 0.4)), strike = eo(P(t, c.menghalang + 0.5, 0.5));
+  alpha(pl * (1 - strike * 0.45), () => { x.save(); x.translate(-(1 - pl) * 60, 0);
+    rr(130, 460, 395, 200, 24); x.fillStyle = C.navy2; x.fill(); x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
+    txt('BUKAN', 327, 500, 24, C.red, 800, 'center', 4); rich('Halang musibah', 327, 585, 38, 800, 340);
+    x.strokeStyle = C.red; x.lineWidth = 6; x.beginPath(); x.moveTo(180, 588); x.lineTo(lerp(180, 475, strike), 588); x.stroke(); x.restore(); });
+  badge(510, 470, 26, false, P(t, c.menghalang + 0.5, 0.4));
+  alpha(pr, () => { x.save(); x.translate((1 - pr) * 60, 0);
+    rr(555, 460, 395, 200, 24); x.fillStyle = C.navy2; x.fill(); x.strokeStyle = C.line; x.lineWidth = 2; x.stroke();
+    hbox(555, 460, 395, 200, eo(P(t, c.membantu, 0.6)), C.gold, 4, 24);
+    txt('TETAPI', 752, 500, 24, C.gold, 800, 'center', 4); rich('Bantu hadapi *kesannya*', 752, 590, 38, 800, 330); x.restore(); });
+  badge(935, 470, 26, true, P(t, c.membantu, 0.4));
+  const nodes = [['Musibah berlaku', 'storm'], ['Takaful langsaikan baki loan', 'shield'], ['Rumah kekal untuk keluarga', 'house']];
+  nodes.forEach(([s, ic], i) => { const ts = c.membantu + 0.2 + i * 0.85, Y = 770 + i * 150, p = eo(P(t, ts, 0.45));
+    if (i) arrow(540, Y - 100, 540, Y - 52, P(t, ts - 0.25, 0.3), C.gold, 6);
+    alpha(p, () => { x.save(); x.translate(0, (1 - p) * 30);
+      rr(160, Y - 48, 760, 96, 22); x.fillStyle = i === 2 ? 'rgba(232,182,76,0.16)' : C.navy2; x.fill(); x.strokeStyle = i === 2 ? C.gold : C.line; x.lineWidth = 2; x.stroke();
+      x.fillStyle = i === 0 ? C.storm : C.gold; x.beginPath(); x.arc(222, Y, 34, 0, 7); x.fill();
+      if (ic === 'storm') { cloud(222, Y - 4, 30, C.muted); bolt(228, Y + 14, 12, 1); }
+      if (ic === 'shield') { shield(222, Y, 22, C.navy); }
+      if (ic === 'house') { miniHouse(222, Y + 4, 20, C.navy); }
+      txt(s, 278, Y + 2, 34, C.white, 700, 'left'); x.restore(); }); });
+}
+function sNumbers(t) {
+  chip('07 · KOS vs PERLINDUNGAN');
+  titles(t, [[c.seg[8], 'Perlindungan *besar*, kos *kecil*']]);
+  const cnt = eio(P(t, c.rm350 - 0.15, 1.0));
+  txt('Contoh perlindungan MLTT', 540, 500, 30, C.muted, 600);
+  pop(540, 590, P(t, c.seg[8], 0.4), () => txt('RM' + fmt(350000 * cnt), 540, 592, 104, C.gold, 900));
+  hbox(185, 520, 710, 145, eo(P(t, c.rm350 + 0.9, 0.5)), C.gold, 4, 24);
+  const b1 = eo(P(t, c.serendah, 0.5)), b2 = eio(P(t, c.serendah + 0.3, 0.9));
+  alpha(b1, () => {
+    txt('Sumbangan', 160, 740, 30, C.muted, 700, 'left');
+    rr(160, 768, 26, 56, 10); x.fillStyle = C.white; x.fill();
+    txt('RM' + fmt(90 * eio(P(t, c.rm90, 0.5))) + ' /bulan', 205, 798, 40, C.white, 900, 'left');
+    txt('Perlindungan', 160, 880, 30, C.muted, 700, 'left');
+    rr(160, 908, Math.max(26, 760 * b2), 56, 10); x.fillStyle = C.gold; x.fill();
+    alpha(P(t, c.serendah + 0.9, 0.3), () => txt('RM350,000', 900, 938, 34, C.navy, 900, 'right'));
+  });
+  pop(540, 1060, P(t, c.sebulan + 0.1, 0.45), () => { rr(330, 1030, 420, 64, 32); x.fillStyle = C.gold; x.fill();
+    txt('≈ RM3 sehari je', 540, 1063, 34, C.navy, 900); });
+}
+function sTakeaway(t) {
+  chip('08 · TAKEAWAY');
+  const s = c.seg[9];
+  rr(150, 470, 780, 300, 30); x.fillStyle = C.navy2; x.fill();
+  hbox(150, 470, 780, 300, eo(P(t, s, 0.7)), C.gold, 4, 30);
+  x.fillStyle = C.navy; x.beginPath(); x.arc(540, 470, 50, 0, 7); x.fill(); umbrella(540, 482, 70, 1);
+  rich('Jangan tunggu hujan, baru cari *payung*.', 540, 630, 50, 800, 640);
+  pop(540, 890, P(t, c.dm - 0.15, 0.45), () => {
+    x.fillStyle = C.gold; x.beginPath(); x.arc(540, 885, 80, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(490, 940); x.lineTo(470, 985); x.lineTo(530, 958); x.fill();
+    txt('DM', 540, 888, 56, C.navy, 900); });
+  const pp = P(t, c.dm + 0.2, 1.2);
+  alpha(pp > 0 ? 1 - pp : 0, () => { const px = 640 + pp * 220, py = 860 - pp * 160; x.fillStyle = C.white; x.beginPath();
+    x.moveTo(px + 26, py - 14); x.lineTo(px - 24, py - 6); x.lineTo(px - 6, py + 2); x.lineTo(px + 2, py + 18); x.closePath(); x.fill(); });
+  alpha(eo(P(t, c.dm + 0.2, 0.4)), () => rich('DM untuk konsultasi *PERCUMA*', 540, 1040, 40, 800, 760));
+}
+function sEnd(t) {
+  const s = TL.endStart, q = i => P(t, s + i * 0.06, 0.25);
+  [['f', 360], ['h', 540], ['s', 720]].forEach(([k, X], i) => pop(X, 470, q(i), () => {
+    x.fillStyle = C.navy2; x.beginPath(); x.arc(X, 470, 62, 0, 7); x.fill(); x.strokeStyle = C.gold; x.lineWidth = 3; x.stroke();
+    if (k === 'f') followIcon(X - 4, 470, 30, C.gold); if (k === 'h') heart(X, 474, 34, C.gold); if (k === 's') shareIcon(X, 474, 36, C.gold); }));
+  alpha(eo(q(3)), () => { txt('FOLLOW', 540, 610, 64, C.white, 900, 'center', 2); txt('LIKE & SHARE', 540, 690, 64, C.gold, 900, 'center', 2); });
+  alpha(eo(q(4)), () => { x.save(); x.translate(0, 0);
+    igLogo(300, 815, 52); txt('@syaliana_soffian', 340, 817, 36, C.white, 700, 'left');
+    ttLogo(300, 895, 52); txt('@syaliana.soffian', 340, 897, 36, C.white, 700, 'left'); x.restore(); });
+  pop(540, 1030, q(5), () => { rr(170, 995, 740, 72, 36); x.fillStyle = C.gold; x.fill();
+    txt('DM for FREE Consultation for Takaful', 540, 1032, 31, C.navy, 800); });
+}
+
+window.renderAt = t => {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; background(t);
+  const S = c.seg, E = TL.endStart;
+  scene(t, 0, TL.cover, sCover);
+  scene(t, S[0], S[2], sHouse);
+  scene(t, S[2], S[4], sLoan);
+  scene(t, S[4], S[6], sRisk);
+  scene(t, S[6], S[7], sUmbrella);
+  scene(t, S[7], S[8], sFunction);
+  scene(t, S[8], S[9], sNumbers);
+  scene(t, S[9], E, sTakeaway);
+  scene(t, E, 1e9, sEnd, 0.25);
+  if (t >= TL.cover && t < E) subtitles(t);
+  watermark();
+  if (GUIDES) { x.save(); x.fillStyle = 'rgba(255,0,0,0.25)'; x.fillRect(0, 0, W, SAFE.t); x.fillRect(0, SAFE.b, W, H - SAFE.b);
+    x.fillRect(0, SAFE.t, SAFE.l, SAFE.b - SAFE.t); x.fillRect(SAFE.r, SAFE.t, W - SAFE.r, SAFE.b - SAFE.t); x.restore(); }
+};
+
+(async () => {
+  TL = await (await fetch('../build/reels/timeline.json')).json();
+  c = Object.assign({ seg: TL.segStart, vs: TL.segStart[0] }, TL.cues);
+  await Promise.all([400, 600, 700, 800, 900].map(w => document.fonts.load(F(40, w))));
+  window.renderAt(0); window.ready = true;
+})();
+</script></body></html>
