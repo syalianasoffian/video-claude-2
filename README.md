@@ -21,7 +21,7 @@ animated diagrams & karaoke subtitles → 1 s Follow/Like/Share card. All text/g
 TikTok/Reels safe zone (220 px top, 480 px bottom, 120 px sides); watermark with both handles throughout.
 
 1. `python3 reels/audio.py` – voice clean-up (denoise, EQ, dynamic levelling, compression, −14 LUFS),
-   long pauses tightened to ~0.3 s, SFX + soft music bed → `build/reels/mix.wav`, `build/reels/timeline.json`
+   long pauses tightened to ~0.3 s, SFX + soft piano music bed (~17 dB under the voice, ducked a further ~5 dB while speaking) → `build/reels/mix.wav`, `build/reels/timeline.json`
    (word timings come from `reels/data/transcript.json`, a Whisper transcript with spelling fixes in `audio.py`)
 2. `node reels/render.js` (`--stills 0,12.5 --guides` for preview frames with the safe zone shaded)
-3. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/takaful_reels_draft.mp4`
+3. `ffmpeg -i build/reels/video_noaudio.mp4 -i build/reels/mix.wav -c:v copy -c:a aac -b:a 192k -shortest output/takaful_reels_final.mp4`

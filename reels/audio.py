@@ -13,6 +13,7 @@ SR = 48000
 FPS = 30
 COVER = 1.0          # hook cover before narration
 ENDING = 1.0         # follow / like / share card
+MUSIC_DB = -17       # music bed level vs. speech (before ducking)
 rng = np.random.default_rng(11)
 
 # ---------------------------------------------------------------- voice
@@ -148,26 +149,55 @@ def rain(d):
     y = bandnoise(n, 1500, 9000) * 0.25 + bandnoise(n, 300, 1500) * 0.15
     return y * env(n, 0.6, 0.8)
 
+def piano(f, d=2.2, vel=1.0):
+    """Soft felt-piano note: decaying harmonics, gentle attack."""
+    n = int(d * SR); t = np.arange(n) / SR
+    y = sum(np.sin(2 * np.pi * f * k * t * (1 + 0.0004 * k * k)) * a * np.exp(-t * (2.2 + 1.3 * k))
+            for k, a in [(1, 1), (2, .42), (3, .18), (4, .08)])
+    return y * (1 - np.exp(-t * 300)) * vel
+
+
 def music(total):
-    """Calm, hopeful pad (Fmaj7 / Dm9 / Bbmaj7 / C) + soft pulse; kept very low under the voice."""
-    n = int(total * SR); t = np.arange(n) / SR; out = np.zeros((n, 2))
-    chords = [[174.6, 220.0, 261.6, 329.6], [146.8, 220.0, 261.6, 329.6],
-              [116.5, 233.1, 293.7, 349.2], [130.8, 196.0, 261.6, 329.6]]
-    seg = 2.4
-    for i in range(int(total / seg) + 1):
-        s0 = int(i * seg * SR); s1 = min(n, int(((i + 1) * seg + 0.6) * SR))
-        if s0 >= n: break
-        tt = np.arange(s1 - s0) / SR; e = env(s1 - s0, 0.6, 0.7)
-        for j, f in enumerate(chords[i % 4]):
-            for det, pan in [(-0.15, 0.3), (0.15, 0.7)]:
-                v = np.sin(2 * np.pi * (f + det) * tt + j) + 0.15 * np.sin(4 * np.pi * (f + det) * tt)
-                out[s0:s1, 0] += v * e * (1 - pan) * 0.04
-                out[s0:s1, 1] += v * e * pan * 0.04
-    beat = 60 / 96
-    for k in range(int(total / beat)):
-        s0 = int(k * beat * SR); p = pop(620 if k % 4 else 520, 0.18) * 0.05
-        b = min(n, s0 + len(p)); out[s0:b, k % 2] += p[:b - s0]
-    return out
+    """Warm, hopeful background score at 84 bpm: felt-piano arpeggios over Fmaj7-Dm7-Bbmaj7-C,
+    soft string pad and sub bass. Mixed far below the narration (see main)."""
+    n = int(total * SR); out = np.zeros((n, 2))
+    beat = 60 / 84; bar = beat * 4
+    prog = [  # (bass, pad notes, arpeggio notes)
+        (87.31, [174.6, 220.0, 261.6, 329.6], [349.2, 440.0, 523.3, 659.3, 523.3, 440.0, 392.0, 440.0]),
+        (73.42, [146.8, 220.0, 261.6, 349.2], [293.7, 349.2, 440.0, 523.3, 440.0, 349.2, 329.6, 349.2]),
+        (58.27, [116.5, 233.1, 293.7, 349.2], [293.7, 349.2, 440.0, 587.3, 440.0, 349.2, 293.7, 349.2]),
+        (65.41, [130.8, 196.0, 261.6, 329.6], [261.6, 329.6, 392.0, 523.3, 392.0, 329.6, 293.7, 329.6]),
+    ]
+    def add(sig, t0, gl, gr):
+        o = max(0, int(t0 * SR)); k = min(len(sig), n - o)
+        if k > 0:
+            out[o:o + k, 0] += sig[:k] * gl; out[o:o + k, 1] += sig[:k] * gr
+    nb = int(total / bar) + 1
+    for i in range(nb):
+        t0 = i * bar; bass, pad, arp = prog[i % 4]
+        # pad: slow-attack detuned sines
+        d = bar + 1.2; m = int(d * SR); tt = np.arange(m) / SR; e = env(m, 0.9, 1.1)
+        for j, f in enumerate(pad):
+            for det, (gl, gr) in [(-0.2, (0.7, 0.3)), (0.2, (0.3, 0.7))]:
+                v = (np.sin(2 * np.pi * (f + det) * tt + j) + 0.12 * np.sin(4 * np.pi * (f + det) * tt)) * e * 0.035
+                add(v, t0, gl, gr)
+        # sub bass, two hits per bar
+        for h in (0, 2):
+            m = int(beat * 2 * SR); tt = np.arange(m) / SR
+            add(np.sin(2 * np.pi * bass * tt) * np.exp(-tt * 1.5) * (1 - np.exp(-tt * 80)) * 0.16, t0 + h * beat, .5, .5)
+        # piano arpeggio in eighths (sparser in the first bar)
+        for k, f in enumerate(arp):
+            if i == 0 and k % 2: continue
+            vel = 0.13 * (1.0 if k % 4 == 0 else 0.75) * (0.9 + 0.2 * rng.random())
+            pan = 0.35 + 0.3 * (k % 2)
+            add(piano(f, 2.4, vel), t0 + k * beat / 2 + rng.normal(0, 0.006), 1 - pan, pan)
+        # low piano chord on the downbeat
+        for f in pad[1:]:
+            add(piano(f, 3.0, 0.06), t0, .5, .5)
+    # simple stereo "room": short decaying echoes
+    for dl, g in [(0.083, 0.25), (0.131, 0.18), (0.197, 0.12)]:
+        k = int(dl * SR); out[k:, 0] += out[:-k, 1] * g; out[k:, 1] += out[:-k, 0] * g
+    return out / np.abs(out).max()
 
 
 def main():
@@ -233,11 +263,16 @@ def main():
     put(pop(900), c["dm"], 0.7)
     put(whoosh(0.4), end_start - 0.2, 0.6); put(ding(1568, 0.8), end_start + 0.05, 0.6)
 
+    # background music: level set relative to the voice so it never masks it
     mus = music(duration)
-    k = int(0.2 * SR)
+    rms = lambda a: np.sqrt(np.mean(a ** 2)) + 1e-9
+    act = np.abs(voice) > 0.02
+    v_rms = rms(voice[np.convolve(act, np.ones(4800), "same") > 0])
+    mus *= v_rms / rms(mus) * 10 ** (MUSIC_DB / 20)          # MUSIC_DB below speech level
+    k = int(0.25 * SR)
     venv = np.convolve(np.abs(voice), np.ones(k) / k, mode="same")
-    duck = 1 - 0.6 * np.clip(venv / 0.04, 0, 1)
-    mix = voice[:, None] + sfx * 0.35 + mus * (duck * env(n, 0.3, 0.8))[:, None] * 0.55
+    duck = 1 - 0.45 * np.clip(venv / (v_rms * 0.6), 0, 1)    # dips a further ~5 dB while she speaks
+    mix = voice[:, None] + sfx * 0.3 + mus * (duck * env(n, 0.05, 1.2))[:, None]
     mix = mix / np.abs(mix).max() * 0.89
     raw_path = os.path.join(OUT, "mix_raw.wav")
     w = wave.open(raw_path, "w"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
