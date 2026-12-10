@@ -1,0 +1,528 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Medical Card – animated explainer</title>
+<style>
+:root {
+  --b0: #2a0510; --b1: #4a0b1e; --b2: #6e1430; --b3: #8f1d3f; --burg: #7a1532;
+  --gold: #d9ad55; --gold2: #f6dc93; --gold3: #b8862f; --cream: #fff8ee; --wa: #25d366;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(--b0);
+  font-family: "Inter", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#root { position: absolute; left: 0; top: 0; width: 1080px; height: var(--H); overflow: hidden; }
+
+/* ---------- background ---------- */
+#bg { position: absolute; inset: 0;
+  background: radial-gradient(70% 45% at 50% 32%, #8a1a3c 0%, #5c0f27 45%, #34071a 80%, #22040e 100%); }
+#bg .dots { position: absolute; inset: 0; opacity: .16;
+  background-image: radial-gradient(circle, var(--gold2) 1.6px, transparent 2.2px); background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(60% 50% at 50% 35%, #000 0%, transparent 100%); }
+#bg .glow { position: absolute; border-radius: 50%; filter: blur(70px); }
+#bg .plus { position: absolute; color: var(--gold); opacity: .12; font-weight: 900; }
+#bg .wave { position: absolute; left: -10%; width: 120%; height: 900px; border-radius: 50%; border: 3px solid rgba(217,173,85,.22); }
+
+/* ---------- layout zones ---------- */
+.abs { position: absolute; }
+.c { position: absolute; transform: translate(-50%, -50%); will-change: transform, opacity; }
+#stage { position: absolute; left: 0; width: 1080px; height: 780px; transform-origin: 50% 0; }
+.scene { position: absolute; inset: 0; }
+
+/* header */
+#pill { display: flex; align-items: center; gap: 14px; padding: 10px 30px 10px 12px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); border: 2.5px solid var(--gold);
+  font-weight: 900; font-size: 34px; letter-spacing: .14em; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+#pill .ic { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--gold2), var(--gold3)); display: grid; place-items: center; color: var(--burg); }
+#pill .ic svg { width: 30px; height: 30px; }
+#tracker { display: flex; gap: 14px; }
+#tracker i { display: block; width: 46px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.22); }
+
+/* subtitles */
+#subs { position: absolute; left: 40px; width: 1000px; height: 130px; display: flex; align-items: center; justify-content: center; }
+.cap { position: absolute; display: flex; gap: 0 18px; flex-wrap: nowrap; padding: 16px 34px 20px; border-radius: 26px; white-space: nowrap;
+  background: rgba(30,3,12,.72); border: 2px solid rgba(246,220,147,.35); box-shadow: 0 14px 40px rgba(0,0,0,.35); opacity: 0; }
+.cap .w { display: inline-block; font-weight: 900; font-size: 64px; line-height: 1.05; letter-spacing: -.015em; color: #fff; transform-origin: 50% 70%; }
+.cap .w.k { background: linear-gradient(180deg, var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* generic pieces */
+.lbl { font-weight: 900; font-size: 40px; letter-spacing: .16em; color: var(--gold2); white-space: nowrap; display: flex; align-items: center; gap: 16px; }
+.lbl svg { width: 46px; height: 46px; }
+.circ { width: 150px; height: 150px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: var(--burg);
+  box-shadow: 0 0 0 8px rgba(217,173,85,.35), 0 18px 36px rgba(0,0,0,.35); }
+.circ svg { width: 84px; height: 84px; }
+.tag { font-weight: 800; font-size: 34px; white-space: nowrap; color: #fff; text-align: center; }
+.big { font-weight: 900; letter-spacing: -.03em; white-space: nowrap; line-height: 1; }
+.goldtxt { background: linear-gradient(180deg, #fff3cf 0%, var(--gold2) 40%, var(--gold) 75%, var(--gold3) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hbox { border: 5px solid var(--gold2); border-radius: 22px; box-shadow: 0 0 30px rgba(246,220,147,.45), inset 0 0 24px rgba(246,220,147,.18); }
+svg.ov { position: absolute; left: 0; top: 0; width: 1080px; height: 780px; overflow: visible; }
+svg.ov path, svg.ov line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.draw { stroke-dasharray: 1 1; }
+.ico { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+svg .tb { transform-box: fill-box; transform-origin: center; }
+
+/* medical card */
+#mcard { width: 600px; height: 370px; border-radius: 34px; overflow: hidden;
+  background: linear-gradient(135deg, #a32649 0%, #7a1532 45%, #4c0a1f 100%); border: 4px solid var(--gold);
+  box-shadow: 0 40px 80px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25); }
+#mcard .chip { position: absolute; left: 52px; top: 120px; width: 96px; height: 74px; border-radius: 14px; background: linear-gradient(135deg, var(--gold2), var(--gold3)); }
+#mcard .chip::after { content: ""; position: absolute; inset: 18px 14px; border: 3px solid rgba(90,50,0,.35); border-radius: 6px; }
+#mcard .cross { position: absolute; right: 48px; top: 40px; width: 104px; height: 104px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+#mcard .cross::before, #mcard .cross::after { content: ""; position: absolute; background: var(--burg); border-radius: 6px; }
+#mcard .cross::before { width: 56px; height: 18px; } #mcard .cross::after { width: 18px; height: 56px; }
+#mcard .t { position: absolute; left: 52px; top: 232px; font-weight: 900; font-size: 54px; letter-spacing: .06em; }
+#mcard .n { position: absolute; left: 54px; top: 300px; font-weight: 700; font-size: 26px; letter-spacing: .3em; color: rgba(255,255,255,.65); }
+#mcard .shine { position: absolute; top: -50%; left: 0; width: 140px; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: rotate(20deg); }
+#mcard .ring { position: absolute; right: -90px; bottom: -120px; width: 330px; height: 330px; border-radius: 50%; border: 26px solid rgba(246,220,147,.13); }
+
+/* gauge counter */
+#cnt3m { font-size: 78px; }
+#juta { padding: 18px 40px; font-weight: 900; font-size: 58px; white-space: nowrap; background: rgba(30,3,12,.5); }
+.coin { position: absolute; width: 120px; height: 34px; border-radius: 50%; background: linear-gradient(180deg, var(--gold2), var(--gold3)); border: 3px solid #fff1c4; box-shadow: 0 6px 0 #8a6220; }
+
+/* hospital room */
+#room { width: 480px; height: 440px; border-radius: 34px; background: var(--cream); overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.4); }
+#tag300 { width: 370px; height: 190px; transform-origin: 50% -60px; }
+#tag300 .body { position: absolute; inset: 0; border-radius: 26px 26px 26px 26px; background: linear-gradient(135deg, var(--gold2), var(--gold) 60%, var(--gold3));
+  display: grid; place-items: center; color: var(--burg); box-shadow: 0 24px 50px rgba(0,0,0,.4); }
+#tag300 .hole { position: absolute; left: 50%; top: 20px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--b1); }
+#tag300 .str { position: absolute; left: 50%; top: -60px; width: 4px; height: 84px; margin-left: -2px; background: var(--gold2); }
+#tag300 .v { font-size: 92px; font-weight: 900; letter-spacing: -.03em; margin-top: 22px; }
+
+/* treatments */
+.tile { width: 106px; height: 106px; border-radius: 26px; background: #fff; color: var(--burg); display: grid; place-items: center; box-shadow: 0 10px 22px rgba(0,0,0,.3); }
+.tile svg { width: 62px; height: 62px; }
+.node { display: flex; align-items: center; gap: 16px; padding: 14px 34px 14px 14px; border-radius: 999px; background: #fff; color: var(--burg); font-weight: 900; font-size: 40px; white-space: nowrap; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.node .ic { width: 70px; height: 70px; border-radius: 50%; background: var(--burg); color: var(--gold2); display: grid; place-items: center; }
+.node .ic svg { width: 44px; height: 44px; }
+
+/* bars */
+.bar { position: absolute; bottom: 0; width: 112px; border-radius: 18px 18px 0 0; transform-origin: 50% 100%; }
+
+/* benefit cards */
+.bcard { width: 270px; height: 360px; border-radius: 34px; background: #fff; color: var(--burg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; box-shadow: 0 26px 50px rgba(0,0,0,.4); }
+.bcard .ic { width: 170px; height: 170px; border-radius: 50%; background: linear-gradient(135deg, var(--b3), var(--burg)); color: var(--gold2); display: grid; place-items: center; }
+.bcard .ic svg { width: 100px; height: 100px; }
+.bcard .t { font-weight: 900; font-size: 46px; }
+
+/* checklist + cta */
+#check { width: 860px; padding: 30px 46px; border-radius: 34px; background: #fff; color: var(--burg); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+#check .r { display: flex; align-items: center; gap: 24px; height: 80px; font-weight: 800; font-size: 38px; white-space: nowrap; }
+#check .r + .r { border-top: 2px solid #f1e3dc; }
+#check .tk { width: 54px; height: 54px; border-radius: 50%; background: var(--burg); display: grid; place-items: center; color: var(--gold2); flex: none; }
+#check .tk svg { width: 34px; height: 34px; }
+#check b { color: #b07a1c; font-weight: 900; }
+#wa { display: flex; align-items: center; gap: 22px; padding: 22px 60px 22px 30px; border-radius: 999px; background: linear-gradient(180deg, #34e07a, #1fb956);
+  font-weight: 900; font-size: 60px; letter-spacing: .06em; white-space: nowrap; box-shadow: 0 0 0 6px rgba(255,255,255,.9), 0 24px 50px rgba(0,0,0,.4); }
+#wa .ic { width: 86px; height: 86px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #1fb956; }
+#wa .ic svg { width: 56px; height: 56px; }
+.pulse { width: 700px; height: 150px; border-radius: 999px; border: 5px solid var(--gold2); }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="bg">
+    <div class="glow" style="left:-200px;top:-100px;width:700px;height:700px;background:rgba(190,40,80,.35)"></div>
+    <div class="glow" style="right:-260px;top:600px;width:800px;height:800px;background:rgba(217,173,85,.12)"></div>
+    <div class="dots"></div>
+    <div class="wave" id="wave1"></div><div class="wave" id="wave2"></div>
+  </div>
+
+  <!-- header -->
+  <div class="c" id="pill"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><rect x="6" y="14" width="52" height="36" rx="6"/><path d="M32 22v20M22 32h20"/></svg></div>MEDICAL CARD</div>
+  <div class="c" id="tracker"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div id="stage">
+
+    <!-- 1 HOOK -->
+    <div class="scene" id="s1">
+      <div class="c" id="burst" style="left:540px;top:250px;width:10px;height:10px"></div>
+      <div class="c" id="mcard" style="left:540px;top:250px">
+        <div class="ring"></div><div class="chip"></div><div class="cross"></div>
+        <div class="t goldtxt">MEDICAL CARD</div><div class="n">•••• •••• 2026</div>
+        <div class="shine" id="shine"></div>
+      </div>
+      <div id="profs"></div>
+    </div>
+
+    <!-- 2 RM3 JUTA -->
+    <div class="scene" id="s2">
+      <div class="c lbl" id="s2l" style="left:540px;top:52px"><svg viewBox="0 0 64 64" class="ico"><rect x="8" y="12" width="48" height="44" rx="6"/><path d="M8 26h48M20 6v12M44 6v12"/></svg>HAD TAHUNAN</div>
+      <svg class="ov" viewBox="0 0 1080 780">
+        <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#b8862f"/><stop offset=".6" stop-color="#f6dc93"/><stop offset="1" stop-color="#fff3cf"/></linearGradient></defs>
+        <path d="M230 470 A310 310 0 0 1 850 470" stroke="rgba(255,255,255,.14)" stroke-width="54" fill="none" stroke-linecap="round"/>
+        <path id="garc" class="draw" pathLength="1" d="M230 470 A310 310 0 0 1 850 470" stroke="url(#gg)" stroke-width="54" fill="none" stroke-linecap="round"/>
+        <g id="gticks"></g>
+        <circle id="knob" r="34" fill="#fff" stroke="#f6dc93" stroke-width="8" cx="230" cy="470"/>
+      </svg>
+      <div class="c big" id="cnt3m" style="left:540px;top:415px">RM 0</div>
+      <div class="c hbox" id="juta" style="left:540px;top:610px">HINGGA <span class="goldtxt">RM3 JUTA</span></div>
+      <div id="coinsL" class="abs" style="left:20px;top:0"></div><div id="coinsR" class="abs" style="left:940px;top:0"></div>
+    </div>
+
+    <!-- 3 HOSPITAL ROOM -->
+    <div class="scene" id="s3">
+      <div class="c lbl" id="s3l" style="left:540px;top:52px"><svg viewBox="0 0 64 64" class="ico"><path d="M10 56V20h44v36M4 56h56M26 56V44h12v12M32 26v12M26 32h12"/></svg>BILIK HOSPITAL</div>
+      <div class="c" id="room" style="left:290px;top:370px">
+        <svg viewBox="0 0 480 440" width="480" height="440">
+          <rect x="40" y="40" width="200" height="170" rx="18" fill="#4a0b1e"/>
+          <g id="moon" class="tb"><circle cx="190" cy="100" r="34" fill="#f6dc93"/><circle cx="174" cy="88" r="30" fill="#4a0b1e"/></g>
+          <g id="stars" fill="#f6dc93"><circle cx="80" cy="80" r="4"/><circle cx="120" cy="140" r="3"/><circle cx="210" cy="170" r="3"/><circle cx="95" cy="180" r="4"/></g>
+          <path d="M140 40v170M40 125h200" stroke="#fff8ee" stroke-width="8"/>
+          <rect x="40" y="40" width="200" height="170" rx="18" fill="none" stroke="#d9ad55" stroke-width="8"/>
+          <g id="iv"><path d="M400 70v300M370 370h60" stroke="#b9a8a0" stroke-width="8" stroke-linecap="round"/><rect x="372" y="70" width="56" height="78" rx="14" fill="#fff" stroke="#7a1532" stroke-width="6"/><path d="M400 148 C400 200 360 220 330 250" stroke="#7a1532" stroke-width="4" fill="none"/></g>
+          <g id="bed">
+            <rect x="30" y="260" width="330" height="40" rx="12" fill="#7a1532"/>
+            <rect x="30" y="236" width="330" height="34" rx="14" fill="#fff" stroke="#e6d6cc" stroke-width="4"/>
+            <rect x="46" y="214" width="96" height="38" rx="18" fill="#f6dc93"/>
+            <rect x="22" y="190" width="20" height="200" rx="8" fill="#5c0f27"/><rect x="350" y="230" width="20" height="160" rx="8" fill="#5c0f27"/>
+            <rect x="160" y="226" width="200" height="40" rx="14" fill="#d9ad55"/>
+          </g>
+        </svg>
+      </div>
+      <div class="c" id="tag300" style="left:790px;top:330px"><div class="str"></div><div class="body"><div class="v" id="cnt300">RM0</div></div><div class="hole"></div></div>
+      <div class="c" id="malam" style="left:790px;top:520px;display:flex;align-items:center;gap:16px;font-weight:900;font-size:58px;white-space:nowrap">
+        <svg viewBox="0 0 64 64" width="60" height="60"><path d="M44 8a26 26 0 1 0 14 34A22 22 0 0 1 44 8z" fill="#f6dc93"/></svg>/ malam</div>
+      <div class="c hbox" id="hb3" style="left:790px;top:420px;width:430px;height:420px"></div>
+    </div>
+
+    <!-- 4 15 TREATMENTS -->
+    <div class="scene" id="s4">
+      <div class="c" id="s4h" style="left:540px;top:110px;display:flex;align-items:center;gap:28px">
+        <div class="big goldtxt" id="cnt15" style="font-size:170px;width:200px;text-align:right">0</div>
+        <div style="font-weight:900;font-size:44px;line-height:1.1;letter-spacing:.04em">JENIS<br><span style="color:var(--gold2)">ADVANCE TREATMENTS</span></div>
+      </div>
+      <div id="grid"></div>
+      <div class="c node" id="nCancer" style="left:300px;top:695px"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><path d="M32 30c-6-8-10-14-10-19a10 10 0 0 1 20 0c0 5-4 11-10 19zM32 30L18 56M32 30l14 26"/></svg></div>Cancer</div>
+      <div class="c node" id="nKrit" style="left:770px;top:695px"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><path d="M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z"/><path d="M12 32h12l4-8 6 16 4-8h14" stroke-width="4"/></svg></div>Sakit Kritikal</div>
+    </div>
+
+    <!-- 5 NON CLAIM BONUS -->
+    <div class="scene" id="s5">
+      <div class="c" id="n0" style="left:230px;top:110px;display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div class="circ" style="width:130px;height:130px"><svg viewBox="0 0 64 64" class="ico" style="width:72px;height:72px"><path d="M16 6h24l10 10v42H16z"/><path d="M24 30l16 16M40 30L24 46" stroke="#d9ad55"/></svg></div>
+        <div class="tag">Non Claim</div></div>
+      <div class="c" id="nB" style="left:850px;top:110px;display:flex;flex-direction:column;align-items:center;gap:12px">
+        <div class="circ" style="width:130px;height:130px;background:linear-gradient(135deg,#f6dc93,#b8862f)"><svg viewBox="0 0 64 64" class="ico tb" id="gift" style="width:72px;height:72px"><rect x="8" y="24" width="48" height="12" rx="3"/><path d="M12 36v20h40V36M32 24v32M32 24c-4-10-16-12-16-4s16 4 16 4zm0 0c4-10 16-12 16-4s-16 4-16 4z"/></svg></div>
+        <div class="tag" style="color:var(--gold2)">Bonus</div></div>
+      <div class="abs" id="bars" style="left:0;top:0;width:1080px;height:780px"></div>
+      <div class="c" id="bonusLbl" style="left:420px;top:330px;text-align:center">
+        <div style="font-weight:800;font-size:34px;color:#fff">sehingga</div>
+        <div class="big goldtxt" id="cnt2500" style="font-size:88px">RM0</div></div>
+      <div class="c hbox" id="hb5" style="left:420px;top:330px;width:440px;height:190px"></div>
+    </div>
+
+    <!-- 6 PANTAS SELESA PRIVASI -->
+    <div class="scene" id="s6">
+      <div class="c lbl" id="s6l" style="left:540px;top:52px"><svg viewBox="0 0 64 64" class="ico"><path d="M8 40c0-12 10-20 24-20s24 8 24 20M4 40h56v8H4zM32 12v8"/></svg>RAWATAN</div>
+      <div class="c bcard" id="b1" style="left:190px;top:400px"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><circle cx="32" cy="36" r="22"/><path d="M26 6h12M32 6v8M50 16l4-4"/><path id="hand" class="tb2" d="M32 36V22" style="transform-origin:32px 36px"/></svg></div><div class="t">Pantas</div></div>
+      <div class="c bcard" id="b2" style="left:540px;top:400px"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><g id="sofa" style="transform-origin:32px 50px"><path d="M12 30V18a6 6 0 0 1 6-6h28a6 6 0 0 1 6 6v12"/><path d="M8 30a5 5 0 0 1 10 0v6h28v-6a5 5 0 0 1 10 0v16H8z"/><path d="M14 46v6M50 46v6"/></g></svg></div><div class="t">Selesa</div></div>
+      <div class="c bcard" id="b3" style="left:890px;top:400px"><div class="ic"><svg viewBox="0 0 64 64" class="ico"><rect x="12" y="28" width="40" height="30" rx="6"/><path id="shackle" d="M20 28V18a12 12 0 0 1 24 0v10"/><path d="M32 40v8"/></svg></div><div class="t">Privasi</div></div>
+    </div>
+
+    <!-- 7 TAKEAWAY + CTA -->
+    <div class="scene" id="s7">
+      <div class="c lbl" id="s7l" style="left:540px;top:40px;font-size:44px;letter-spacing:.08em">1 KAD. 5 PERLINDUNGAN.</div>
+      <div class="c" id="check" style="left:540px;top:330px"></div>
+      <div class="c pulse" id="p1" style="left:540px;top:595px"></div><div class="c pulse" id="p2" style="left:540px;top:595px"></div>
+      <div class="c" id="wa" style="left:540px;top:595px"><div class="ic"><svg viewBox="0 0 64 64"><path d="M32 6a26 26 0 0 0-22.4 39.2L6 58l13.2-3.5A26 26 0 1 0 32 6z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M23 19c1-1 3-1 4 0l3 6c.5 1 0 2-1 3l-2 2c2 4 5 7 9 9l2-2c1-1 2-1.5 3-1l6 3c1 1 1 3 0 4-2 3-6 4-9 3-9-3-16-10-19-19-1-3 0-6 4-8z" fill="currentColor"/></svg></div>WHATSAPP</div>
+      <div class="c" id="tap" style="left:700px;top:670px"><svg viewBox="0 0 64 64" width="110" height="110"><path d="M26 34V12a5 5 0 0 1 10 0v16l12 3a6 6 0 0 1 5 7l-3 16H24L12 40a5 5 0 0 1 7-6z" fill="#fff" stroke="#4a0b1e" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+      <div class="c" id="arrowDn" style="left:540px;top:715px"><svg viewBox="0 0 64 40" width="90" height="56"><path d="M6 6l26 26L58 6" fill="none" stroke="#f6dc93" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+
+  <div id="subs"></div>
+</div>
+
+<script>
+// ================= config per aspect ratio =================
+const Q = new URLSearchParams(location.search);
+const RATIO = Q.get('r') || '9x16';
+const L = RATIO === '4x5'
+  ? { H: 1350, pill: 78, track: 136, stage: 175, scale: 1.04, subs: 1180 }
+  : { H: 1920, pill: 318, track: 376, stage: 400, scale: 1.0, subs: 1205 };
+document.documentElement.style.setProperty('--H', L.H + 'px');
+const $ = s => document.querySelector(s);
+const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+place($('#pill'), 540, L.pill); place($('#tracker'), 540, L.track);
+$('#stage').style.top = L.stage + 'px'; $('#stage').style.transform = `scale(${L.scale})`; $('#stage').style.left = (1080 - 1080 * L.scale) / 2 / L.scale * 0 + 'px';
+$('#stage').style.transformOrigin = '50% 0';
+$('#subs').style.top = (L.subs - 65) + 'px';
+$('#wave1').style.top = (L.H - 420) + 'px'; $('#wave2').style.top = (L.H - 330) + 'px';
+// faint plus signs
+for (let i = 0; i < 9; i++) { const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+';
+  p.style.fontSize = (50 + (i * 37) % 70) + 'px'; p.style.left = ((i * 263) % 1000 + 20) + 'px'; p.style.top = ((i * 397) % (L.H - 100) + 40) + 'px'; p.id = 'plus' + i; $('#bg').appendChild(p); }
+
+// ================= easing + tween engine =================
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = {
+  lin: x => x, out: x => 1 - Math.pow(1 - x, 3), inout: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  in: x => x * x * x, expo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  back: x => { const s = 1.9; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); },
+  elastic: x => x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI) / 3) + 1,
+};
+const TR = new Map();     // el -> [tracks]
+function A(el, t0, dur, props, ease = 'out') {
+  if (typeof el === 'string') el = $(el);
+  if (!TR.has(el)) TR.set(el, []);
+  TR.get(el).push({ t0, dur, props, ease: E[ease] });
+}
+const DEF = { o: 1, x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, d: 1 };
+const HOOKS = [];
+function applyTracks(t) {
+  for (const [el, tracks] of TR) {
+    const v = {};
+    for (const k of ['o', 'x', 'y', 's', 'sx', 'sy', 'r', 'd']) {
+      let cur = null, first = null;
+      for (const tr of tracks) {
+        if (!(k in tr.props)) continue;
+        if (!first || tr.t0 < first.t0) first = tr;
+        if (t >= tr.t0 && (!cur || tr.t0 >= cur.t0)) cur = tr;
+      }
+      if (cur) { const [a, b] = cur.props[k]; const p = cur.ease(clamp((t - cur.t0) / cur.dur)); v[k] = a + (b - a) * p; }
+      else if (first) v[k] = first.props[k][0];
+      else v[k] = DEF[k];
+    }
+    el.style.opacity = v.o;
+    if (el._isPath) el.style.strokeDashoffset = 1 - v.d;
+    else {
+      const base = el.classList.contains('c') ? 'translate(-50%,-50%) ' : '';
+      el.style.transform = `${base}translate(${v.x}px,${v.y}px) rotate(${v.r}deg) scale(${v.s * v.sx},${v.s * v.sy})`;
+    }
+  }
+}
+// scene in/out
+const scene = (id, a, b) => { A(id, a, .45, { o: [0, 1], y: [40, 0], s: [1.03, 1] }, 'out'); A(id, b - .35, .35, { o: [1, 0], s: [1, .94], y: [0, -30] }, 'inout'); };
+// pop helper
+const pop = (el, t0, d = .55, from = .2) => A(el, t0, d, { o: [0, 1], s: [from, 1] }, 'back');
+// svg path draw helper
+const NS = 'http://www.w3.org/2000/svg';
+let OV = null; const useOv = id => { OV = document.createElementNS(NS, 'svg'); OV.setAttribute('class', 'ov'); OV.setAttribute('viewBox', '0 0 1080 780'); $(id).insertBefore(OV, $(id).firstChild); };
+function path(d, attrs = {}, parent = OV) {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.classList.add('draw');
+  for (const k in attrs) p.setAttribute(k, attrs[k]); parent.appendChild(p); p._isPath = true; return p;
+}
+const drawP = (p, t0, d = .5, ease = 'inout') => A(p, t0, d, { d: [0, 1] }, ease);
+function arrowHead(x, y, ang, attrs) { // small chevron at (x,y) pointing to ang (deg)
+  const g = document.createElementNS(NS, 'path'); const a = ang * Math.PI / 180, L2 = 22, w = .6;
+  const p1 = [x - L2 * Math.cos(a - w), y - L2 * Math.sin(a - w)], p2 = [x - L2 * Math.cos(a + w), y - L2 * Math.sin(a + w)];
+  g.setAttribute('d', `M${p1} L${x},${y} L${p2}`); for (const k in attrs) g.setAttribute(k, attrs[k]); OV.appendChild(g); return g;
+}
+// counters
+const CNT = [];
+const C = (el, t0, dur, a, b, fmt, ease = 'out') => CNT.push({ el: $(el), t0, dur, a, b, fmt, ease: E[ease] });
+const money = n => 'RM ' + Math.round(n).toLocaleString('en-US');
+
+// ================= icons =================
+const I = {
+  brief: '<rect x="8" y="22" width="48" height="32" rx="5"/><path d="M24 22v-6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6M8 36h48M28 36v4h8v-4"/>',
+  board: '<rect x="6" y="8" width="52" height="34" rx="4"/><path d="M14 18h20M14 27h28M32 42v12M20 56h24"/>',
+  cap: '<path d="M4 26L32 14l28 12-28 12z"/><path d="M16 31v11c0 6 32 6 32 0V31M60 26v16"/>',
+  steth: '<path d="M14 6v14a10 10 0 0 0 20 0V6"/><path d="M24 30v8a12 12 0 0 0 24 0v-6"/><circle cx="48" cy="26" r="6"/>',
+  pill: '<rect x="8" y="22" width="48" height="20" rx="10" transform="rotate(-40 32 32)"/><path d="M24 22l16 20" transform="rotate(0)"/>',
+  syr: '<path d="M44 8l12 12M50 14l-30 30-10 2 2-10 30-30M20 44l-12 12M28 24l6 6M22 30l6 6"/>',
+  dna: '<path d="M20 4c0 16 24 20 24 28S20 44 20 60M44 4c0 16-24 20-24 28s24 12 24 28M24 14h16M22 24h20M22 40h20M24 50h16"/>',
+  micro: '<path d="M22 6l12 4-8 22-12-4zM30 32l4 10M14 56h36M40 56a14 14 0 0 0-4-26M24 48h20"/>',
+  rad: '<circle cx="32" cy="32" r="5"/><path d="M32 32L22 14a20 20 0 0 1 20 0zM32 32l20 2a20 20 0 0 1-10 17zM32 32L22 51a20 20 0 0 1-10-17z"/>',
+  scan: '<path d="M8 20V12a4 4 0 0 1 4-4h8M44 8h8a4 4 0 0 1 4 4v8M56 44v8a4 4 0 0 1-4 4h-8M20 56h-8a4 4 0 0 1-4-4v-8M8 32h48"/>',
+  iv: '<rect x="20" y="6" width="24" height="30" rx="6"/><path d="M26 18h12M32 36v8M32 44c0 8-12 6-12 14"/>',
+  heart: '<path d="M32 56S6 40 6 22a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 34-26 34z"/>',
+  cell: '<circle cx="32" cy="32" r="22"/><circle cx="26" cy="28" r="7"/><circle cx="42" cy="40" r="3"/><circle cx="40" cy="22" r="2"/>',
+  shield: '<path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z"/><path d="M22 32l7 7 13-14"/>',
+  brain: '<path d="M26 10a8 8 0 0 0-14 6 9 9 0 0 0-2 16 9 9 0 0 0 8 14 8 8 0 0 0 8 6V10zM38 10a8 8 0 0 1 14 6 9 9 0 0 1 2 16 9 9 0 0 1-8 14 8 8 0 0 1-8 6V10z"/>',
+  kidney: '<path d="M28 12c-12-4-20 8-18 20s10 22 20 16c4-3 0-8 0-14s6-8 4-14-2-6-6-8zM40 30h14"/>',
+  check: '<path d="M12 34l13 13 27-29" stroke-width="8"/>',
+};
+const svgI = (k, cls = 'ico') => `<svg viewBox="0 0 64 64" class="${cls}">${I[k]}</svg>`;
+
+// ================= SCENE 1: hook =================
+scene('#s1', -1, 3.65); useOv('#s1');
+A('#mcard', -0.3, .75, { o: [0, 1], s: [.35, 1], r: [-16, 0], y: [140, 0] }, 'back');
+A('#mcard', 1.0, 2.6, { y: [0, -12] }, 'inout');
+A('#shine', .35, .8, { x: [-200, 760] }, 'inout');
+A('#shine', 2.4, .8, { x: [-200, 760] }, 'inout');
+// burst particles
+for (let i = 0; i < 14; i++) {
+  const d = document.createElement('div'); d.className = 'c';
+  const sz = 10 + (i % 3) * 6; d.style.cssText = `left:540px;top:250px;width:${sz}px;height:${sz}px;border-radius:50%;background:${i % 2 ? '#f6dc93' : '#fff'}`;
+  $('#s1').insertBefore(d, $('#mcard'));
+  const a = i / 14 * Math.PI * 2, R = 360 + (i % 4) * 50;
+  A(d, .2, 1.0, { x: [0, Math.cos(a) * R], y: [0, Math.sin(a) * R * .75], o: [1, 0], s: [1.4, .4] }, 'expo');
+}
+const PROF = [['brief', 'Penjawat Awam', 1.5], ['board', 'Guru', 1.95], ['cap', 'Pensyarah', 2.6], ['steth', 'Doktor', 3.0]];
+PROF.forEach(([ic, name, t], i) => {
+  const x = 165 + i * 250, y = 600;
+  const w = document.createElement('div'); w.className = 'c'; w.style.cssText = `left:${x}px;top:${y}px;display:flex;flex-direction:column;align-items:center;gap:14px`;
+  w.innerHTML = `<div class="circ">${svgI(ic)}</div><div class="tag" style="font-size:31px">${name}</div>`;
+  $('#profs').appendChild(w);
+  pop(w, t, .55);
+  const p = path(`M540 440 C540 500 ${x} 470 ${x} 520`, { stroke: '#d9ad55', 'stroke-width': 5, 'stroke-dasharray': '1 1', opacity: .9 });
+  drawP(p, t - .25, .35); A(p, 3.3, .3, { o: [.9, 0] });
+});
+
+// ================= SCENE 2: RM3 juta =================
+scene('#s2', 3.6, 8.25);
+A('#s2l', 3.75, .5, { o: [0, 1], y: [-30, 0] });
+$('#garc')._isPath = true; drawP($('#garc'), 4.1, 2.1, 'inout');
+HOOKS.push(t => { const k = E.inout(clamp((t - 4.1) / 2.1)), a = Math.PI * (1 + k); $('#knob').setAttribute('cx', 540 + Math.cos(a) * 310); $('#knob').setAttribute('cy', 470 + Math.sin(a) * 310);
+  $('#knob').style.opacity = t < 4.1 ? 0 : 1; $('#knob').setAttribute('r', 30 + (t > 6.2 ? 8 * Math.max(0, 1 - (t - 6.2) * 2) : 0)); });
+for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI, r1 = 350, r2 = i % 5 ? 370 : 385;
+  const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', 540 + Math.cos(a) * r1); l.setAttribute('y1', 470 + Math.sin(a) * r1);
+  l.setAttribute('x2', 540 + Math.cos(a) * r2); l.setAttribute('y2', 470 + Math.sin(a) * r2); l.setAttribute('stroke', '#f6dc93'); l.setAttribute('stroke-width', 5); l.setAttribute('stroke-linecap', 'round');
+  $('#gticks').appendChild(l); A(l, 3.9 + i * .05, .3, { o: [0, .8] }); }
+pop('#cnt3m', 3.9, .5, .5);
+C('#cnt3m', 4.1, 2.1, 0, 3000000, money, 'inout');
+A('#cnt3m', 6.2, .45, { s: [1.18, 1] }, 'back');
+A('#juta', 6.35, .55, { o: [0, 1], s: [1.8, 1], r: [-6, 0] }, 'back');
+['#coinsL', '#coinsR'].forEach((id, side) => { for (let i = 0; i < 6; i++) {
+  const c = document.createElement('div'); c.className = 'coin'; c.style.top = (560 - i * 30) + 'px'; $(id).appendChild(c);
+  A(c, 4.3 + i * .28 + side * .14, .4, { o: [0, 1], y: [-260, 0] }, 'back'); } });
+
+// ================= SCENE 3: hospital room =================
+scene('#s3', 8.25, 12.05); useOv('#s3');
+A('#s3l', 8.35, .5, { o: [0, 1], y: [-30, 0] });
+A('#room', 8.3, .6, { o: [0, 1], x: [-200, 0], r: [-4, 0] }, 'back');
+A('#moon', 8.8, .8, { y: [60, 0], o: [0, 1] }, 'out');
+A('#stars', 9.1, .5, { o: [0, 1] });
+A('#bed', 8.7, .55, { x: [-120, 0], o: [0, 1] }, 'back');
+const ar3 = path('M520 300 C580 240 620 240 660 270', { stroke: '#f6dc93', 'stroke-width': 7 }); drawP(ar3, 9.6, .4);
+const ah3 = arrowHead(660, 270, 35, { stroke: '#f6dc93', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round' }); A(ah3, 9.95, .15, { o: [0, 1] });
+A('#tag300', 9.8, 1.2, { o: [0, 1], r: [-28, 0], y: [-120, 0] }, 'elastic');
+C('#cnt300', 9.9, 1.0, 0, 300, n => 'RM' + Math.round(n), 'out');
+A('#malam', 10.4, .5, { o: [0, 1], y: [30, 0] }, 'back');
+A('#hb3', 10.9, .45, { o: [0, 1], s: [1.15, 1] }, 'back');
+
+// ================= SCENE 4: 15 advance treatments =================
+scene('#s4', 12.05, 16.6); useOv('#s4');
+A('#s4h', 12.1, .5, { o: [0, 1], y: [-30, 0] });
+const TI = ['rad', 'dna', 'syr', 'micro', 'scan', 'iv', 'pill', 'cell', 'heart', 'brain', 'kidney', 'shield', 'rad', 'dna', 'syr'];
+const T4 = i => 12.45 + i * .13;
+TI.forEach((k, i) => {
+  const col = i % 5, row = Math.floor(i / 5);
+  const d = document.createElement('div'); d.className = 'c tile';
+  d.style.left = (540 + (col - 2) * 128) + 'px'; d.style.top = (300 + row * 128) + 'px';
+  d.innerHTML = svgI(k); $('#grid').appendChild(d); pop(d, T4(i), .45, .1);
+});
+CNT.push({ el: $('#cnt15'), custom: t => { let n = 0; for (let i = 0; i < 15; i++) if (t >= T4(i)) n++; return n; } });
+A('#cnt15', T4(14), .4, { s: [1.25, 1] }, 'back');
+const g1 = path('M540 570 C540 620 300 600 300 640', { stroke: '#f6dc93', 'stroke-width': 6 });
+const g2 = path('M540 570 C540 620 770 600 770 640', { stroke: '#f6dc93', 'stroke-width': 6 });
+drawP(g1, 14.6, .45); drawP(g2, 15.3, .45);
+pop('#nCancer', 14.95, .55); pop('#nKrit', 15.7, .55);
+
+// ================= SCENE 5: non claim bonus =================
+scene('#s5', 16.6, 20.65); useOv('#s5');
+pop('#n0', 16.75, .5);
+const a5 = path('M330 110 L740 110', { stroke: '#f6dc93', 'stroke-width': 8, 'stroke-dasharray': '1 1' }); drawP(a5, 17.15, .55);
+const ah5 = arrowHead(746, 110, 0, { stroke: '#f6dc93', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); A(ah5, 17.65, .15, { o: [0, 1] });
+pop('#nB', 17.65, .55);
+A('#gift', 18.0, .6, { r: [-14, 0] }, 'elastic');
+const BH = [90, 150, 215, 290, 380], BX = [260, 400, 540, 680, 820];
+BH.forEach((h, i) => {
+  const b = document.createElement('div'); b.className = 'bar';
+  b.style.cssText += `left:${BX[i] - 56}px;top:${700 - h}px;height:${h}px;bottom:auto;background:${i === 4 ? 'linear-gradient(180deg,#f6dc93,#b8862f)' : `rgba(255,255,255,${.22 + i * .14})`}`;
+  $('#bars').appendChild(b); A(b, 17.9 + i * .18, .5, { sy: [0, 1], o: [0, 1] }, 'back');
+});
+const base = path('M190 702 L890 702', { stroke: 'rgba(255,255,255,.5)', 'stroke-width': 4 }); drawP(base, 17.7, .4);
+const trend = path('M260 580 L400 520 L540 455 L680 380 L820 290', { stroke: '#fff', 'stroke-width': 6, 'stroke-dasharray': '1 1' });
+drawP(trend, 18.6, .6);
+A('#bonusLbl', 18.45, .5, { o: [0, 1], y: [30, 0] }, 'back');
+C('#cnt2500', 18.5, 1.1, 0, 2500, n => 'RM' + Math.round(n).toLocaleString('en-US'));
+A('#hb5', 19.6, .45, { o: [0, 1], s: [1.15, 1] }, 'back');
+const a5b = path('M630 290 C700 230 770 230 802 268', { stroke: '#f6dc93', 'stroke-width': 7 }); drawP(a5b, 19.7, .35);
+const h5b = arrowHead(806, 274, 50, { stroke: '#f6dc93', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); A(h5b, 20.0, .15, { o: [0, 1] });
+
+// ================= SCENE 6: pantas, selesa, privasi =================
+scene('#s6', 20.65, 24.45); useOv('#s6');
+A('#s6l', 20.7, .5, { o: [0, 1], y: [-30, 0] });
+pop('#b1', 20.9, .55); pop('#b2', 22.05, .55); pop('#b3', 22.85, .55);
+[[350, 22.0], [700, 22.75]].forEach(([x, t]) => { const p = path(`M${x - 22} 400 L${x + 22} 400`, { stroke: '#f6dc93', 'stroke-width': 8 }); drawP(p, t - .2, .25);
+  const h = arrowHead(x + 26, 400, 0, { stroke: '#f6dc93', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); A(h, t, .15, { o: [0, 1] }); });
+HOOKS.push(t => { const h = $('#hand'); h.style.transform = `rotate(${Math.max(0, t - 21.0) * 300}deg)`;
+  const s = $('#sofa'); const k = clamp((t - 22.2) / .7); s.style.transform = `scale(${1 + Math.sin(k * Math.PI * 2) * .1 * (1 - k)}, ${1 - Math.sin(k * Math.PI * 2) * .1 * (1 - k)})`;
+  const sh = $('#shackle'); sh.style.transform = `translateY(${-8 * (1 - E.back(clamp((t - 23.2) / .45)))}px)`; });
+
+// ================= SCENE 7: takeaway + CTA =================
+scene('#s7', 24.45, 99);
+A('#s7l', 24.5, .55, { o: [0, 1], s: [1.4, 1] }, 'back');
+const ROWS = ['Had tahunan <b>RM3 Juta</b>', 'Bilik hospital <b>RM300</b>/malam', '<b>15</b> Advance Treatments', 'Non Claim Bonus <b>RM2,500</b>', 'Pantas, selesa &amp; privasi'];
+$('#check').innerHTML = ROWS.map(r => `<div class="r"><div class="tk">${svgI('check')}</div><span>${r}</span></div>`).join('');
+A('#check', 24.55, .55, { o: [0, 1], y: [60, 0] }, 'back');
+[...document.querySelectorAll('#check .r')].forEach((r, i) => { A(r, 24.8 + i * .22, .4, { o: [0, 1], x: [-40, 0] }, 'out'); A(r.querySelector('.tk'), 24.85 + i * .22, .45, { s: [0, 1] }, 'back'); });
+A('#check', 26.9, .6, { s: [1, .8], y: [0, -65] }, 'inout');
+A('#s7l', 26.9, .6, { y: [0, -10] }, 'inout');
+pop('#wa', 27.15, .6, .3);
+A('#tap', 27.6, .5, { o: [0, 1], x: [120, 0], y: [80, 0] }, 'out');
+A('#arrowDn', 27.9, .4, { o: [0, 1] });
+HOOKS.push(t => {
+  // pulses + tap + bouncing arrow
+  ['#p1', '#p2'].forEach((id, i) => { const k = t < 27.5 ? -1 : ((t - 27.5 + i * .6) % 1.2) / 1.2;
+    $(id).style.opacity = k < 0 ? 0 : (1 - k) * .9; $(id).style.transform = `translate(-50%,-50%) scale(${.9 + k * .35}, ${.8 + k * .9})`; });
+  if (t > 28.1) { const k = ((t - 28.1) % .9) / .9; const press = k < .2 ? Math.sin(k / .2 * Math.PI) : 0;
+    $('#tap').style.transform = `translate(-50%,-50%) translate(0,${press * 14}px) scale(${1 - press * .08})`;
+    $('#wa').style.transform = `translate(-50%,-50%) scale(${1 - press * .05})`; }
+  if (t > 27.9) $('#arrowDn').style.transform = `translate(-50%,-50%) translateY(${Math.abs(Math.sin((t - 27.9) * Math.PI * 1.6)) * 18}px)`;
+});
+
+// ================= header / tracker =================
+A('#pill', -0.4, .6, { o: [0, 1], y: [-40, 0] }, 'back');
+A('#tracker', 3.6, .5, { o: [0, 1] });
+const DOT = [3.6, 8.25, 12.05, 16.6, 20.65];
+HOOKS.push(t => { [...document.querySelectorAll('#tracker i')].forEach((d, i) => {
+  const on = t >= DOT[i], cur = on && (i === 4 ? t < 24.45 : t < DOT[i + 1]);
+  d.style.background = on ? (cur ? '#f6dc93' : '#d9ad55') : 'rgba(255,255,255,.22)';
+  d.style.transform = cur ? `scaleY(${1.3})` : 'none'; d.style.width = cur ? '80px' : '46px'; }); });
+// background drift
+HOOKS.push(t => { for (let i = 0; i < 9; i++) $('#plus' + i).style.transform = `translateY(${Math.sin(t * .6 + i) * 20 - t * 6}px) rotate(${t * 8 + i * 20}deg)`;
+  $('#wave1').style.transform = `translateX(${Math.sin(t * .4) * 40}px)`; $('#wave2').style.transform = `translateX(${Math.cos(t * .35) * 50}px)`; });
+// float idle motion for key cards
+HOOKS.push(t => { $('#room').style.marginTop = Math.sin(t * 2) * 5 + 'px'; $('#juta').style.marginTop = Math.sin(t * 2.4) * 4 + 'px'; });
+
+// ================= subtitles =================
+const CAPS = [
+  [0.15, 1.45, 'MEDICAL CARD untuk', ['MEDICAL', 'CARD']],
+  [1.45, 2.55, 'Penjawat Awam, Guru,', []],
+  [2.55, 3.6, 'Pensyarah, Doktor', []],
+  [3.7, 5.55, 'Had Tahunan Hingga', []],
+  [5.55, 8.15, 'RM3 JUTA', ['RM3', 'JUTA']],
+  [8.35, 9.85, 'Bilik Hospital', []],
+  [9.85, 12.0, 'RM300 / malam', ['RM300']],
+  [12.1, 13.6, 'Cover 15 jenis', ['15']],
+  [13.6, 14.85, 'Advance Treatments', []],
+  [14.85, 15.65, 'untuk Cancer', ['Cancer']],
+  [15.65, 16.55, 'dan Sakit Kritikal', ['Sakit', 'Kritikal']],
+  [16.7, 18.4, 'Non Claim Bonus', ['Bonus']],
+  [18.4, 20.6, 'sehingga RM2,500', ['RM2,500']],
+  [20.7, 22.0, 'Rawatan pantas,', ['pantas,']],
+  [22.0, 24.4, 'selesa dan privasi', ['selesa', 'privasi']],
+  [24.5, 25.75, 'Mulakan perlindungan', []],
+  [25.75, 27.05, 'Medical Card hari ini', ['Medical', 'Card']],
+  [27.1, 28.3, 'Tekan WHATSAPP', ['WHATSAPP']],
+  [28.3, 29.5, 'di bawah sekarang.', []],
+];
+CAPS.forEach(([s, e, txt, keys]) => {
+  const c = document.createElement('div'); c.className = 'cap';
+  const words = txt.split(' ');
+  c.innerHTML = words.map(w => `<span class="w${keys.includes(w) ? ' k' : ''}">${w}</span>`).join('');
+  $('#subs').appendChild(c);
+  A(c, s, .25, { o: [0, 1], s: [.9, 1] }, 'back');
+  if (e < 29.4) A(c, e - .12, .12, { o: [1, 0] }, 'lin');
+  const st = Math.min(.14, (e - s) * .45 / words.length);
+  [...c.children].forEach((w, i) => A(w, s + i * st, .3, { o: [0, 1], y: [18, 0], s: [w.classList.contains('k') ? 1.35 : 1, 1] }, 'back'));
+});
+
+// ================= render =================
+window.DURATION = 29.5;
+window.renderAt = t => {
+  applyTracks(t);
+  for (const c of CNT) {
+    if (c.custom) { c.el.textContent = c.custom(t); continue; }
+    const k = c.ease(clamp((t - c.t0) / c.dur)); c.el.textContent = c.fmt(c.a + (c.b - c.a) * k);
+  }
+  for (const h of HOOKS) h(t);
+};
+document.fonts.ready.then(() => { window.renderAt(0); window.ready = true; });
+if (Q.has('play')) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>
