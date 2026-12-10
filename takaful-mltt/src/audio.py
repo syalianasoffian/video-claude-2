@@ -56,17 +56,28 @@ def thud(d=.4):
     return np.sin(2 * np.pi * np.cumsum(70 * (1 + np.exp(-t * 25))) / SR) * np.exp(-t * 9) * .5
 
 def bed(n):
-    """soft warm pad (Fmaj7 -> Dm7 -> Bbmaj7 -> C) with gentle pulse"""
+    """Soft calm bed: warm pad + gentle piano-like arpeggio (Fmaj7 - Dm7 - Bbmaj7 - C), 84 bpm, lowpassed."""
     t = np.arange(n) / SR; y = np.zeros(n)
-    chords = [[174.6, 220, 261.6, 329.6], [146.8, 174.6, 220, 261.6], [116.5, 146.8, 174.6, 220], [130.8, 164.8, 196, 246.9]]
-    L = 4.0
-    for k in range(int(n / SR / L) + 1):
-        a, b = int(k * L * SR), min(n, int((k + 1) * L * SR + .5 * SR))
-        if a >= n: break
-        tt = t[a:b] - k * L; e = np.minimum(1, tt / .6) * np.minimum(1, np.maximum(0, (L + .5 - tt) / .8))
-        for f in chords[k % 4]:
-            y[a:b] += (np.sin(2 * np.pi * f * tt) + .3 * np.sin(2 * np.pi * 2 * f * tt + .3)) * e * .05
-    y *= .75 + .25 * (0.5 + 0.5 * np.cos(2 * np.pi * t / 0.5)) ** 4   # 120 bpm pulse
+    beat = 60 / 84; bar = 4 * beat
+    chords = [[53, 57, 60, 64], [50, 53, 57, 60], [46, 50, 53, 57], [48, 52, 55, 60]]
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    for k in range(int(n / SR / bar) + 2):
+        c = chords[k % 4]; a0 = int(k * bar * SR)
+        if a0 >= n: break
+        # pad
+        b0 = min(n, int((k + 1) * bar * SR + .6 * SR)); tt = t[a0:b0] - k * bar
+        e = np.minimum(1, tt / .8) * np.clip((bar + .6 - tt) / 1.0, 0, 1)
+        for m in c: y[a0:b0] += np.sin(2 * np.pi * hz(m) * tt) * e * .035 + np.sin(2 * np.pi * hz(m) * 1.003 * tt) * e * .02
+        y[a0:b0] += np.sin(2 * np.pi * hz(c[0] - 12) * tt) * e * .05            # soft bass
+        # piano-ish arpeggio, eighth notes
+        pat = [c[0] + 12, c[1] + 12, c[2] + 12, c[3] + 12, c[2] + 12, c[1] + 12, c[2] + 12, c[3] + 12]
+        for j, m in enumerate(pat):
+            s0 = int((k * bar + j * beat / 2) * SR)
+            if s0 >= n: break
+            L = min(n - s0, int(1.6 * SR)); tn = np.arange(L) / SR; f = hz(m)
+            note = (np.sin(2 * np.pi * f * tn) + .35 * np.sin(4 * np.pi * f * tn) + .1 * np.sin(6 * np.pi * f * tn))
+            y[s0:s0 + L] += note * np.exp(-tn * 3.2) * np.minimum(1, tn / .004) * (.05 if j % 2 == 0 else .035)
+    y = lp(y, 3500)
     return y
 
 v = voice()
@@ -98,10 +109,11 @@ for t in np.arange(V(47.36), V(48.2), .06): put(tick(), t)
 put(ding(1760, .6), V(48.3), .8)
 put(whoosh(), V(48.9)); put(whoosh(.5), END - .2); put(ding(1760), END + .1)
 music = bed(n)
-# duck music under voice
-envv = np.convolve(np.abs(mix_v), np.ones(int(.2 * SR)) / int(.2 * SR), "same")
-duck = 1 - .6 * np.clip(envv / .05, 0, 1)
-music *= np.convolve(duck, np.ones(4800) / 4800, "same")
+vr = np.sqrt(np.mean(v[np.abs(v) > .02] ** 2))
+music *= (vr * 10 ** (-17 / 20)) / np.sqrt(np.mean(music ** 2))
+envv = np.convolve(np.abs(mix_v), np.ones(int(.25 * SR)) / int(.25 * SR), "same")
+duck = 1 - .45 * np.clip(envv / .04, 0, 1)                 # -5 dB more while voice is present
+music *= np.convolve(duck, np.ones(9600) / 9600, "same")
 fade = np.ones(n); fade[:int(.3 * SR)] = np.linspace(0, 1, int(.3 * SR)); fade[-int(.4 * SR):] = np.linspace(1, 0, int(.4 * SR))
 mono = mix_v + fx + music * fade
 st = np.stack([mono + .02 * music, mono - .02 * music], 1)
