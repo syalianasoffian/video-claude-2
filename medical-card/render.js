@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: H } });
   page.on('pageerror', e => console.log('[err]', e.message));
-  await page.goto(`http://localhost:${port}/index.html?r=${R}`);
+  await page.goto(`http://localhost:${port}/${opt('--page', 'index')}.html?r=${R}`);
   await page.waitForFunction('window.ready === true');
   const dur = await page.evaluate('window.DURATION');
   fs.mkdirSync(BUILD, { recursive: true });
@@ -26,11 +26,11 @@ const server = http.createServer((req, res) => {
   if (stills) {
     for (const s of stills.split(',').map(Number)) {
       await page.evaluate(t => window.renderAt(t), s);
-      await page.screenshot({ path: path.join(BUILD, `still_${R}_${s.toFixed(2)}.png`) });
+      await page.screenshot({ path: path.join(BUILD, `still_${opt('--page', 'index')}_${R}_${s.toFixed(2)}.png`) });
     }
     console.log('stills done');
   } else {
-    const out = opt('--out', path.join(BUILD, `video_${R}.mp4`));
+    const out = opt('--out', path.join(BUILD, `video_${opt('--page', 'index')}_${R}.mp4`));
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round(dur * FPS), t0 = Date.now();

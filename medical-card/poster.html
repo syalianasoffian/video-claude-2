@@ -1,0 +1,219 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Medical Card – animated poster</title>
+<style>
+:root { --b0:#2a0510; --burg:#7a1532; --b3:#8f1d3f; --gold:#d9ad55; --gold2:#f6dc93; --gold3:#b8862f; --cream:#fff8ee; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(--b0); font-family: "Inter", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#bg { position: absolute; inset: 0; background: radial-gradient(75% 45% at 50% 30%, #8a1a3c 0%, #5c0f27 45%, #34071a 80%, #22040e 100%); }
+#bg .dots { position: absolute; inset: 0; opacity: .14; background-image: radial-gradient(circle, var(--gold2) 1.6px, transparent 2.2px); background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(60% 50% at 50% 35%, #000 0%, transparent 100%); }
+#bg .glow { position: absolute; border-radius: 50%; filter: blur(70px); }
+#bg .plus { position: absolute; color: var(--gold); opacity: .12; font-weight: 900; }
+#bg .wave { position: absolute; left: -10%; width: 120%; height: 900px; border-radius: 50%; border: 3px solid rgba(217,173,85,.2); }
+.c { position: absolute; transform: translate(-50%, -50%); will-change: transform, opacity; }
+#poster { position: absolute; left: 0; width: 1080px; height: 1180px; transform-origin: 50% 0; }
+.ico { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.goldtxt { background: linear-gradient(180deg, #fff3cf 0%, var(--gold2) 40%, var(--gold) 75%, var(--gold3) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* headline */
+#hl { font-weight: 900; font-size: 128px; letter-spacing: -.02em; line-height: 1; white-space: nowrap; overflow: hidden; padding: 6px 10px; }
+#hl .shine { position: absolute; top: -40%; left: 0; width: 120px; height: 180%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); transform: rotate(18deg); mix-blend-mode: overlay; }
+#untuk { font-weight: 800; font-size: 30px; letter-spacing: .3em; color: var(--gold2); display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+#untuk i { display: block; width: 90px; height: 3px; background: var(--gold); border-radius: 2px; }
+.prof { display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 8px; border-radius: 999px; background: #fff; color: var(--burg); font-weight: 900; font-size: 27px; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.prof .ic { width: 50px; height: 50px; border-radius: 50%; background: var(--burg); color: var(--gold2); display: grid; place-items: center; }
+.prof .ic svg { width: 32px; height: 32px; }
+
+/* hero */
+#hero { width: 960px; height: 250px; border-radius: 36px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 4px solid var(--gold);
+  box-shadow: 0 0 40px rgba(246,220,147,.25), 0 30px 60px rgba(0,0,0,.35); overflow: hidden; }
+#hero .lab { position: absolute; left: 330px; top: 38px; font-weight: 800; font-size: 36px; letter-spacing: .06em; color: #fff; }
+#hero .val { position: absolute; left: 326px; top: 96px; font-weight: 900; font-size: 112px; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+#hero svg.g { position: absolute; left: 30px; top: 22px; width: 270px; height: 210px; overflow: visible; }
+#hero .num1 { position: absolute; left: 34px; top: 22px; }
+
+/* benefit cards */
+.card { width: 468px; height: 210px; border-radius: 30px; background: #fff; color: var(--burg); box-shadow: 0 24px 46px rgba(0,0,0,.38); overflow: hidden; }
+.card .ic { position: absolute; left: 26px; top: 28px; width: 92px; height: 92px; border-radius: 26px; background: linear-gradient(135deg, var(--b3), var(--burg)); color: var(--gold2); display: grid; place-items: center; }
+.card .ic svg { width: 58px; height: 58px; }
+.card .lab { position: absolute; left: 138px; top: 30px; right: 18px; font-weight: 800; font-size: 29px; line-height: 1.15; }
+.card .val { position: absolute; left: 138px; top: 108px; right: 10px; font-weight: 900; font-size: 58px; letter-spacing: -.02em; line-height: 1; color: #a8721a; white-space: nowrap; }
+.card .val small { font-size: 26px; color: var(--burg); letter-spacing: 0; }
+.card .sub { position: absolute; left: 26px; bottom: 18px; font-weight: 800; font-size: 25px; color: #fff; background: var(--burg); padding: 6px 16px; border-radius: 999px; white-space: nowrap; }
+.card .bar { position: absolute; left: 0; top: 0; width: 10px; height: 100%; background: linear-gradient(180deg, var(--gold2), var(--gold3)); }
+.card .no { position: absolute; right: 18px; top: 14px; font-weight: 900; font-size: 22px; color: #d9c2b8; }
+.ring { width: 488px; height: 230px; border-radius: 38px; border: 5px solid var(--gold2); box-shadow: 0 0 30px rgba(246,220,147,.7); }
+.pills { position: absolute; left: 138px; top: 104px; display: flex; gap: 8px; }
+.pills span { font-weight: 900; font-size: 26px; padding: 8px 14px; border-radius: 999px; background: #f7ead0; color: #8a5a10; }
+
+/* CTA */
+#cta1 { font-weight: 800; font-size: 40px; white-space: nowrap; text-align: center; }
+#wa { display: flex; align-items: center; gap: 22px; padding: 20px 56px 20px 26px; border-radius: 999px; background: linear-gradient(180deg, #34e07a, #1fb956);
+  font-weight: 900; font-size: 54px; letter-spacing: .05em; white-space: nowrap; box-shadow: 0 0 0 6px rgba(255,255,255,.9), 0 24px 50px rgba(0,0,0,.4); }
+#wa .ic { width: 80px; height: 80px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #1fb956; }
+#wa .ic svg { width: 52px; height: 52px; }
+.pulse { width: 600px; height: 130px; border-radius: 999px; border: 5px solid var(--gold2); }
+#cta2 { font-weight: 800; font-size: 32px; color: var(--gold2); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="glow" style="left:-200px;top:-100px;width:700px;height:700px;background:rgba(190,40,80,.35)"></div>
+  <div class="glow" style="right:-260px;top:600px;width:800px;height:800px;background:rgba(217,173,85,.12)"></div>
+  <div class="dots"></div><div class="wave" id="wave1"></div><div class="wave" id="wave2"></div>
+</div>
+
+<div id="poster">
+  <!-- headline -->
+  <div class="c" id="hl" style="left:540px;top:80px"><span class="goldtxt">MEDICAL CARD</span><div class="shine" id="shine"></div></div>
+  <div class="c" id="untuk" style="left:540px;top:170px"><i></i>UNTUK<i></i></div>
+  <div id="profs"></div>
+
+  <!-- hero: RM3 juta -->
+  <div class="c" id="hero" style="left:540px;top:440px">
+    <svg class="g" viewBox="0 0 270 210">
+      <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#b8862f"/><stop offset=".6" stop-color="#f6dc93"/><stop offset="1" stop-color="#fff3cf"/></linearGradient></defs>
+      <path d="M25 180 A110 110 0 0 1 245 180" stroke="rgba(255,255,255,.15)" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path id="garc" d="M25 180 A110 110 0 0 1 245 180" pathLength="1" stroke-dasharray="1 1" stroke="url(#gg)" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <circle id="knob" r="20" fill="#fff" stroke="#f6dc93" stroke-width="6" cx="25" cy="180"/>
+      <g transform="translate(103 120)" style="color:#f6dc93"><svg width="64" height="64" viewBox="0 0 64 64" class="ico"><path d="M32 6l22 8v16c0 14-10 24-22 28C20 54 10 44 10 30V14z"/><path d="M22 32l7 7 13-14"/></svg></g>
+    </svg>
+    <div class="lab">HAD TAHUNAN HINGGA</div>
+    <div class="val goldtxt" id="cnt3m">RM0</div>
+  </div>
+  <div class="c ring" id="ring0" style="left:540px;top:440px;width:984px;height:274px;border-radius:42px"></div>
+
+  <!-- 4 benefit cards -->
+  <div class="c card" id="k1" style="left:296px;top:700px"><div class="bar"></div>
+    <div class="ic"><svg viewBox="0 0 64 64" class="ico"><path d="M6 14v40M6 42h52v12M58 42V34a8 8 0 0 0-8-8H28v16"/><circle cx="17" cy="32" r="6"/></svg></div>
+    <div class="lab">Bilik Hospital</div><div class="val" id="cnt300">RM0<small> / malam</small></div></div>
+  <div class="c card" id="k2" style="left:784px;top:700px"><div class="bar"></div>
+    <div class="ic"><svg viewBox="0 0 64 64" class="ico"><path d="M32 30c-6-8-10-14-10-19a10 10 0 0 1 20 0c0 5-4 11-10 19zM32 30L18 56M32 30l14 26"/></svg></div>
+    <div class="lab">Cover <b id="cnt15" style="color:#a8721a;font-size:44px">0</b> jenis<br>Advance Treatments</div>
+    <div class="pills" style="top:122px"><span id="pc1">Cancer</span><span id="pc2">Sakit Kritikal</span></div></div>
+  <div class="c card" id="k3" style="left:296px;top:938px"><div class="bar"></div>
+    <div class="ic"><svg viewBox="0 0 64 64" class="ico" id="gift"><rect x="8" y="24" width="48" height="12" rx="3"/><path d="M12 36v20h40V36M32 24v32M32 24c-4-10-16-12-16-4s16 4 16 4zm0 0c4-10 16-12 16-4s-16 4-16 4z"/></svg></div>
+    <div class="lab">Non Claim Bonus<br><span style="font-size:24px;font-weight:700;opacity:.75">sehingga</span></div><div class="val" id="cnt2500">RM0</div></div>
+  <div class="c card" id="k4" style="left:784px;top:938px"><div class="bar"></div>
+    <div class="ic"><svg viewBox="0 0 64 64" class="ico"><circle cx="32" cy="36" r="22"/><path d="M26 6h12M32 6v8M50 16l4-4"/><path id="hand" d="M32 36V22" style="transform-origin:32px 36px"/></svg></div>
+    <div class="lab">Rawatan</div>
+    <div class="pills" style="top:78px;flex-direction:column;gap:6px;left:138px">
+      <span id="q1" style="display:inline-block;width:max-content">✓ Pantas</span>
+      <span id="q2" style="display:inline-block;width:max-content;position:absolute;left:150px;top:0">✓ Selesa</span>
+      <span id="q3" style="display:inline-block;width:max-content">✓ Privasi</span></div></div>
+  <div class="c ring" id="ring1" style="left:296px;top:700px"></div><div class="c ring" id="ring2" style="left:784px;top:700px"></div>
+  <div class="c ring" id="ring3" style="left:296px;top:938px"></div><div class="c ring" id="ring4" style="left:784px;top:938px"></div>
+
+  <!-- CTA -->
+  <div class="c" id="cta1" style="left:540px;top:1090px">Mulakan perlindungan <span class="goldtxt">Medical Card</span> hari ini</div>
+  <div class="c pulse" id="p1" style="left:540px;top:1190px"></div><div class="c pulse" id="p2" style="left:540px;top:1190px"></div>
+  <div class="c" id="wa" style="left:540px;top:1190px"><div class="ic"><svg viewBox="0 0 64 64"><path d="M32 6a26 26 0 0 0-22.4 39.2L6 58l13.2-3.5A26 26 0 1 0 32 6z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M23 19c1-1 3-1 4 0l3 6c.5 1 0 2-1 3l-2 2c2 4 5 7 9 9l2-2c1-1 2-1.5 3-1l6 3c1 1 1 3 0 4-2 3-6 4-9 3-9-3-16-10-19-19-1-3 0-6 4-8z" fill="currentColor"/></svg></div>WHATSAPP</div>
+  <div class="c" id="tap" style="left:720px;top:1250px"><svg viewBox="0 0 64 64" width="100" height="100"><path d="M26 34V12a5 5 0 0 1 10 0v16l12 3a6 6 0 0 1 5 7l-3 16H24L12 40a5 5 0 0 1 7-6z" fill="#fff" stroke="#4a0b1e" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+  <div class="c" id="cta2" style="left:540px;top:1296px;display:flex;align-items:center;gap:14px">Tekan <b style="color:#fff">WHATSAPP</b> di bawah sekarang
+    <svg id="arrowDn" viewBox="0 0 64 40" width="50" height="32"><path d="M6 6l26 26L58 6" fill="none" stroke="#f6dc93" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+
+<script>
+const Q = new URLSearchParams(location.search), RATIO = Q.get('r') || '9x16';
+// poster block is 1080 x 1330 (design units); fit it per ratio
+const L = RATIO === '4x5' ? { H: 1350, top: 18, scale: 1.0 } : { H: 1920, top: 250, scale: 1.0 };
+document.documentElement.style.setProperty('--H', L.H + 'px');
+const $ = s => document.querySelector(s);
+$('#poster').style.top = L.top + 'px'; $('#poster').style.transform = `scale(${L.scale})`;
+$('#wave1').style.top = (L.H - 420) + 'px'; $('#wave2').style.top = (L.H - 330) + 'px';
+for (let i = 0; i < 9; i++) { const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+'; p.id = 'plus' + i;
+  p.style.fontSize = (50 + (i * 37) % 70) + 'px'; p.style.left = ((i * 263) % 1000 + 20) + 'px'; p.style.top = ((i * 397) % (L.H - 100) + 40) + 'px'; $('#bg').appendChild(p); }
+
+// ---------- tween engine ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const E = { lin: x => x, out: x => 1 - Math.pow(1 - x, 3), inout: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const s = 1.9; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); },
+  elastic: x => x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI) / 3) + 1 };
+const TR = new Map();
+function A(el, t0, dur, props, ease = 'out') { if (typeof el === 'string') el = $(el); if (!TR.has(el)) TR.set(el, []); TR.get(el).push({ t0, dur, props, ease: E[ease] }); }
+const DEF = { o: 1, x: 0, y: 0, s: 1, r: 0 };
+function applyTracks(t) {
+  for (const [el, tracks] of TR) {
+    const v = {};
+    for (const k in DEF) {
+      let cur = null, first = null;
+      for (const tr of tracks) { if (!(k in tr.props)) continue; if (!first || tr.t0 < first.t0) first = tr; if (t >= tr.t0 && (!cur || tr.t0 >= cur.t0)) cur = tr; }
+      if (cur) { const [a, b] = cur.props[k]; v[k] = a + (b - a) * cur.ease(clamp((t - cur.t0) / cur.dur)); } else v[k] = first ? first.props[k][0] : DEF[k];
+    }
+    el.style.opacity = v.o;
+    el.style.transform = `${el.classList.contains('c') ? 'translate(-50%,-50%) ' : ''}translate(${v.x}px,${v.y}px) rotate(${v.r}deg) scale(${v.s})`;
+  }
+}
+const pop = (el, t0, d = .55, from = .3) => A(el, t0, d, { o: [0, 1], s: [from, 1] }, 'back');
+const CNT = [], HOOKS = [];
+const C = (el, t0, dur, a, b, fmt) => CNT.push({ el: $(el), t0, dur, a, b, fmt });
+
+// ---------- build-up (0–15 s) ----------
+A('#hl', -0.3, .8, { o: [0, 1], s: [1.6, 1] }, 'back');
+A('#untuk', .7, .5, { o: [0, 1], y: [20, 0] });
+const PROF = [['<rect x="8" y="22" width="48" height="32" rx="5"/><path d="M24 22v-6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6M8 36h48"/>', 'Penjawat Awam'],
+  ['<rect x="6" y="8" width="52" height="34" rx="4"/><path d="M14 18h20M14 27h28M32 42v12M20 56h24"/>', 'Guru'],
+  ['<path d="M4 26L32 14l28 12-28 12z"/><path d="M16 31v11c0 6 32 6 32 0V31M60 26v16"/>', 'Pensyarah'],
+  ['<path d="M14 6v14a10 10 0 0 0 20 0V6"/><path d="M24 30v8a12 12 0 0 0 24 0v-6"/><circle cx="48" cy="26" r="6"/>', 'Doktor']];
+const PX = [168, 437, 657, 895];
+PROF.forEach(([ic, name], i) => { const d = document.createElement('div'); d.className = 'c prof'; d.style.left = PX[i] + 'px'; d.style.top = '245px';
+  d.innerHTML = `<div class="ic"><svg viewBox="0 0 64 64" class="ico">${ic}</svg></div>${name}`; $('#profs').appendChild(d); pop(d, 1.1 + i * .35); });
+
+A('#hero', 2.9, .6, { o: [0, 1], y: [60, 0], s: [.9, 1] }, 'back');
+C('#cnt3m', 3.3, 2.0, 0, 3000000, n => n >= 3e6 ? 'RM3 JUTA' : 'RM' + Math.round(n).toLocaleString('en-US'));
+A('#cnt3m', 5.3, .5, { s: [1.25, 1] }, 'back');
+HOOKS.push(t => { const k = E.inout(clamp((t - 3.3) / 2.0)); $('#garc').style.strokeDashoffset = 1 - k;
+  const a = Math.PI * (1 + k); $('#knob').setAttribute('cx', 135 + Math.cos(a) * 110); $('#knob').setAttribute('cy', 180 + Math.sin(a) * 110); });
+
+const CARDS = [['#k1', 6.2], ['#k2', 8.2], ['#k3', 10.2], ['#k4', 12.2]];
+CARDS.forEach(([id, t], i) => A(id, t, .6, { o: [0, 1], s: [.6, 1], y: [40, 0] }, 'back'));
+C('#cnt300', 6.5, .9, 0, 300, n => 'RM' + Math.round(n));
+CNT[CNT.length - 1].html = true;
+C('#cnt15', 8.5, 1.0, 0, 15, n => Math.round(n));
+pop('#pc1', 9.4); pop('#pc2', 9.75);
+C('#cnt2500', 10.5, 1.0, 0, 2500, n => 'RM' + Math.round(n).toLocaleString('en-US'));
+A('#gift', 10.8, .7, { r: [-20, 0] }, 'elastic');
+pop('#q1', 12.6); pop('#q2', 12.95); pop('#q3', 13.3);
+
+A('#cta1', 14.3, .5, { o: [0, 1], y: [24, 0] });
+pop('#wa', 14.9, .6);
+A('#tap', 15.6, .5, { o: [0, 1], x: [120, 0], y: [80, 0] });
+A('#cta2', 15.4, .5, { o: [0, 1], y: [20, 0] });
+
+// ---------- hold phase (16–30 s): spotlight each benefit, shine, CTA pulse ----------
+A('#shine', 0.2, .9, { x: [-200, 1000] }, 'inout');
+for (let k = 0; k < 4; k++) A('#shine', 16 + k * 3.6, .9, { x: [-200, 1000] }, 'inout');
+const SPOT = [['#ring0', '#hero', 16.4], ['#ring1', '#k1', 18.4], ['#ring2', '#k2', 20.4], ['#ring3', '#k3', 22.4], ['#ring4', '#k4', 24.4]];
+SPOT.forEach(([r, el, t]) => { A(r, t, .35, { o: [0, 1], s: [1.08, 1] }, 'back'); A(r, t + 1.7, .3, { o: [1, 0] });
+  A(el, t, .35, { s: [1, 1.04] }, 'back'); A(el, t + 1.7, .3, { s: [1.04, 1] }, 'inout'); });
+['#ring0', '#ring1', '#ring2', '#ring3', '#ring4'].forEach(r => A(r, -1, .1, { o: [0, 0] }));
+// final: all five glow together, CTA emphasis
+SPOT.forEach(([r], i) => { A(r, 26.6 + i * .08, .3, { o: [0, .8] }); });
+A('#wa', 27.2, .5, { s: [1, 1.1] }, 'back');
+
+HOOKS.push(t => {
+  ['#p1', '#p2'].forEach((id, i) => { const k = t < 15.4 ? -1 : ((t - 15.4 + i * .6) % 1.2) / 1.2;
+    $(id).style.opacity = k < 0 ? 0 : (1 - k) * .9; $(id).style.transform = `translate(-50%,-50%) scale(${.95 + k * .3}, ${.85 + k * .8})`; });
+  if (t > 16.1) { const k = ((t - 16.1) % 1.1) / 1.1, press = k < .2 ? Math.sin(k / .2 * Math.PI) : 0;
+    $('#tap').style.transform = `translate(-50%,-50%) translate(0,${press * 14}px) scale(${1 - press * .08})`; }
+  $('#arrowDn').style.transform = `translateY(${Math.abs(Math.sin(t * Math.PI * 1.4)) * 10}px)`;
+  $('#hand').style.transform = `rotate(${Math.max(0, t - 12.3) * 240}deg)`;
+  for (let i = 0; i < 9; i++) $('#plus' + i).style.transform = `translateY(${Math.sin(t * .6 + i) * 20 - t * 5}px) rotate(${t * 8 + i * 20}deg)`;
+  $('#wave1').style.transform = `translateX(${Math.sin(t * .4) * 40}px)`; $('#wave2').style.transform = `translateX(${Math.cos(t * .35) * 50}px)`;
+});
+
+window.DURATION = 30;
+window.renderAt = t => {
+  applyTracks(t);
+  for (const c of CNT) { const v = c.fmt(c.a + (c.b - c.a) * E.out(clamp((t - c.t0) / c.dur)));
+    if (c.html) c.el.innerHTML = v + '<small> / malam</small>'; else c.el.textContent = v; }
+  for (const h of HOOKS) h(t);
+};
+document.fonts.ready.then(() => { window.renderAt(0); window.ready = true; });
+if (Q.has('play')) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % 30); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>
