@@ -161,12 +161,12 @@ def main():
         acc += (.6 if x > acc else .03) * (x - acc); envb[i] = acc
     env = np.repeat(envb, blk)[:N]
     talk = np.clip(env / (np.percentile(env[i0:i0 + len(v)], 75) + 1e-9), 0, 1)
-    base = 10 ** (-27 / 20)                  # music level under speech
-    gain = base * (1 - .45 * talk)           # dips further while words are spoken
+    base = 10 ** (-10.5 / 20)                  # music level under speech: clearly audible, ~16 dB under the voice
+    gain = base * (1 - .3 * talk)            # dips gently while words are spoken
     # louder on cover and end card
     t = np.arange(N) / SR
     lift = np.clip(1 - (t - TL["cover"]) / .4, 0, 1) + np.clip((t - TL["videoEnd"] + .2) / .4, 0, 1)
-    gain *= 1 + 4.0 * np.clip(lift, 0, 1)
+    gain *= 1 + 1.5 * np.clip(lift, 0, 1)
     fade = np.clip(t / .25, 0, 1) * np.clip((dur - t) / .6, 0, 1)
     mix = m * (gain * fade)[:, None]
 
@@ -178,7 +178,10 @@ def main():
     place(mix, whoosh(.6, False), TL["videoEnd"] - .2, .12)        # into end card
     place(mix, chime(1760, 1.0), TL["videoEnd"] + .1, .06)
 
-    out = (mix + vt[:, None]) * 10 ** (-2.8 / 20)   # ~ -14 LUFS stereo
+    k = 10 ** (-2.8 / 20)
+    write_wav(os.path.join(B, "stem_music.wav"), (mix * k).astype(np.float32))
+    write_wav(os.path.join(B, "stem_voice.wav"), (vt * k).astype(np.float32))
+    out = (mix + vt[:, None]) * k   # ~ -14 LUFS stereo
     pk = np.abs(out).max()
     if pk > .98: out *= .98 / pk
     write_wav(os.path.join(B, "mix.wav"), out.astype(np.float32))

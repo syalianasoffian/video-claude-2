@@ -37,12 +37,12 @@ DURATION = round((COVER + VIDEO_DUR + ENDING) * FPS) / FPS
 # spelling fixes / merges of Whisper tokens: (src_start, src_end, text)
 FIX = {
     (0.00, 0.22): "Baru-baru", (2.50, 3.50): "RM500,000", (8.84, 9.64): "100%",
-    (10.76, 11.96): "RM500,000", (25.02, 26.00): "porsyen", (28.86, 30.08): "1/8",
+    (10.76, 11.96): "RM500,000", (25.02, 26.00): "portion", (28.86, 30.08): "1/8",
     (36.14, 37.54): "RM500,000", (41.08, 41.74): "baki-baki", (49.52, 50.32): "beban-beban",
     (53.96, 54.62): "anak-anak",
 }
 KEYWORDS = {"viral", "rm500,000", "epf", "penamanya", "meninggal", "dunia", "100%", "pemilik", "penama",
-            "pentadbir", "faraid", "porsyen", "1/8", "sahaja", "hibah", "takaful", "instant", "hutang",
+            "pentadbir", "faraid", "portion", "1/8", "sahaja", "hibah", "takaful", "instant", "hutang",
             "kos", "beban-beban", "komitmen", "anak-anak", "gap", "bekerja", "pusaka"}
 
 
