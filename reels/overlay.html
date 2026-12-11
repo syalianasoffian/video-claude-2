@@ -40,13 +40,13 @@ svg { overflow: visible; }
 .ico { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- captions ---------- */
-#cap { left: 120px; width: 840px; top: 1168px; height: 190px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
-  gap: 2px 22px; text-align: center; }
-#cap .w { position: relative; display: inline-block; font-weight: 800; font-size: 66px; line-height: 1.16; letter-spacing: -.01em;
-  color: #fff; -webkit-text-stroke: 11px var(--navy); paint-order: stroke fill; text-shadow: 0 8px 22px rgba(5, 14, 30, .45);
+#cap { left: 120px; width: 840px; top: 1222px; height: 150px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+  gap: 0 18px; text-align: center; }
+#cap .w { position: relative; display: inline-block; font-weight: 800; font-size: 56px; line-height: 1.14; letter-spacing: -.01em;
+  color: #fff; -webkit-text-stroke: 9px var(--navy); paint-order: stroke fill; text-shadow: 0 8px 22px rgba(5, 14, 30, .45);
   transform-origin: 50% 80%; }
 #cap .w.k { color: #ffd46b; }
-#cap .w .hl { position: absolute; left: -12px; right: -12px; top: 8px; bottom: 4px; border-radius: 16px; background: var(--goldg);
+#cap .w .hl { position: absolute; left: -10px; right: -10px; top: 6px; bottom: 3px; border-radius: 14px; background: var(--goldg);
   z-index: -1; box-shadow: 0 8px 20px rgba(5, 14, 30, .35); transform-origin: 50% 50%; }
 #cap .w.on { color: var(--navy); -webkit-text-stroke: 0; text-shadow: none; }
 
@@ -58,7 +58,7 @@ svg { overflow: visible; }
 #wm .h .lg svg { width: 19px; height: 19px; fill: var(--navy); }
 
 /* ---------- scene: EPF ---------- */
-#epf { left: 130px; top: 868px; width: 820px; height: 270px; padding: 34px 40px; }
+#epf { left: 130px; top: 930px; width: 820px; height: 270px; padding: 34px 40px; }
 #epf .row1 { display: flex; align-items: center; gap: 28px; }
 #epf .big { font-weight: 900; font-size: 88px; letter-spacing: -.02em; line-height: 1; }
 #epf .coin { width: 118px; height: 118px; flex: none; }
@@ -68,7 +68,7 @@ svg { overflow: visible; }
 .pill { padding: 6px 18px; border-radius: 22px; background: var(--goldg); color: var(--navy); font-weight: 800; font-size: 26px; letter-spacing: .08em; }
 
 /* ---------- scene: question ---------- */
-#q { left: 130px; top: 868px; width: 820px; height: 270px; display: flex; align-items: center; gap: 34px; padding: 0 44px; }
+#q { left: 130px; top: 930px; width: 820px; height: 270px; display: flex; align-items: center; gap: 34px; padding: 0 44px; }
 #q .ring { width: 200px; height: 200px; flex: none; position: relative; }
 #q .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 52px; }
 #q .txt .t1 { font-size: 30px; font-weight: 600; color: #dfe7f5; }
@@ -77,7 +77,7 @@ svg { overflow: visible; }
   -webkit-text-stroke: 5px rgba(227, 180, 72, .9); }
 
 /* ---------- scene: concept ---------- */
-#concept { left: 130px; top: 868px; width: 820px; height: 270px; padding: 30px 38px; }
+#concept { left: 130px; top: 930px; width: 820px; height: 270px; padding: 30px 38px; }
 #concept .head { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 700; }
 #concept .opts { display: flex; gap: 22px; margin-top: 24px; }
 #concept .opt { flex: 1; height: 132px; border-radius: 24px; display: flex; align-items: center; gap: 18px; padding: 0 24px;
@@ -90,13 +90,13 @@ svg { overflow: visible; }
 #concept .opt .strike { position: absolute; left: 100px; height: 5px; top: 64px; background: #ff7a7a; border-radius: 3px; }
 
 /* ---------- scene: faraid ---------- */
-#flow { left: 130px; top: 868px; width: 820px; height: 270px; padding: 28px 30px; }
+#flow { left: 130px; top: 930px; width: 820px; height: 270px; padding: 28px 30px; }
 #flow .nodes { position: relative; height: 210px; }
 .node { position: absolute; top: 40px; width: 200px; height: 130px; border-radius: 24px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 8px; background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .25); font-weight: 800; font-size: 28px; }
 .node svg { width: 46px; height: 46px; }
 .node.hot { border-color: var(--gold); background: rgba(227, 180, 72, .14); }
-#pie { left: 130px; top: 868px; width: 820px; height: 270px; display: flex; align-items: center; gap: 36px; padding: 0 44px; }
+#pie { left: 130px; top: 930px; width: 820px; height: 270px; display: flex; align-items: center; gap: 36px; padding: 0 44px; }
 #pie .donut { width: 214px; height: 214px; flex: none; }
 #pie .t1 { font-size: 30px; font-weight: 600; color: #dfe7f5; }
 #pie .t2 { font-size: 96px; font-weight: 900; line-height: 1; }
@@ -104,7 +104,7 @@ svg { overflow: visible; }
 #bigfrac { left: 650px; top: 250px; font-weight: 900; font-size: 250px; line-height: 1; letter-spacing: -.04em; }
 
 /* ---------- scene: hibah ---------- */
-#hibah { left: 130px; top: 868px; width: 820px; height: 270px; padding: 28px 40px; }
+#hibah { left: 130px; top: 930px; width: 820px; height: 270px; padding: 28px 40px; }
 #hibah .head { display: flex; align-items: center; gap: 16px; }
 #hibah .head .t { font-size: 34px; font-weight: 900; letter-spacing: .06em; }
 #hibah .bar { position: relative; margin-top: 20px; height: 64px; }
@@ -115,12 +115,12 @@ svg { overflow: visible; }
 #bigrm { left: 120px; top: 250px; width: 840px; text-align: center; font-weight: 900; font-size: 170px; line-height: 1; letter-spacing: -.03em; }
 
 /* ---------- scene: 3 reasons ---------- */
-#why { left: 130px; top: 846px; width: 820px; height: 300px; padding: 24px 34px; }
+#why { left: 130px; top: 900px; width: 820px; height: 300px; padding: 24px 34px; }
 #why .t { font-size: 26px; font-weight: 800; letter-spacing: .14em; color: var(--gold2); }
 #why .r { display: flex; align-items: center; gap: 18px; height: 72px; margin-top: 8px; font-size: 32px; font-weight: 700; }
 #why .r .n { width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--goldg); color: var(--navy); font-weight: 900; font-size: 28px; }
 #why .r .ck { margin-left: auto; width: 34px; height: 34px; }
-#gap { left: 164px; top: 1000px; width: 752px; height: 110px; }
+#gap { left: 164px; top: 1054px; width: 752px; height: 110px; transform-origin: 376px 146px; }
 #gap .line { position: absolute; left: 170px; right: 245px; top: 58px; height: 4px; background: rgba(255, 255, 255, .25); border-radius: 2px; }
 #gap .line i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--goldg); border-radius: 2px; }
 #gap .e { position: absolute; top: 28px; font-size: 24px; font-weight: 800; letter-spacing: .06em; }
@@ -132,12 +132,12 @@ svg { overflow: visible; }
 /* ---------- cover ---------- */
 #cover { left: 0; top: 0; width: 1080px; height: 1920px; }
 #cover .shade { position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(10,26,51,.55) 0%, rgba(10,26,51,0) 22%, rgba(10,26,51,0) 40%, rgba(10,26,51,.82) 58%, rgba(10,26,51,.94) 80%, rgba(10,26,51,.96) 100%); }
+  background: linear-gradient(180deg, rgba(10,26,51,.55) 0%, rgba(10,26,51,0) 22%, rgba(10,26,51,0) 46%, rgba(10,26,51,.82) 62%, rgba(10,26,51,.94) 80%, rgba(10,26,51,.96) 100%); }
 #cover .tag { position: absolute; left: 120px; top: 236px; }
-#cover .hook { position: absolute; left: 120px; width: 840px; top: 900px; text-align: center; }
-#cover .l1 { font-size: 58px; font-weight: 800; line-height: 1.12; }
-#cover .l2 { font-size: 168px; font-weight: 900; line-height: .95; letter-spacing: -.03em; margin-top: 10px; }
-#cover .l3 { display: inline-block; margin-top: 22px; padding: 12px 30px; border-radius: 40px; border: 2px solid var(--gold); font-size: 36px; font-weight: 800; letter-spacing: .04em; }
+#cover .hook { position: absolute; left: 120px; width: 840px; top: 1010px; text-align: center; }
+#cover .l1 { font-size: 50px; font-weight: 800; line-height: 1.12; }
+#cover .l2 { font-size: 140px; font-weight: 900; line-height: .95; letter-spacing: -.03em; margin-top: 10px; }
+#cover .l3 { display: inline-block; margin-top: 16px; padding: 10px 26px; border-radius: 36px; border: 2px solid var(--gold); font-size: 30px; font-weight: 800; letter-spacing: .04em; }
 
 /* ---------- ending ---------- */
 #end { left: 0; top: 0; width: 1080px; height: 1920px; }

@@ -69,11 +69,12 @@ const show = (el, k, extra = '') => {
   if (extra) el.style.transform = extra;
 };
 // 2.5D card entrance: tilts up from the bottom edge and floats gently
+const CARD_S = .84;   // overall card size (smaller keeps the face clear)
 const card = (el, t, a, b) => {
   const k = win(t, a, b, .5, .3, outCubic);
   const rx = lerp(32, 5, outBack(P(t, a, a + .55), 1.2)) + Math.sin(t * 1.1) * 1.2;
   const ry = Math.sin(t * .8 + a) * 3.5;
-  show(el, k, `perspective(1400px) translateY(${(1 - k) * 70}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${lerp(.9, 1, k)})`);
+  show(el, k, `perspective(1400px) translateY(${(1 - k) * 70}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${CARD_S * lerp(.9, 1, k)})`);
   return k;
 };
 
@@ -166,7 +167,7 @@ function renderFront(t) {
     const k = win(t, a, b + .3, .5, .3);
     const bob = Math.sin(t * 1.7 + (side === 'L' ? 0 : 2)) * 9;
     el.style.left = x + 'px'; el.style.top = y + 'px';
-    show(el, k, `perspective(600px) translateY(${bob + (1 - k) * 30}px) rotateY(${Math.sin(t * 1.2) * 16}deg) scale(${lerp(.4, 1, outBack(k))})`);
+    show(el, k, `perspective(600px) translateY(${bob + (1 - k) * 30}px) rotateY(${Math.sin(t * 1.2) * 16}deg) scale(${.84 * lerp(.4, 1, outBack(k))})`);
   });
 
   // EPF card + counter
@@ -254,7 +255,7 @@ function renderFront(t) {
     const c = el.querySelector('.ck'); const ckk = outBack(P(t, ck, ck + .3), 2.5);
     c.style.transform = `scale(${ckk})`; c.style.opacity = P(t, ck, ck + .1);
   });
-  const gw = win(t, B.gap - .1, C.beban[1] + .05, .4, .3); show($('#gap'), gw, `translateY(${(1 - gw) * 30}px)`);
+  const gw = win(t, B.gap - .1, C.beban[1] + .05, .4, .3); show($('#gap'), gw, `translateY(${(1 - gw) * 30}px) scale(${CARD_S})`);
   const gp = inOut(P(t, B.gap, C.beban[1] - .3));
   $('#gapfill').style.width = 100 * gp + '%';
   $('#gapdot').style.left = (170 + (752 - 415) * gp - 15) + 'px';
