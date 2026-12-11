@@ -17,7 +17,7 @@ B = os.path.join(ROOT, "build")
 TL = json.load(open(os.path.join(B, "timeline.json")))
 FPS, W, H = TL["fps"], 1080, 1920
 V0, V1, DUR = TL["cover"], TL["videoEnd"], TL["duration"]
-FACE = (540.0, 800.0)          # zoom anchor (speaker's chin: face grows upward, away from the cards)
+FACE = (540.0, 900.0)          # zoom anchor (speaker's chin: face grows upward, away from the cards)
 COVER_SRC = 1.8                # gentle smile, eyes open: used for the hook cover
 TONEMAP = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
            "zscale=t=bt709:m=bt709:r=tv,format=rgb24")
