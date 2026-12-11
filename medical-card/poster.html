@@ -114,12 +114,13 @@ html, body { width: 1080px; height: var(--H); overflow: hidden; background: var(
   <div class="c" id="tap" style="left:720px;top:1250px"><svg viewBox="0 0 64 64" width="100" height="100"><path d="M26 34V12a5 5 0 0 1 10 0v16l12 3a6 6 0 0 1 5 7l-3 16H24L12 40a5 5 0 0 1 7-6z" fill="#fff" stroke="#4a0b1e" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
   <div class="c" id="cta2" style="left:540px;top:1296px;display:flex;align-items:center;gap:14px">Tekan <b style="color:#fff">WHATSAPP</b> di bawah sekarang
     <svg id="arrowDn" viewBox="0 0 64 40" width="50" height="32"><path d="M6 6l26 26L58 6" fill="none" stroke="#f6dc93" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="c" id="tnc" style="left:540px;top:1350px;font-weight:600;font-size:26px;letter-spacing:.02em;color:rgba(255,255,255,.75);white-space:nowrap">*Tertakluk kepada terma dan syarat</div>
 </div>
 
 <script>
 const Q = new URLSearchParams(location.search), RATIO = Q.get('r') || '9x16';
 // poster block is 1080 x 1330 (design units); fit it per ratio
-const L = RATIO === '4x5' ? { H: 1350, top: 88, scale: 0.88 } : { H: 1920, top: 272, scale: 0.735 };
+const L = RATIO === '4x5' ? { H: 1350, top: 64, scale: 0.88 } : { H: 1920, top: 266, scale: 0.71 };
 document.documentElement.style.setProperty('--H', L.H + 'px');
 const $ = s => document.querySelector(s);
 $('#poster').style.top = L.top + 'px'; $('#poster').style.transform = `scale(${L.scale})`;
