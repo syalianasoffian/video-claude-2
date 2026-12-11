@@ -1,0 +1,282 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>EPF Penama reel – overlay</title>
+<!--
+  Motion-graphics overlay for the talking-head reel. 2160x1920 viewport:
+  left half (0..1080) = BACK layer (composited behind the speaker using a person mask),
+  right half (1080..2160) = FRONT layer. window.renderAt(t) poses everything for output time t.
+  All text/graphics stay in the TikTok/Reels safe zone: x 120..960, y 220..1440.
+-->
+<style>
+@font-face { font-family: M; src: url(assets/Montserrat.ttf); font-weight: 100 900; }
+:root {
+  --navy: #0a1a33; --navy2: #12294f; --navy3: #1c3a6b;
+  --gold: #e3b448; --gold2: #f6d98b; --gold3: #b8862b; --white: #ffffff;
+  --goldg: linear-gradient(180deg, #fbe3a0 0%, #ebc260 45%, #c9952f 100%);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2160px; height: 1920px; overflow: hidden; background: transparent; font-family: M, sans-serif; color: #fff; }
+.layer { position: absolute; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+#back { left: 0; } #front { left: 1080px; }
+.abs { position: absolute; will-change: transform, opacity; }
+svg { overflow: visible; }
+
+/* ---------- shared pieces ---------- */
+.chip { left: 120px; top: 236px; height: 64px; padding: 0 28px 0 12px; border-radius: 32px; display: flex; align-items: center; gap: 14px;
+  background: rgba(10, 26, 51, .92); border: 2px solid rgba(227, 180, 72, .75); box-shadow: 0 14px 30px rgba(5, 14, 30, .35);
+  font-weight: 800; font-size: 26px; letter-spacing: .14em; white-space: nowrap; transform-origin: 0 50%; }
+.chip .dot { width: 42px; height: 42px; border-radius: 50%; background: var(--goldg); display: grid; place-items: center; }
+.chip .dot svg { width: 24px; height: 24px; }
+.card { background: linear-gradient(160deg, rgba(22, 46, 88, .96), rgba(10, 26, 51, .96)); border: 2px solid rgba(227, 180, 72, .6);
+  border-radius: 34px; box-shadow: 0 34px 60px rgba(4, 12, 28, .45), inset 0 1px 0 rgba(255, 255, 255, .18); transform-origin: 50% 100%; }
+.label { font-weight: 700; font-size: 24px; letter-spacing: .16em; color: var(--gold2); text-transform: uppercase; }
+.gold { background: var(--goldg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ficon { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #23447a, #0a1a33 75%); border: 2px solid rgba(227, 180, 72, .8);
+  box-shadow: 0 18px 34px rgba(5, 14, 30, .4), 0 0 0 8px rgba(227, 180, 72, .10); }
+.ficon svg { width: 48px; height: 48px; }
+.ico { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- captions ---------- */
+#cap { left: 120px; width: 840px; top: 1168px; height: 190px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+  gap: 2px 22px; text-align: center; }
+#cap .w { position: relative; display: inline-block; font-weight: 800; font-size: 66px; line-height: 1.16; letter-spacing: -.01em;
+  color: #fff; -webkit-text-stroke: 11px var(--navy); paint-order: stroke fill; text-shadow: 0 8px 22px rgba(5, 14, 30, .45);
+  transform-origin: 50% 80%; }
+#cap .w.k { color: #ffd46b; }
+#cap .w .hl { position: absolute; left: -12px; right: -12px; top: 8px; bottom: 4px; border-radius: 16px; background: var(--goldg);
+  z-index: -1; box-shadow: 0 8px 20px rgba(5, 14, 30, .35); transform-origin: 50% 50%; }
+#cap .w.on { color: var(--navy); -webkit-text-stroke: 0; text-shadow: none; }
+
+/* ---------- watermark ---------- */
+#wm { left: 120px; width: 840px; top: 1384px; height: 50px; display: flex; justify-content: center; gap: 18px; }
+#wm .h { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px 0 8px; border-radius: 25px;
+  background: rgba(10, 26, 51, .72); border: 1.5px solid rgba(227, 180, 72, .55); font-weight: 600; font-size: 23px; letter-spacing: .01em; }
+#wm .h .lg { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--goldg); }
+#wm .h .lg svg { width: 19px; height: 19px; fill: var(--navy); }
+
+/* ---------- scene: EPF ---------- */
+#epf { left: 130px; top: 868px; width: 820px; height: 270px; padding: 34px 40px; }
+#epf .row1 { display: flex; align-items: center; gap: 28px; }
+#epf .big { font-weight: 900; font-size: 88px; letter-spacing: -.02em; line-height: 1; }
+#epf .coin { width: 118px; height: 118px; flex: none; }
+#epf .row2 { position: absolute; left: 40px; right: 40px; bottom: 30px; height: 64px; display: flex; align-items: center; gap: 16px;
+  border-top: 2px solid rgba(227, 180, 72, .3); padding-top: 18px; font-size: 30px; font-weight: 600; }
+#epf .row2 b { font-weight: 800; color: var(--gold2); letter-spacing: .06em; }
+.pill { padding: 6px 18px; border-radius: 22px; background: var(--goldg); color: var(--navy); font-weight: 800; font-size: 26px; letter-spacing: .08em; }
+
+/* ---------- scene: question ---------- */
+#q { left: 130px; top: 868px; width: 820px; height: 270px; display: flex; align-items: center; gap: 34px; padding: 0 44px; }
+#q .ring { width: 200px; height: 200px; flex: none; position: relative; }
+#q .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 52px; }
+#q .txt .t1 { font-size: 30px; font-weight: 600; color: #dfe7f5; }
+#q .txt .t2 { font-size: 78px; font-weight: 900; line-height: 1.05; }
+#qmark { left: 700px; top: 250px; font-weight: 900; font-size: 380px; line-height: 1; color: transparent;
+  -webkit-text-stroke: 5px rgba(227, 180, 72, .9); }
+
+/* ---------- scene: concept ---------- */
+#concept { left: 130px; top: 868px; width: 820px; height: 270px; padding: 30px 38px; }
+#concept .head { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 700; }
+#concept .opts { display: flex; gap: 22px; margin-top: 24px; }
+#concept .opt { flex: 1; height: 132px; border-radius: 24px; display: flex; align-items: center; gap: 18px; padding: 0 24px;
+  border: 2px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .05); font-size: 36px; font-weight: 800; letter-spacing: .04em; position: relative; }
+#concept .opt .mk { width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+#concept .opt .mk svg { width: 34px; height: 34px; }
+#concept .opt.yes { border-color: var(--gold); background: rgba(227, 180, 72, .14); }
+#concept .opt.yes .mk { background: var(--goldg); }
+#concept .opt.no .mk { background: rgba(255, 255, 255, .14); }
+#concept .opt .strike { position: absolute; left: 100px; height: 5px; top: 64px; background: #ff7a7a; border-radius: 3px; }
+
+/* ---------- scene: faraid ---------- */
+#flow { left: 130px; top: 868px; width: 820px; height: 270px; padding: 28px 30px; }
+#flow .nodes { position: relative; height: 210px; }
+.node { position: absolute; top: 40px; width: 200px; height: 130px; border-radius: 24px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 8px; background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .25); font-weight: 800; font-size: 28px; }
+.node svg { width: 46px; height: 46px; }
+.node.hot { border-color: var(--gold); background: rgba(227, 180, 72, .14); }
+#pie { left: 130px; top: 868px; width: 820px; height: 270px; display: flex; align-items: center; gap: 36px; padding: 0 44px; }
+#pie .donut { width: 214px; height: 214px; flex: none; }
+#pie .t1 { font-size: 30px; font-weight: 600; color: #dfe7f5; }
+#pie .t2 { font-size: 96px; font-weight: 900; line-height: 1; }
+#pie .t3 { font-size: 34px; font-weight: 700; margin-top: 6px; }
+#bigfrac { left: 650px; top: 250px; font-weight: 900; font-size: 250px; line-height: 1; letter-spacing: -.04em; }
+
+/* ---------- scene: hibah ---------- */
+#hibah { left: 130px; top: 868px; width: 820px; height: 270px; padding: 28px 40px; }
+#hibah .head { display: flex; align-items: center; gap: 16px; }
+#hibah .head .t { font-size: 34px; font-weight: 900; letter-spacing: .06em; }
+#hibah .bar { position: relative; margin-top: 20px; height: 64px; }
+#hibah .bar .lab { position: absolute; left: 0; top: 0; font-size: 24px; font-weight: 700; color: #dfe7f5; }
+#hibah .bar .trk { position: absolute; left: 0; right: 0; top: 34px; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, .1); }
+#hibah .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 13px; }
+#hibah .bar .val { position: absolute; right: 0; top: -2px; font-size: 28px; font-weight: 900; }
+#bigrm { left: 120px; top: 250px; width: 840px; text-align: center; font-weight: 900; font-size: 170px; line-height: 1; letter-spacing: -.03em; }
+
+/* ---------- scene: 3 reasons ---------- */
+#why { left: 130px; top: 846px; width: 820px; height: 300px; padding: 24px 34px; }
+#why .t { font-size: 26px; font-weight: 800; letter-spacing: .14em; color: var(--gold2); }
+#why .r { display: flex; align-items: center; gap: 18px; height: 72px; margin-top: 8px; font-size: 32px; font-weight: 700; }
+#why .r .n { width: 50px; height: 50px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--goldg); color: var(--navy); font-weight: 900; font-size: 28px; }
+#why .r .ck { margin-left: auto; width: 34px; height: 34px; }
+#gap { left: 164px; top: 1000px; width: 752px; height: 110px; }
+#gap .line { position: absolute; left: 170px; right: 245px; top: 58px; height: 4px; background: rgba(255, 255, 255, .25); border-radius: 2px; }
+#gap .line i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--goldg); border-radius: 2px; }
+#gap .e { position: absolute; top: 28px; font-size: 24px; font-weight: 800; letter-spacing: .06em; }
+
+/* ---------- back decor ---------- */
+#halo { left: 0; top: 0; width: 1080px; height: 1920px; }
+#grid { left: 120px; top: 230px; width: 840px; height: 900px; }
+
+/* ---------- cover ---------- */
+#cover { left: 0; top: 0; width: 1080px; height: 1920px; }
+#cover .shade { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,26,51,.55) 0%, rgba(10,26,51,0) 22%, rgba(10,26,51,0) 40%, rgba(10,26,51,.82) 58%, rgba(10,26,51,.94) 80%, rgba(10,26,51,.96) 100%); }
+#cover .tag { position: absolute; left: 120px; top: 236px; }
+#cover .hook { position: absolute; left: 120px; width: 840px; top: 900px; text-align: center; }
+#cover .l1 { font-size: 58px; font-weight: 800; line-height: 1.12; }
+#cover .l2 { font-size: 168px; font-weight: 900; line-height: .95; letter-spacing: -.03em; margin-top: 10px; }
+#cover .l3 { display: inline-block; margin-top: 22px; padding: 12px 30px; border-radius: 40px; border: 2px solid var(--gold); font-size: 36px; font-weight: 800; letter-spacing: .04em; }
+
+/* ---------- ending ---------- */
+#end { left: 0; top: 0; width: 1080px; height: 1920px; }
+#end .bg { position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 42%, rgba(28,58,107,.93), rgba(10,26,51,.97) 70%); }
+#end .box { position: absolute; left: 120px; width: 840px; top: 560px; text-align: center; }
+#end .f { font-size: 46px; font-weight: 900; letter-spacing: .12em; }
+#end .f span { color: var(--gold2); }
+#end .sep { width: 140px; height: 3px; margin: 34px auto; background: var(--goldg); border-radius: 2px; }
+#end .acc { display: flex; align-items: center; justify-content: center; gap: 18px; height: 84px; font-size: 38px; font-weight: 700; }
+#end .acc .lg { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; }
+#end .acc .lg svg { width: 36px; height: 36px; fill: #fff; }
+#end .ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+#end .tt { background: #000; border: 2px solid rgba(255,255,255,.3); }
+#end .dm { display: inline-block; margin-top: 8px; padding: 18px 34px; border-radius: 44px; background: var(--goldg); color: var(--navy); font-size: 31px; font-weight: 800; }
+#guides { left: 0; top: 0; width: 1080px; height: 1920px; display: none; }
+</style>
+</head>
+<body>
+<div id="back" class="layer">
+  <svg id="halo" class="abs" viewBox="0 0 1080 1920"></svg>
+  <div id="qmark" class="abs">?</div>
+  <div id="bigfrac" class="abs gold">1/8</div>
+  <div id="bigrm" class="abs gold">RM500K</div>
+</div>
+
+<div id="front" class="layer">
+  <!-- top chips -->
+  <div class="chip abs" data-scene="viral"><span class="dot">ICON_TREND</span>VIRAL</div>
+  <div class="chip abs" data-scene="epf"><span class="dot">ICON_COIN</span>SIMPANAN KWSP / EPF</div>
+  <div class="chip abs" data-scene="question"><span class="dot">ICON_Q</span>PERSOALAN</div>
+  <div class="chip abs" data-scene="concept"><span class="dot">ICON_DOC</span>KONSEP PENAMA</div>
+  <div class="chip abs" data-scene="faraid"><span class="dot">ICON_SCALE</span>HUKUM FARAID</div>
+  <div class="chip abs" data-scene="hibah"><span class="dot">ICON_SHIELD</span>HIBAH TAKAFUL</div>
+  <div class="chip abs" data-scene="why"><span class="dot">ICON_SHIELD</span>KENAPA PERLU HIBAH?</div>
+
+  <!-- floating side icons -->
+  <div class="ficon abs" id="fi1"></div>
+  <div class="ficon abs" id="fi2"></div>
+
+  <!-- EPF card -->
+  <div id="epf" class="card abs">
+    <div class="row1">
+      <svg class="coin" viewBox="0 0 120 120">
+        <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3a0"/><stop offset=".5" stop-color="#ebc260"/><stop offset="1" stop-color="#c9952f"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="56" fill="url(#gg)"/><circle cx="60" cy="60" r="44" fill="none" stroke="#0a1a33" stroke-width="3" opacity=".5"/>
+        <text x="60" y="72" text-anchor="middle" font-family="M" font-weight="900" font-size="34" fill="#0a1a33">EPF</text>
+      </svg>
+      <div><div class="label">Simpanan suami</div><div class="big gold" id="epfnum">RM500,000</div></div>
+    </div>
+    <div class="row2" id="epfrow2">ICON_USER_W <span>Penama:</span> <b>ISTERI</b> <span class="pill" style="margin-left:auto">✓ DILANTIK</span></div>
+  </div>
+
+  <!-- question card -->
+  <div id="q" class="card abs">
+    <div class="ring"><svg viewBox="0 0 200 200" width="200" height="200">
+      <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="16"/>
+      <circle id="qarc" cx="100" cy="100" r="84" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="528" stroke-dashoffset="528"/>
+    </svg><div class="num gold" id="qnum">0%</div></div>
+    <div class="txt"><div class="t1">Isteri jadi…</div><div class="t2"><span class="gold">PEMILIK</span><span id="qq">?</span></div></div>
+  </div>
+
+  <!-- concept card -->
+  <div id="concept" class="card abs">
+    <div class="head"><span class="label" style="font-size:26px">Penama EPF</span><span style="opacity:.7">hanyalah sebagai…</span></div>
+    <div class="opts">
+      <div class="opt yes" id="optY"><span class="mk">ICON_CHECK_N</span>PENTADBIR</div>
+      <div class="opt no" id="optN"><span class="mk">ICON_X</span><span style="opacity:.8">PEMILIK</span><i class="strike" id="strike"></i></div>
+    </div>
+  </div>
+
+  <!-- faraid flow -->
+  <div id="flow" class="card abs">
+    <div class="label" style="text-align:center">Wang EPF dibahagi ikut faraid</div>
+    <div class="nodes">
+      <svg class="abs" id="flowlines" style="left:0;top:0" width="760" height="210"></svg>
+      <div class="node" id="n1" style="left:0">ICON_COIN_L<span>Wang EPF</span></div>
+      <div class="node hot" id="n2" style="left:280px">ICON_SCALE_L<span>Faraid</span></div>
+      <div class="node" id="n3" style="left:560px">ICON_FAMILY_L<span>Waris</span></div>
+    </div>
+  </div>
+
+  <!-- pie -->
+  <div id="pie" class="card abs">
+    <svg class="donut" viewBox="0 0 220 220" id="donut"></svg>
+    <div><div class="t1">Bahagian isteri</div><div class="t2 gold">1/8</div><div class="t3" id="pieval">≈ RM62,500 sahaja</div></div>
+  </div>
+
+  <!-- hibah comparison -->
+  <div id="hibah" class="card abs">
+    <div class="head">ICON_SHIELD_L<span class="t">HIBAH TAKAFUL</span><span class="pill" style="margin-left:auto">TERUS KE ISTERI</span></div>
+    <div class="bar" id="bar1"><span class="lab">Faraid · bahagian isteri</span><span class="val" style="color:#dfe7f5">RM62,500</span><div class="trk"><i class="fill" style="background:rgba(255,255,255,.55)"></i></div></div>
+    <div class="bar" id="bar2"><span class="lab">Hibah takaful (instant)</span><span class="val gold">RM500,000</span><div class="trk"><i class="fill" style="background:var(--goldg)"></i></div></div>
+  </div>
+
+  <!-- 3 reasons -->
+  <div id="why" class="card abs">
+    <div class="t">HIBAH RM500K MEMBANTU ISTERI</div>
+    <div class="r" id="r1"><span class="n">1</span>Langsaikan baki hutang<span class="ck">ICON_CHECK_G</span></div>
+    <div class="r" id="r2"><span class="n">2</span>Kos urus harta pusaka<span class="ck">ICON_CHECK_G</span></div>
+    <div class="r" id="r3"><span class="n">3</span>Komitmen &amp; anak-anak<span class="ck">ICON_CHECK_G</span></div>
+  </div>
+  <div id="gap" class="abs">
+    <i class="line"><i id="gapfill"></i></i>
+    <span class="e" style="left:30px">GAP MASA</span><span class="e gold" style="right:30px">KERJA SEMULA</span>
+    <svg class="abs" id="gapdot" width="30" height="30" style="top:45px;left:160px"><circle cx="15" cy="15" r="11" fill="#f6d98b" stroke="#0a1a33" stroke-width="3"/></svg>
+  </div>
+
+  <!-- captions + watermark -->
+  <div id="cap" class="abs"></div>
+  <div id="wm" class="abs">
+    <div class="h"><span class="lg">IG_LOGO</span>@syaliana_soffian</div>
+    <div class="h"><span class="lg">TT_LOGO</span>@syaliana.soffian</div>
+  </div>
+
+  <!-- cover -->
+  <div id="cover" class="abs">
+    <div class="shade"></div>
+    <div class="chip tag" style="position:absolute"><span class="dot">ICON_TREND</span>PENAMA EPF ≠ PEMILIK</div>
+    <div class="hook">
+      <div class="l1">RM500K EPF suami,<br>isteri cuma dapat…</div>
+      <div class="l2 gold">1/8 ?!</div>
+      <div class="l3">Ramai isteri tak tahu ini</div>
+    </div>
+  </div>
+
+  <!-- ending -->
+  <div id="end" class="abs">
+    <div class="bg"></div>
+    <div class="box">
+      <div class="f">FOLLOW <span>•</span> LIKE <span>•</span> SHARE</div>
+      <div class="sep"></div>
+      <div class="acc" id="a1"><span class="lg ig">IG_LOGO</span>@syaliana_soffian</div>
+      <div class="acc" id="a2"><span class="lg tt">TT_LOGO</span>@syaliana.soffian</div>
+      <div class="sep"></div>
+      <div class="dm" id="dm">DM for FREE Consultation for Takaful</div>
+    </div>
+  </div>
+  <svg id="guides" class="abs" viewBox="0 0 1080 1920"><rect x="120" y="220" width="840" height="1220" fill="none" stroke="#f0f" stroke-width="4" stroke-dasharray="20 12"/></svg>
+</div>
+<script type="module" src="overlay.js"></script>
+</body>
+</html>
