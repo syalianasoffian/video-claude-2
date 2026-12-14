@@ -18,6 +18,8 @@ SR = fx.SR
 COVER = 1.0        # hook cover before narration starts
 ENDING = 1.0       # follow / like / share card
 MAX_PAUSE = 0.30   # any silence longer than this is shortened to this
+FAST_PAUSE = 0.08  # pauses inside the sped-up "kenapa" section
+FAST_RATE = 1.2    # speed of that section (pitch preserved)
 
 # transcription fixes (by exact word, in order of appearance)
 FIX = {" uang": " wang", " anda": " andai", " banyaknya.": " banyaknya!"}
@@ -72,37 +74,77 @@ def main():
     voice = enhance()
     gaps = silences(voice, words)
 
+    # fast section: "Agak-agak kenapa ... ditinggalkan." was halting → tighter pauses + slight speed-up
+    fa = next(w for w in words if w["w"].strip() == "Agak")["s"] - 0.05
+    fb = next(w for w in words if w["w"].strip() == "ditinggalkan.")["e"] + 0.05
+    hop = int(0.01 * SR)
+    db = 20 * np.log10(np.sqrt(np.convolve(voice ** 2, np.ones(hop) / hop, mode="same")[::hop]) + 1e-9)
+    fast_gaps, i = [], int(fa * 100) + 1
+    while i < int(fb * 100):
+        if db[i] < -34:
+            j = i
+            while j < len(db) and db[j] < -34: j += 1
+            if j - i >= 10: fast_gaps.append((i / 100, min(j, int(fb * 100)) / 100))
+            i = j
+        else: i += 1
+    gaps = [g for g in gaps if not (fa <= g[0] and g[1] <= fb + 0.3)] + fast_gaps
+    gaps = sorted(gaps)
+
     # keep-segments: everything except the middle of each long gap
     keep, cur = [], 0.0
-    lead_trim = None
     for a, b in gaps:
         if a <= 0.01:          # leading silence → cut completely (cover covers it)
             cur = max(0.0, b - 0.05); continue
-        half = MAX_PAUSE / 2
+        half = (FAST_PAUSE if fa <= a < fb else MAX_PAUSE) / 2
+        if b - a <= 2 * half: continue
         keep.append((cur, a + half)); cur = b - half
     end_src = words[-1]["e"] + 0.25
     keep.append((cur, min(end_src, len(voice) / SR)))
-    keep = [(a, b) for a, b in keep if b - a > 0.02]
-
-    def tmap(t):
-        acc = COVER
-        for a, b in keep:
-            if t < a: return acc
-            if t <= b: return acc + t - a
-            acc += b - a
-        return acc
-
-    narr = sum(b - a for a, b in keep)
-    total = COVER + narr + ENDING
-    n = int(round(total * SR))
-    out_voice = np.zeros(n, np.float32)
-    o = int(COVER * SR)
-    f = int(0.012 * SR)
+    # split at the fast-section boundaries and tag each piece with its rate
+    pieces = []
     for a, b in keep:
+        cuts = sorted({a, b} | {c for c in (fa, fb) if a < c < b})
+        for x, y in zip(cuts, cuts[1:]):
+            if y - x > 0.02: pieces.append([x, y, FAST_RATE if fa <= x and y <= fb else 1.0])
+
+    f = int(0.012 * SR)
+    def faded(a, b):
         seg = voice[int(a * SR):int(b * SR)].copy()
         if len(seg) > 2 * f:
             seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
-        out_voice[o:o + len(seg)] += seg; o += len(seg)
+        return seg
+    def stretch(x, rate):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                            "-af", f"atempo={rate}", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(),
+                           capture_output=True, check=True)
+        return np.frombuffer(r.stdout, np.float32)
+
+    # render voice; consecutive fast pieces are stretched together, actual ratio stored per piece
+    chunks, k = [], 0
+    while k < len(pieces):
+        if pieces[k][2] == 1.0:
+            seg = faded(*pieces[k][:2]); pieces[k][2] = 1.0; chunks.append(seg); k += 1; continue
+        grp = []
+        while k < len(pieces) and pieces[k][2] != 1.0: grp.append(k); k += 1
+        raw = np.concatenate([faded(*pieces[g][:2]) for g in grp])
+        st = stretch(raw, FAST_RATE); ratio = len(raw) / max(1, len(st))
+        for g in grp: pieces[g][2] = ratio
+        chunks.append(st)
+    vo = np.concatenate(chunks)
+
+    def tmap(t):
+        acc = COVER
+        for a, b, r in pieces:
+            if t < a: return acc
+            if t <= b: return acc + (t - a) / r
+            acc += (b - a) / r
+        return acc
+
+    narr = len(vo) / SR
+    total = COVER + narr + ENDING
+    n = int(round(total * SR))
+    out_voice = np.zeros(n, np.float32)
+    out_voice[int(COVER * SR):int(COVER * SR) + len(vo)] = vo
 
     mw = [{"w": w["w"].strip(), "s": round(tmap(w["s"]), 3), "e": round(tmap(w["e"]), 3)} for w in words]
     tl = {"fps": 30, "W": 1080, "H": 1920, "cover": COVER, "narr_end": round(COVER + narr, 3),
