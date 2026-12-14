@@ -85,7 +85,7 @@ TOTAL = COVER + NAR + OUTRO
 print(f"narration {len(v)/SR:.2f}s -> {NAR:.2f}s   total {TOTAL:.2f}s   cuts {len(cuts)}")
 
 # 3) words (cleaned spelling for subtitles) on the final clock
-FIX = {"istri": "isteri", "istri.": "isteri.", "Istri": "Isteri", "istrinya": "isterinya", "porsiun": "porsion",
+FIX = {"istri": "isteri", "istri.": "isteri.", "Istri": "Isteri", "istrinya": "isterinya", "porsiun": "portion",
        "perlapan": "per lapan", "libeliti,": "liabiliti,", "waksiat?": "wasiat?", "seramai": "ramai", "Okay,": "Okey,"}
 tr = json.load(open(os.path.join(S, "transcript.json")))
 words = []
