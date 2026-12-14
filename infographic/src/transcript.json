@@ -1,0 +1,881 @@
+[
+ {
+  "start": 0.0,
+  "end": 5.68,
+  "text": " Suami meninggal dunia, siapakah yang layak menuntut harta pusaka suami?",
+  "words": [
+   {
+    "w": " Suami",
+    "s": 0.0,
+    "e": 1.38
+   },
+   {
+    "w": " meninggal",
+    "s": 1.38,
+    "e": 1.84
+   },
+   {
+    "w": " dunia,",
+    "s": 1.84,
+    "e": 2.32
+   },
+   {
+    "w": " siapakah",
+    "s": 2.58,
+    "e": 2.96
+   },
+   {
+    "w": " yang",
+    "s": 2.96,
+    "e": 3.24
+   },
+   {
+    "w": " layak",
+    "s": 3.24,
+    "e": 3.64
+   },
+   {
+    "w": " menuntut",
+    "s": 3.64,
+    "e": 4.24
+   },
+   {
+    "w": " harta",
+    "s": 4.24,
+    "e": 4.7
+   },
+   {
+    "w": " pusaka",
+    "s": 4.7,
+    "e": 5.16
+   },
+   {
+    "w": " suami?",
+    "s": 5.16,
+    "e": 5.68
+   }
+  ]
+ },
+ {
+  "start": 6.02,
+  "end": 14.02,
+  "text": " Lihat lima jari ini. Yang pertama, ibu. Yang kedua, ayah. Yang ketiga, anak lelaki. Yang keempat, anak perempuan.",
+  "words": [
+   {
+    "w": " Lihat",
+    "s": 6.02,
+    "e": 6.26
+   },
+   {
+    "w": " lima",
+    "s": 6.26,
+    "e": 6.66
+   },
+   {
+    "w": " jari",
+    "s": 6.66,
+    "e": 6.84
+   },
+   {
+    "w": " ini.",
+    "s": 6.84,
+    "e": 7.34
+   },
+   {
+    "w": " Yang",
+    "s": 7.6,
+    "e": 7.6
+   },
+   {
+    "w": " pertama,",
+    "s": 7.6,
+    "e": 8.06
+   },
+   {
+    "w": " ibu.",
+    "s": 8.36,
+    "e": 8.68
+   },
+   {
+    "w": " Yang",
+    "s": 8.9,
+    "e": 9.12
+   },
+   {
+    "w": " kedua,",
+    "s": 9.12,
+    "e": 9.52
+   },
+   {
+    "w": " ayah.",
+    "s": 9.62,
+    "e": 10.0
+   },
+   {
+    "w": " Yang",
+    "s": 10.3,
+    "e": 10.48
+   },
+   {
+    "w": " ketiga,",
+    "s": 10.48,
+    "e": 10.94
+   },
+   {
+    "w": " anak",
+    "s": 11.12,
+    "e": 11.28
+   },
+   {
+    "w": " lelaki.",
+    "s": 11.28,
+    "e": 11.84
+   },
+   {
+    "w": " Yang",
+    "s": 12.26,
+    "e": 12.48
+   },
+   {
+    "w": " keempat,",
+    "s": 12.48,
+    "e": 13.06
+   },
+   {
+    "w": " anak",
+    "s": 13.2,
+    "e": 13.34
+   },
+   {
+    "w": " perempuan.",
+    "s": 13.34,
+    "e": 14.02
+   }
+  ]
+ },
+ {
+  "start": 14.48,
+  "end": 23.16,
+  "text": " Ha, ya. Yang terakhir, baru pasangan. Dan porsiun istri hanya satu perlapan sahaja daripada harta suami.",
+  "words": [
+   {
+    "w": " Ha,",
+    "s": 14.48,
+    "e": 14.48
+   },
+   {
+    "w": " ya.",
+    "s": 14.76,
+    "e": 15.06
+   },
+   {
+    "w": " Yang",
+    "s": 15.18,
+    "e": 15.52
+   },
+   {
+    "w": " terakhir,",
+    "s": 15.52,
+    "e": 16.16
+   },
+   {
+    "w": " baru",
+    "s": 16.42,
+    "e": 16.58
+   },
+   {
+    "w": " pasangan.",
+    "s": 16.58,
+    "e": 17.08
+   },
+   {
+    "w": " Dan",
+    "s": 17.4,
+    "e": 17.68
+   },
+   {
+    "w": " porsiun",
+    "s": 17.68,
+    "e": 18.28
+   },
+   {
+    "w": " istri",
+    "s": 18.28,
+    "e": 18.74
+   },
+   {
+    "w": " hanya",
+    "s": 18.74,
+    "e": 19.18
+   },
+   {
+    "w": " satu",
+    "s": 19.18,
+    "e": 19.8
+   },
+   {
+    "w": " perlapan",
+    "s": 19.8,
+    "e": 20.34
+   },
+   {
+    "w": " sahaja",
+    "s": 20.34,
+    "e": 20.92
+   },
+   {
+    "w": " daripada",
+    "s": 20.92,
+    "e": 21.62
+   },
+   {
+    "w": " harta",
+    "s": 21.62,
+    "e": 22.46
+   },
+   {
+    "w": " suami.",
+    "s": 22.46,
+    "e": 23.16
+   }
+  ]
+ },
+ {
+  "start": 23.56,
+  "end": 28.36,
+  "text": " Okay, seandainya suami meninggal dunia, siapakah yang perlu uruskan semuanya?",
+  "words": [
+   {
+    "w": " Okay,",
+    "s": 23.56,
+    "e": 24.18
+   },
+   {
+    "w": " seandainya",
+    "s": 24.42,
+    "e": 24.88
+   },
+   {
+    "w": " suami",
+    "s": 24.88,
+    "e": 25.3
+   },
+   {
+    "w": " meninggal",
+    "s": 25.3,
+    "e": 25.76
+   },
+   {
+    "w": " dunia,",
+    "s": 25.76,
+    "e": 26.28
+   },
+   {
+    "w": " siapakah",
+    "s": 26.36,
+    "e": 26.82
+   },
+   {
+    "w": " yang",
+    "s": 26.82,
+    "e": 27.04
+   },
+   {
+    "w": " perlu",
+    "s": 27.04,
+    "e": 27.28
+   },
+   {
+    "w": " uruskan",
+    "s": 27.28,
+    "e": 27.9
+   },
+   {
+    "w": " semuanya?",
+    "s": 27.9,
+    "e": 28.36
+   }
+  ]
+ },
+ {
+  "start": 28.36,
+  "end": 36.38,
+  "text": " Ha, ya. Istri yang perlu uruskan semuanya. Istri perlu uruskan perbelanjaan pengurusan jenazah.",
+  "words": [
+   {
+    "w": " Ha,",
+    "s": 28.36,
+    "e": 28.36
+   },
+   {
+    "w": " ya.",
+    "s": 29.18,
+    "e": 29.62
+   },
+   {
+    "w": " Istri",
+    "s": 29.86,
+    "e": 30.28
+   },
+   {
+    "w": " yang",
+    "s": 30.28,
+    "e": 30.5
+   },
+   {
+    "w": " perlu",
+    "s": 30.5,
+    "e": 30.76
+   },
+   {
+    "w": " uruskan",
+    "s": 30.76,
+    "e": 31.4
+   },
+   {
+    "w": " semuanya.",
+    "s": 31.4,
+    "e": 32.0
+   },
+   {
+    "w": " Istri",
+    "s": 32.14,
+    "e": 32.52
+   },
+   {
+    "w": " perlu",
+    "s": 32.52,
+    "e": 33.08
+   },
+   {
+    "w": " uruskan",
+    "s": 33.08,
+    "e": 33.7
+   },
+   {
+    "w": " perbelanjaan",
+    "s": 33.7,
+    "e": 34.56
+   },
+   {
+    "w": " pengurusan",
+    "s": 34.56,
+    "e": 35.22
+   },
+   {
+    "w": " jenazah.",
+    "s": 35.22,
+    "e": 36.38
+   }
+  ]
+ },
+ {
+  "start": 36.42,
+  "end": 45.22,
+  "text": " Kemudian, perlu uruskan segala hutang, libeliti, tunggakan yang masih ada di bank yang tidak dilindungi sepenuhnya.",
+  "words": [
+   {
+    "w": " Kemudian,",
+    "s": 36.42,
+    "e": 37.24
+   },
+   {
+    "w": " perlu",
+    "s": 37.56,
+    "e": 37.66
+   },
+   {
+    "w": " uruskan",
+    "s": 37.66,
+    "e": 38.5
+   },
+   {
+    "w": " segala",
+    "s": 38.5,
+    "e": 39.04
+   },
+   {
+    "w": " hutang,",
+    "s": 39.04,
+    "e": 39.78
+   },
+   {
+    "w": " libeliti,",
+    "s": 39.9,
+    "e": 40.62
+   },
+   {
+    "w": " tunggakan",
+    "s": 40.86,
+    "e": 41.22
+   },
+   {
+    "w": " yang",
+    "s": 41.22,
+    "e": 41.4
+   },
+   {
+    "w": " masih",
+    "s": 41.4,
+    "e": 41.82
+   },
+   {
+    "w": " ada",
+    "s": 41.82,
+    "e": 42.32
+   },
+   {
+    "w": " di",
+    "s": 42.32,
+    "e": 42.74
+   },
+   {
+    "w": " bank",
+    "s": 42.74,
+    "e": 42.96
+   },
+   {
+    "w": " yang",
+    "s": 42.96,
+    "e": 43.26
+   },
+   {
+    "w": " tidak",
+    "s": 43.26,
+    "e": 43.68
+   },
+   {
+    "w": " dilindungi",
+    "s": 43.68,
+    "e": 44.4
+   },
+   {
+    "w": " sepenuhnya.",
+    "s": 44.4,
+    "e": 45.22
+   }
+  ]
+ },
+ {
+  "start": 45.78,
+  "end": 52.6,
+  "text": " Ketiga, istri perlu selesaikan apa-apa tunggakan zakat, cukai yang masih ada.",
+  "words": [
+   {
+    "w": " Ketiga,",
+    "s": 45.78,
+    "e": 46.28
+   },
+   {
+    "w": " istri",
+    "s": 46.62,
+    "e": 46.98
+   },
+   {
+    "w": " perlu",
+    "s": 46.98,
+    "e": 47.32
+   },
+   {
+    "w": " selesaikan",
+    "s": 47.32,
+    "e": 48.24
+   },
+   {
+    "w": " apa",
+    "s": 48.24,
+    "e": 48.58
+   },
+   {
+    "w": "-apa",
+    "s": 48.58,
+    "e": 48.86
+   },
+   {
+    "w": " tunggakan",
+    "s": 48.86,
+    "e": 49.54
+   },
+   {
+    "w": " zakat,",
+    "s": 49.54,
+    "e": 50.48
+   },
+   {
+    "w": " cukai",
+    "s": 50.62,
+    "e": 51.16
+   },
+   {
+    "w": " yang",
+    "s": 51.16,
+    "e": 51.38
+   },
+   {
+    "w": " masih",
+    "s": 51.38,
+    "e": 51.84
+   },
+   {
+    "w": " ada.",
+    "s": 51.84,
+    "e": 52.6
+   }
+  ]
+ },
+ {
+  "start": 52.6,
+  "end": 61.54,
+  "text": " Barulah, tuntutan harta sepencarian boleh dilakukan. Dan seterusnya, adakah suami ada tinggalkan apa-apa waksiat?",
+  "words": [
+   {
+    "w": " Barulah,",
+    "s": 52.6,
+    "e": 53.46
+   },
+   {
+    "w": " tuntutan",
+    "s": 53.52,
+    "e": 54.08
+   },
+   {
+    "w": " harta",
+    "s": 54.08,
+    "e": 54.58
+   },
+   {
+    "w": " sepencarian",
+    "s": 54.58,
+    "e": 55.38
+   },
+   {
+    "w": " boleh",
+    "s": 55.38,
+    "e": 55.9
+   },
+   {
+    "w": " dilakukan.",
+    "s": 55.9,
+    "e": 56.62
+   },
+   {
+    "w": " Dan",
+    "s": 57.14,
+    "e": 57.32
+   },
+   {
+    "w": " seterusnya,",
+    "s": 57.32,
+    "e": 58.34
+   },
+   {
+    "w": " adakah",
+    "s": 58.54,
+    "e": 58.94
+   },
+   {
+    "w": " suami",
+    "s": 58.94,
+    "e": 59.3
+   },
+   {
+    "w": " ada",
+    "s": 59.3,
+    "e": 59.56
+   },
+   {
+    "w": " tinggalkan",
+    "s": 59.56,
+    "e": 60.18
+   },
+   {
+    "w": " apa",
+    "s": 60.18,
+    "e": 60.5
+   },
+   {
+    "w": "-apa",
+    "s": 60.5,
+    "e": 60.76
+   },
+   {
+    "w": " waksiat?",
+    "s": 60.76,
+    "e": 61.54
+   }
+  ]
+ },
+ {
+  "start": 61.76,
+  "end": 66.76,
+  "text": " Dan terakhir, barulah urusan faraid boleh dilaksanakan.",
+  "words": [
+   {
+    "w": " Dan",
+    "s": 61.76,
+    "e": 62.24
+   },
+   {
+    "w": " terakhir,",
+    "s": 62.24,
+    "e": 62.86
+   },
+   {
+    "w": " barulah",
+    "s": 63.06,
+    "e": 63.56
+   },
+   {
+    "w": " urusan",
+    "s": 63.56,
+    "e": 64.26
+   },
+   {
+    "w": " faraid",
+    "s": 64.26,
+    "e": 65.14
+   },
+   {
+    "w": " boleh",
+    "s": 65.14,
+    "e": 65.72
+   },
+   {
+    "w": " dilaksanakan.",
+    "s": 65.72,
+    "e": 66.76
+   }
+  ]
+ },
+ {
+  "start": 66.76,
+  "end": 76.8,
+  "text": " Dan semua ini jatuh atas beban istri. Sebab itu, seramai suami yang sediakan hibah takaful untuk istri.",
+  "words": [
+   {
+    "w": " Dan",
+    "s": 66.76,
+    "e": 67.28
+   },
+   {
+    "w": " semua",
+    "s": 67.28,
+    "e": 67.66
+   },
+   {
+    "w": " ini",
+    "s": 67.66,
+    "e": 68.2
+   },
+   {
+    "w": " jatuh",
+    "s": 68.2,
+    "e": 68.94
+   },
+   {
+    "w": " atas",
+    "s": 68.94,
+    "e": 69.88
+   },
+   {
+    "w": " beban",
+    "s": 69.88,
+    "e": 70.3
+   },
+   {
+    "w": " istri.",
+    "s": 70.3,
+    "e": 70.88
+   },
+   {
+    "w": " Sebab",
+    "s": 71.22,
+    "e": 71.4
+   },
+   {
+    "w": " itu,",
+    "s": 71.4,
+    "e": 72.28
+   },
+   {
+    "w": " seramai",
+    "s": 72.5,
+    "e": 73.28
+   },
+   {
+    "w": " suami",
+    "s": 73.28,
+    "e": 73.82
+   },
+   {
+    "w": " yang",
+    "s": 73.82,
+    "e": 74.14
+   },
+   {
+    "w": " sediakan",
+    "s": 74.14,
+    "e": 74.66
+   },
+   {
+    "w": " hibah",
+    "s": 74.66,
+    "e": 75.08
+   },
+   {
+    "w": " takaful",
+    "s": 75.08,
+    "e": 75.84
+   },
+   {
+    "w": " untuk",
+    "s": 75.84,
+    "e": 76.18
+   },
+   {
+    "w": " istri.",
+    "s": 76.18,
+    "e": 76.8
+   }
+  ]
+ },
+ {
+  "start": 76.9,
+  "end": 82.9,
+  "text": " Sebab dia tahu istrinya akan tanggung beban yang sangat berat andai dia pergi satu hari nanti.",
+  "words": [
+   {
+    "w": " Sebab",
+    "s": 76.9,
+    "e": 77.16
+   },
+   {
+    "w": " dia",
+    "s": 77.16,
+    "e": 77.42
+   },
+   {
+    "w": " tahu",
+    "s": 77.42,
+    "e": 77.74
+   },
+   {
+    "w": " istrinya",
+    "s": 77.74,
+    "e": 78.34
+   },
+   {
+    "w": " akan",
+    "s": 78.34,
+    "e": 78.56
+   },
+   {
+    "w": " tanggung",
+    "s": 78.56,
+    "e": 78.9
+   },
+   {
+    "w": " beban",
+    "s": 78.9,
+    "e": 79.32
+   },
+   {
+    "w": " yang",
+    "s": 79.32,
+    "e": 79.62
+   },
+   {
+    "w": " sangat",
+    "s": 79.62,
+    "e": 80.1
+   },
+   {
+    "w": " berat",
+    "s": 80.1,
+    "e": 80.5
+   },
+   {
+    "w": " andai",
+    "s": 80.5,
+    "e": 80.94
+   },
+   {
+    "w": " dia",
+    "s": 80.94,
+    "e": 81.48
+   },
+   {
+    "w": " pergi",
+    "s": 81.48,
+    "e": 81.86
+   },
+   {
+    "w": " satu",
+    "s": 81.86,
+    "e": 82.26
+   },
+   {
+    "w": " hari",
+    "s": 82.26,
+    "e": 82.5
+   },
+   {
+    "w": " nanti.",
+    "s": 82.5,
+    "e": 82.9
+   }
+  ]
+ },
+ {
+  "start": 83.32,
+  "end": 89.94,
+  "text": " Hibah RM350,000 serendah RM90. DM sekarang untuk konsultasi.",
+  "words": [
+   {
+    "w": " Hibah",
+    "s": 83.32,
+    "e": 84.04
+   },
+   {
+    "w": " RM350",
+    "s": 84.04,
+    "e": 84.84
+   },
+   {
+    "w": ",000",
+    "s": 84.84,
+    "e": 85.96
+   },
+   {
+    "w": " serendah",
+    "s": 85.96,
+    "e": 86.52
+   },
+   {
+    "w": " RM90.",
+    "s": 86.52,
+    "e": 87.22
+   },
+   {
+    "w": " DM",
+    "s": 87.74,
+    "e": 87.98
+   },
+   {
+    "w": " sekarang",
+    "s": 87.98,
+    "e": 88.5
+   },
+   {
+    "w": " untuk",
+    "s": 88.5,
+    "e": 89.12
+   },
+   {
+    "w": " konsultasi.",
+    "s": 89.12,
+    "e": 89.94
+   }
+  ]
+ }
+]
