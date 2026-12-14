@@ -1,0 +1,1012 @@
+[
+ {
+  "start": 0.0,
+  "end": 5.0,
+  "text": " 90 bilion harta beku tidak dituntut, banyaknya.",
+  "words": [
+   {
+    "w": " 90",
+    "s": 0.0,
+    "e": 0.76
+   },
+   {
+    "w": " bilion",
+    "s": 0.76,
+    "e": 1.7
+   },
+   {
+    "w": " harta",
+    "s": 1.7,
+    "e": 2.22
+   },
+   {
+    "w": " beku",
+    "s": 2.22,
+    "e": 2.56
+   },
+   {
+    "w": " tidak",
+    "s": 2.56,
+    "e": 2.9
+   },
+   {
+    "w": " dituntut,",
+    "s": 2.9,
+    "e": 3.9
+   },
+   {
+    "w": " banyaknya.",
+    "s": 4.06,
+    "e": 5.0
+   }
+  ]
+ },
+ {
+  "start": 6.02,
+  "end": 8.68,
+  "text": " Agak-agak kenapa masalah ini berlaku?",
+  "words": [
+   {
+    "w": " Agak",
+    "s": 6.02,
+    "e": 6.38
+   },
+   {
+    "w": "-agak",
+    "s": 6.38,
+    "e": 6.78
+   },
+   {
+    "w": " kenapa",
+    "s": 6.78,
+    "e": 7.28
+   },
+   {
+    "w": " masalah",
+    "s": 7.28,
+    "e": 7.74
+   },
+   {
+    "w": " ini",
+    "s": 7.74,
+    "e": 8.02
+   },
+   {
+    "w": " berlaku?",
+    "s": 8.02,
+    "e": 8.68
+   }
+  ]
+ },
+ {
+  "start": 9.2,
+  "end": 18.72,
+  "text": " Antara sebab utamanya pastinya adalah kerana kos uang yang tiada disediakan kepada waris keluarga yang ditinggalkan.",
+  "words": [
+   {
+    "w": " Antara",
+    "s": 9.2,
+    "e": 9.76
+   },
+   {
+    "w": " sebab",
+    "s": 9.76,
+    "e": 10.14
+   },
+   {
+    "w": " utamanya",
+    "s": 10.14,
+    "e": 10.78
+   },
+   {
+    "w": " pastinya",
+    "s": 10.78,
+    "e": 11.58
+   },
+   {
+    "w": " adalah",
+    "s": 11.58,
+    "e": 11.92
+   },
+   {
+    "w": " kerana",
+    "s": 11.92,
+    "e": 12.28
+   },
+   {
+    "w": " kos",
+    "s": 12.28,
+    "e": 12.96
+   },
+   {
+    "w": " uang",
+    "s": 12.96,
+    "e": 13.72
+   },
+   {
+    "w": " yang",
+    "s": 13.72,
+    "e": 14.16
+   },
+   {
+    "w": " tiada",
+    "s": 14.16,
+    "e": 15.14
+   },
+   {
+    "w": " disediakan",
+    "s": 15.14,
+    "e": 16.12
+   },
+   {
+    "w": " kepada",
+    "s": 16.12,
+    "e": 16.92
+   },
+   {
+    "w": " waris",
+    "s": 16.92,
+    "e": 17.44
+   },
+   {
+    "w": " keluarga",
+    "s": 17.44,
+    "e": 18.0
+   },
+   {
+    "w": " yang",
+    "s": 18.0,
+    "e": 18.14
+   },
+   {
+    "w": " ditinggalkan.",
+    "s": 18.14,
+    "e": 18.72
+   }
+  ]
+ },
+ {
+  "start": 19.36,
+  "end": 23.34,
+  "text": " So, ada tiga tips untuk kita uruskan harta pusaka kita.",
+  "words": [
+   {
+    "w": " So,",
+    "s": 19.36,
+    "e": 19.38
+   },
+   {
+    "w": " ada",
+    "s": 19.66,
+    "e": 19.9
+   },
+   {
+    "w": " tiga",
+    "s": 19.9,
+    "e": 20.36
+   },
+   {
+    "w": " tips",
+    "s": 20.36,
+    "e": 20.72
+   },
+   {
+    "w": " untuk",
+    "s": 20.72,
+    "e": 21.06
+   },
+   {
+    "w": " kita",
+    "s": 21.06,
+    "e": 21.46
+   },
+   {
+    "w": " uruskan",
+    "s": 21.46,
+    "e": 22.0
+   },
+   {
+    "w": " harta",
+    "s": 22.0,
+    "e": 22.4
+   },
+   {
+    "w": " pusaka",
+    "s": 22.4,
+    "e": 22.82
+   },
+   {
+    "w": " kita.",
+    "s": 22.82,
+    "e": 23.34
+   }
+  ]
+ },
+ {
+  "start": 23.82,
+  "end": 28.52,
+  "text": " Andai kita pergi satu hari nanti, waris dapat selesaikan dengan yang baik.",
+  "words": [
+   {
+    "w": " Andai",
+    "s": 23.82,
+    "e": 23.96
+   },
+   {
+    "w": " kita",
+    "s": 23.96,
+    "e": 24.28
+   },
+   {
+    "w": " pergi",
+    "s": 24.28,
+    "e": 24.58
+   },
+   {
+    "w": " satu",
+    "s": 24.58,
+    "e": 24.86
+   },
+   {
+    "w": " hari",
+    "s": 24.86,
+    "e": 25.06
+   },
+   {
+    "w": " nanti,",
+    "s": 25.06,
+    "e": 25.66
+   },
+   {
+    "w": " waris",
+    "s": 25.94,
+    "e": 26.28
+   },
+   {
+    "w": " dapat",
+    "s": 26.28,
+    "e": 26.64
+   },
+   {
+    "w": " selesaikan",
+    "s": 26.64,
+    "e": 27.68
+   },
+   {
+    "w": " dengan",
+    "s": 27.68,
+    "e": 27.98
+   },
+   {
+    "w": " yang",
+    "s": 27.98,
+    "e": 28.28
+   },
+   {
+    "w": " baik.",
+    "s": 28.28,
+    "e": 28.52
+   }
+  ]
+ },
+ {
+  "start": 28.52,
+  "end": 33.88,
+  "text": " Yang pertama, sediakan wasiat untuk pelantikan pentadbir.",
+  "words": [
+   {
+    "w": " Yang",
+    "s": 28.52,
+    "e": 29.52
+   },
+   {
+    "w": " pertama,",
+    "s": 29.52,
+    "e": 30.4
+   },
+   {
+    "w": " sediakan",
+    "s": 30.64,
+    "e": 31.18
+   },
+   {
+    "w": " wasiat",
+    "s": 31.18,
+    "e": 31.76
+   },
+   {
+    "w": " untuk",
+    "s": 31.76,
+    "e": 32.42
+   },
+   {
+    "w": " pelantikan",
+    "s": 32.42,
+    "e": 33.1
+   },
+   {
+    "w": " pentadbir.",
+    "s": 33.1,
+    "e": 33.88
+   }
+  ]
+ },
+ {
+  "start": 34.14,
+  "end": 39.0,
+  "text": " Pelantikan pentadbir ini dapat memudahkan cara setelah kita pergi.",
+  "words": [
+   {
+    "w": " Pelantikan",
+    "s": 34.14,
+    "e": 34.64
+   },
+   {
+    "w": " pentadbir",
+    "s": 34.64,
+    "e": 35.24
+   },
+   {
+    "w": " ini",
+    "s": 35.24,
+    "e": 35.64
+   },
+   {
+    "w": " dapat",
+    "s": 35.64,
+    "e": 35.98
+   },
+   {
+    "w": " memudahkan",
+    "s": 35.98,
+    "e": 36.88
+   },
+   {
+    "w": " cara",
+    "s": 36.88,
+    "e": 37.62
+   },
+   {
+    "w": " setelah",
+    "s": 37.62,
+    "e": 38.36
+   },
+   {
+    "w": " kita",
+    "s": 38.36,
+    "e": 38.62
+   },
+   {
+    "w": " pergi.",
+    "s": 38.62,
+    "e": 39.0
+   }
+  ]
+ },
+ {
+  "start": 39.12,
+  "end": 48.36,
+  "text": " Kerana setelah kita pergi, ahli keluarga tak pasti nak lantik siapakah orang yang paling amanah dalam uruskan harta pusaka kita.",
+  "words": [
+   {
+    "w": " Kerana",
+    "s": 39.12,
+    "e": 39.46
+   },
+   {
+    "w": " setelah",
+    "s": 39.46,
+    "e": 39.92
+   },
+   {
+    "w": " kita",
+    "s": 39.92,
+    "e": 40.22
+   },
+   {
+    "w": " pergi,",
+    "s": 40.22,
+    "e": 40.96
+   },
+   {
+    "w": " ahli",
+    "s": 41.32,
+    "e": 41.44
+   },
+   {
+    "w": " keluarga",
+    "s": 41.44,
+    "e": 42.1
+   },
+   {
+    "w": " tak",
+    "s": 42.1,
+    "e": 42.44
+   },
+   {
+    "w": " pasti",
+    "s": 42.44,
+    "e": 42.94
+   },
+   {
+    "w": " nak",
+    "s": 42.94,
+    "e": 43.16
+   },
+   {
+    "w": " lantik",
+    "s": 43.16,
+    "e": 43.68
+   },
+   {
+    "w": " siapakah",
+    "s": 43.68,
+    "e": 44.2
+   },
+   {
+    "w": " orang",
+    "s": 44.2,
+    "e": 44.4
+   },
+   {
+    "w": " yang",
+    "s": 44.4,
+    "e": 44.62
+   },
+   {
+    "w": " paling",
+    "s": 44.62,
+    "e": 45.0
+   },
+   {
+    "w": " amanah",
+    "s": 45.0,
+    "e": 45.62
+   },
+   {
+    "w": " dalam",
+    "s": 45.62,
+    "e": 45.88
+   },
+   {
+    "w": " uruskan",
+    "s": 45.88,
+    "e": 46.52
+   },
+   {
+    "w": " harta",
+    "s": 46.52,
+    "e": 46.92
+   },
+   {
+    "w": " pusaka",
+    "s": 46.92,
+    "e": 47.4
+   },
+   {
+    "w": " kita.",
+    "s": 47.4,
+    "e": 48.36
+   }
+  ]
+ },
+ {
+  "start": 48.78,
+  "end": 55.519999999999996,
+  "text": " Yang kedua, buat hibah amanah atau hibah harta untuk harta-harta yang boleh dihibahkan.",
+  "words": [
+   {
+    "w": " Yang",
+    "s": 48.78,
+    "e": 49.26
+   },
+   {
+    "w": " kedua,",
+    "s": 49.26,
+    "e": 50.08
+   },
+   {
+    "w": " buat",
+    "s": 50.48,
+    "e": 50.76
+   },
+   {
+    "w": " hibah",
+    "s": 50.76,
+    "e": 51.38
+   },
+   {
+    "w": " amanah",
+    "s": 51.38,
+    "e": 52.06
+   },
+   {
+    "w": " atau",
+    "s": 52.06,
+    "e": 52.34
+   },
+   {
+    "w": " hibah",
+    "s": 52.34,
+    "e": 52.76
+   },
+   {
+    "w": " harta",
+    "s": 52.76,
+    "e": 53.22
+   },
+   {
+    "w": " untuk",
+    "s": 53.22,
+    "e": 53.94
+   },
+   {
+    "w": " harta",
+    "s": 53.94,
+    "e": 54.34
+   },
+   {
+    "w": "-harta",
+    "s": 54.34,
+    "e": 54.58
+   },
+   {
+    "w": " yang",
+    "s": 54.58,
+    "e": 54.88
+   },
+   {
+    "w": " boleh",
+    "s": 54.88,
+    "e": 55.14
+   },
+   {
+    "w": " dihibahkan.",
+    "s": 55.14,
+    "e": 55.6
+   }
+  ]
+ },
+ {
+  "start": 55.6,
+  "end": 68.92,
+  "text": " Yang ketiga, sediakan hibah takaful yang secukupnya supaya keluarga yang ditinggalkan ada instant cash untuk mereka uruskan harta pusaka kita.",
+  "words": [
+   {
+    "w": " Yang",
+    "s": 55.6,
+    "e": 56.7
+   },
+   {
+    "w": " ketiga,",
+    "s": 56.7,
+    "e": 57.64
+   },
+   {
+    "w": " sediakan",
+    "s": 58.04,
+    "e": 58.66
+   },
+   {
+    "w": " hibah",
+    "s": 58.66,
+    "e": 59.1
+   },
+   {
+    "w": " takaful",
+    "s": 59.1,
+    "e": 59.76
+   },
+   {
+    "w": " yang",
+    "s": 59.76,
+    "e": 60.16
+   },
+   {
+    "w": " secukupnya",
+    "s": 60.16,
+    "e": 61.22
+   },
+   {
+    "w": " supaya",
+    "s": 61.22,
+    "e": 62.28
+   },
+   {
+    "w": " keluarga",
+    "s": 62.28,
+    "e": 62.92
+   },
+   {
+    "w": " yang",
+    "s": 62.92,
+    "e": 63.14
+   },
+   {
+    "w": " ditinggalkan",
+    "s": 63.14,
+    "e": 64.16
+   },
+   {
+    "w": " ada",
+    "s": 64.16,
+    "e": 64.82
+   },
+   {
+    "w": " instant",
+    "s": 64.82,
+    "e": 65.48
+   },
+   {
+    "w": " cash",
+    "s": 65.48,
+    "e": 65.92
+   },
+   {
+    "w": " untuk",
+    "s": 65.92,
+    "e": 66.36
+   },
+   {
+    "w": " mereka",
+    "s": 66.36,
+    "e": 66.84
+   },
+   {
+    "w": " uruskan",
+    "s": 66.84,
+    "e": 67.5
+   },
+   {
+    "w": " harta",
+    "s": 67.5,
+    "e": 67.86
+   },
+   {
+    "w": " pusaka",
+    "s": 67.86,
+    "e": 68.32
+   },
+   {
+    "w": " kita.",
+    "s": 68.32,
+    "e": 68.92
+   }
+  ]
+ },
+ {
+  "start": 69.06,
+  "end": 71.2,
+  "text": " Apakah kos yang mereka perlu sediakan?",
+  "words": [
+   {
+    "w": " Apakah",
+    "s": 69.06,
+    "e": 69.5
+   },
+   {
+    "w": " kos",
+    "s": 69.5,
+    "e": 69.8
+   },
+   {
+    "w": " yang",
+    "s": 69.8,
+    "e": 70.0
+   },
+   {
+    "w": " mereka",
+    "s": 70.0,
+    "e": 70.28
+   },
+   {
+    "w": " perlu",
+    "s": 70.28,
+    "e": 70.6
+   },
+   {
+    "w": " sediakan?",
+    "s": 70.6,
+    "e": 71.2
+   }
+  ]
+ },
+ {
+  "start": 71.54,
+  "end": 81.56,
+  "text": " Mereka perlu upah peguam, mereka perlu bayar upah legal fees, stamp duty, mereka perlu cairkan aset-aset tersebut.",
+  "words": [
+   {
+    "w": " Mereka",
+    "s": 71.54,
+    "e": 71.82
+   },
+   {
+    "w": " perlu",
+    "s": 71.82,
+    "e": 72.06
+   },
+   {
+    "w": " upah",
+    "s": 72.06,
+    "e": 72.48
+   },
+   {
+    "w": " peguam,",
+    "s": 72.48,
+    "e": 73.24
+   },
+   {
+    "w": " mereka",
+    "s": 73.48,
+    "e": 73.62
+   },
+   {
+    "w": " perlu",
+    "s": 73.62,
+    "e": 74.0
+   },
+   {
+    "w": " bayar",
+    "s": 74.0,
+    "e": 74.48
+   },
+   {
+    "w": " upah",
+    "s": 74.48,
+    "e": 75.92
+   },
+   {
+    "w": " legal",
+    "s": 75.92,
+    "e": 76.42
+   },
+   {
+    "w": " fees,",
+    "s": 76.42,
+    "e": 76.88
+   },
+   {
+    "w": " stamp",
+    "s": 77.24,
+    "e": 77.48
+   },
+   {
+    "w": " duty,",
+    "s": 77.48,
+    "e": 78.08
+   },
+   {
+    "w": " mereka",
+    "s": 78.42,
+    "e": 78.5
+   },
+   {
+    "w": " perlu",
+    "s": 78.5,
+    "e": 79.34
+   },
+   {
+    "w": " cairkan",
+    "s": 79.34,
+    "e": 80.02
+   },
+   {
+    "w": " aset",
+    "s": 80.02,
+    "e": 80.36
+   },
+   {
+    "w": "-aset",
+    "s": 80.36,
+    "e": 80.7
+   },
+   {
+    "w": " tersebut.",
+    "s": 80.7,
+    "e": 81.56
+   }
+  ]
+ },
+ {
+  "start": 81.8,
+  "end": 83.1,
+  "text": " Semua ini perlukan kos.",
+  "words": [
+   {
+    "w": " Semua",
+    "s": 81.8,
+    "e": 82.06
+   },
+   {
+    "w": " ini",
+    "s": 82.06,
+    "e": 82.26
+   },
+   {
+    "w": " perlukan",
+    "s": 82.26,
+    "e": 82.74
+   },
+   {
+    "w": " kos.",
+    "s": 82.74,
+    "e": 83.1
+   }
+  ]
+ },
+ {
+  "start": 83.1,
+  "end": 93.60000000000001,
+  "text": " Dan anda kita sediakan hibah takaful, keluarga ada instant cash untuk uruskan semuanya dan tidak terbeban dengan harta pusaka yang kita sediakan.",
+  "words": [
+   {
+    "w": " Dan",
+    "s": 83.1,
+    "e": 83.3
+   },
+   {
+    "w": " anda",
+    "s": 83.3,
+    "e": 83.58
+   },
+   {
+    "w": " kita",
+    "s": 83.58,
+    "e": 83.9
+   },
+   {
+    "w": " sediakan",
+    "s": 83.9,
+    "e": 84.48
+   },
+   {
+    "w": " hibah",
+    "s": 84.48,
+    "e": 84.92
+   },
+   {
+    "w": " takaful,",
+    "s": 84.92,
+    "e": 85.68
+   },
+   {
+    "w": " keluarga",
+    "s": 86.08,
+    "e": 86.94
+   },
+   {
+    "w": " ada",
+    "s": 86.94,
+    "e": 87.3
+   },
+   {
+    "w": " instant",
+    "s": 87.3,
+    "e": 87.88
+   },
+   {
+    "w": " cash",
+    "s": 87.88,
+    "e": 88.12
+   },
+   {
+    "w": " untuk",
+    "s": 88.12,
+    "e": 88.64
+   },
+   {
+    "w": " uruskan",
+    "s": 88.64,
+    "e": 89.64
+   },
+   {
+    "w": " semuanya",
+    "s": 89.64,
+    "e": 90.16
+   },
+   {
+    "w": " dan",
+    "s": 90.16,
+    "e": 90.5
+   },
+   {
+    "w": " tidak",
+    "s": 90.5,
+    "e": 90.78
+   },
+   {
+    "w": " terbeban",
+    "s": 90.78,
+    "e": 91.44
+   },
+   {
+    "w": " dengan",
+    "s": 91.44,
+    "e": 91.82
+   },
+   {
+    "w": " harta",
+    "s": 91.82,
+    "e": 92.2
+   },
+   {
+    "w": " pusaka",
+    "s": 92.2,
+    "e": 92.76
+   },
+   {
+    "w": " yang",
+    "s": 92.76,
+    "e": 92.92
+   },
+   {
+    "w": " kita",
+    "s": 92.92,
+    "e": 93.3
+   },
+   {
+    "w": " sediakan.",
+    "s": 93.3,
+    "e": 93.78
+   }
+  ]
+ },
+ {
+  "start": 95.16,
+  "end": 101.18,
+  "text": " Hibah takaful RM350,000 serendah RM90. DM sekarang untuk konsultasi.",
+  "words": [
+   {
+    "w": " Hibah",
+    "s": 95.16,
+    "e": 95.38
+   },
+   {
+    "w": " takaful",
+    "s": 95.38,
+    "e": 96.1
+   },
+   {
+    "w": " RM350",
+    "s": 96.1,
+    "e": 96.88
+   },
+   {
+    "w": ",000",
+    "s": 96.88,
+    "e": 97.82
+   },
+   {
+    "w": " serendah",
+    "s": 97.82,
+    "e": 98.38
+   },
+   {
+    "w": " RM90.",
+    "s": 98.38,
+    "e": 99.04
+   },
+   {
+    "w": " DM",
+    "s": 99.64,
+    "e": 99.84
+   },
+   {
+    "w": " sekarang",
+    "s": 99.84,
+    "e": 100.22
+   },
+   {
+    "w": " untuk",
+    "s": 100.22,
+    "e": 100.52
+   },
+   {
+    "w": " konsultasi.",
+    "s": 100.52,
+    "e": 101.18
+   }
+  ]
+ }
+]

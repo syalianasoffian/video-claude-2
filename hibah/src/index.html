@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ======================================================================
+//  Hibah Takaful — animated infographic explainer (9:16, 1080x1920)
+//  renderAt(t) draws one frame deterministically.
+//  Safe zone: x 120..960, y 220..1440 (TikTok / Reels UI kept clear).
+// ======================================================================
+const C = document.getElementById('c'), X = C.getContext('2d');
+const W = 1080, H = 1920, CX = 540;
+const SAFE = { l: 120, r: 960, t: 220, b: 1440 };
+const NAVY = '#0A1C38', NAVY2 = '#102A50', CARD = '#163460', CARD2 = '#1D4176', LINE = '#2C5390',
+  GOLD = '#E8B84A', GOLD2 = '#F7D98A', WHITE = '#FFFFFF', MUTE = '#A9BBD6', RED = '#E46A6F';
+const FONT = 'Inter, "Inter Display", sans-serif';
+const guides = location.search.includes('guides');
+let TL = null;
+
+// ---------- math ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const P = (t, a, d = 0.5) => clamp((t - a) / d);
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function wt(word, k = 0, end = false) {
+  const hits = TL.words.filter(w => norm(w.w) === norm(word));
+  const h = hits[Math.min(k, hits.length - 1)];
+  if (!h) { console.log('missing word', word, k); return 0; }
+  return end ? h.e : h.s;
+}
+
+// ---------- drawing primitives ----------
+function rr(x, y, w, h, r) { X.beginPath(); X.roundRect(x, y, w, h, r); }
+function fillRR(x, y, w, h, r, fill, stroke, lw = 3) {
+  rr(x, y, w, h, r); if (fill) { X.fillStyle = fill; X.fill(); }
+  if (stroke) { X.strokeStyle = stroke; X.lineWidth = lw; X.stroke(); }
+}
+function txt(s, x, y, size, color = WHITE, weight = 800, align = 'center', maxW = 0) {
+  X.font = `${weight} ${size}px ${FONT}`;
+  if (maxW) { const w = X.measureText(s).width; if (w > maxW) { size *= maxW / w; X.font = `${weight} ${size}px ${FONT}`; } }
+  X.fillStyle = color; X.textAlign = align; X.textBaseline = 'middle'; X.fillText(s, x, y);
+  return X.measureText(s).width;
+}
+function withT(x, y, s, a, fn) { // translate / scale / alpha group
+  if (a <= 0.001 || s <= 0.001) return;
+  X.save(); X.globalAlpha *= clamp(a); X.translate(x, y); X.scale(s, s); fn(); X.restore();
+}
+// pop-in helper: element appears at time a
+function pop(t, a, x, y, fn, d = 0.45) { const p = P(t, a, d); withT(x, y, back(p) * 1, eo(p), fn); }
+function slideIn(t, a, x, y, fn, dx = 0, dy = 40, d = 0.5) { const p = eo(P(t, a, d)); withT(x + dx * (1 - p), y + dy * (1 - p), 1, p, fn); }
+
+function chip(label, x, y, fill = GOLD, color = NAVY, size = 30) {
+  X.font = `800 ${size}px ${FONT}`; const w = X.measureText(label).width + size * 1.4, h = size * 1.75;
+  fillRR(x - w / 2, y - h / 2, w, h, h / 2, fill); txt(label, x, y + 1, size, color, 800);
+}
+function arrow(x1, y1, x2, y2, p, color = GOLD, lw = 8, dashed = false, t = 0) {
+  if (p <= 0) return;
+  const xe = lerp(x1, x2, p), ye = lerp(y1, y2, p), ang = Math.atan2(y2 - y1, x2 - x1);
+  X.save(); X.strokeStyle = color; X.fillStyle = color; X.lineWidth = lw; X.lineCap = 'round';
+  if (dashed) { X.setLineDash([lw * 1.8, lw * 1.6]); X.lineDashOffset = -t * 60; }
+  X.beginPath(); X.moveTo(x1, y1); X.lineTo(xe - Math.cos(ang) * lw, ye - Math.sin(ang) * lw); X.stroke(); X.setLineDash([]);
+  const hs = lw * 2.6; X.beginPath(); X.moveTo(xe, ye);
+  X.lineTo(xe - Math.cos(ang - .5) * hs, ye - Math.sin(ang - .5) * hs);
+  X.lineTo(xe - Math.cos(ang + .5) * hs, ye - Math.sin(ang + .5) * hs); X.closePath(); X.fill(); X.restore();
+}
+
+// ---------- icons (centered at 0,0; size s ≈ height) ----------
+function person(s, body = WHITE, head = body) {
+  X.fillStyle = head; X.beginPath(); X.arc(0, -s * .3, s * .17, 0, Math.PI * 2); X.fill();
+  X.fillStyle = body; X.beginPath(); X.moveTo(-s * .3, s * .42); X.lineTo(-s * .3, s * .08);
+  X.quadraticCurveTo(-s * .3, -s * .1, -s * .1, -s * .1); X.lineTo(s * .1, -s * .1);
+  X.quadraticCurveTo(s * .3, -s * .1, s * .3, s * .08); X.lineTo(s * .3, s * .42); X.closePath(); X.fill();
+}
+function family(s, c1 = WHITE, c2 = GOLD2) {
+  withT(-s * .42, 0, 1, 1, () => person(s, c1));
+  withT(s * .42, 0, 1, 1, () => person(s, c1));
+  withT(0, s * .16, .68, 1, () => person(s, c2));
+}
+function house(s, c = WHITE, door = NAVY) {
+  X.fillStyle = c; X.beginPath(); X.moveTo(-s * .55, -s * .02); X.lineTo(0, -s * .5); X.lineTo(s * .55, -s * .02); X.closePath(); X.fill();
+  X.fillRect(-s * .4, -s * .05, s * .8, s * .5);
+  X.fillStyle = door; X.fillRect(-s * .1, s * .15, s * .2, s * .3);
+  X.fillRect(-s * .3, s * .03, s * .13, s * .12); X.fillRect(s * .17, s * .03, s * .13, s * .12);
+}
+function car(s, c = WHITE) {
+  X.fillStyle = c; rr(-s * .6, -s * .05, s * 1.2, s * .3, s * .08); X.fill();
+  X.beginPath(); X.moveTo(-s * .38, -s * .05); X.lineTo(-s * .24, -s * .3); X.lineTo(s * .24, -s * .3); X.lineTo(s * .4, -s * .05); X.closePath(); X.fill();
+  X.fillStyle = NAVY; X.beginPath(); X.moveTo(-s * .26, -s * .08); X.lineTo(-s * .18, -s * .24); X.lineTo(-s * .02, -s * .24); X.lineTo(-s * .02, -s * .08); X.fill();
+  X.beginPath(); X.moveTo(s * .04, -s * .08); X.lineTo(s * .04, -s * .24); X.lineTo(s * .2, -s * .24); X.lineTo(s * .28, -s * .08); X.fill();
+  for (const dx of [-.33, .33]) { X.fillStyle = NAVY; X.beginPath(); X.arc(dx * s, s * .27, s * .14, 0, 7); X.fill(); X.fillStyle = c; X.beginPath(); X.arc(dx * s, s * .27, s * .07, 0, 7); X.fill(); }
+}
+function cash(s, c = GOLD, n = 3) {
+  for (let i = n - 1; i >= 0; i--) {
+    withT(i * s * .06, -i * s * .1, 1, 1, () => {
+      fillRR(-s * .55, -s * .28, s * 1.1, s * .56, s * .06, c, NAVY, 3);
+      X.strokeStyle = NAVY; X.lineWidth = 3; X.beginPath(); X.arc(0, 0, s * .15, 0, 7); X.stroke();
+      txt('RM', 0, 1, s * .13, NAVY, 900);
+    });
+  }
+}
+function coin(r, c = GOLD) {
+  X.fillStyle = '#B98A26'; X.beginPath(); X.arc(0, r * .12, r, 0, 7); X.fill();
+  X.fillStyle = c; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.strokeStyle = GOLD2; X.lineWidth = r * .1; X.beginPath(); X.arc(0, 0, r * .72, 0, 7); X.stroke();
+  txt('RM', 0, 1, r * .62, NAVY, 900);
+}
+function doc(s, c = WHITE, seal = GOLD, label = '') {
+  fillRR(-s * .36, -s * .48, s * .72, s * .96, s * .06, c);
+  X.fillStyle = '#C7D3E6';
+  for (let i = 0; i < 4; i++) X.fillRect(-s * .24, -s * .26 + i * s * .14, s * (i === 3 ? .3 : .48), s * .05);
+  if (label) txt(label, 0, -s * .37, s * .1, NAVY, 900);
+  X.fillStyle = seal; X.beginPath(); X.arc(s * .18, s * .3, s * .12, 0, 7); X.fill();
+}
+function shield(s, c = GOLD, inner = NAVY) {
+  const p = () => { X.beginPath(); X.moveTo(0, -s * .5); X.lineTo(s * .42, -s * .34); X.lineTo(s * .4, s * .02);
+    X.quadraticCurveTo(s * .34, s * .34, 0, s * .52); X.quadraticCurveTo(-s * .34, s * .34, -s * .4, s * .02); X.lineTo(-s * .42, -s * .34); X.closePath(); };
+  p(); X.fillStyle = c; X.fill();
+  withT(0, 0, .78, 1, () => { p(); X.fillStyle = inner; X.fill(); });
+}
+function gift(s, c = GOLD, ribbon = WHITE) {
+  fillRR(-s * .42, -s * .1, s * .84, s * .58, s * .05, c);
+  fillRR(-s * .48, -s * .26, s * .96, s * .2, s * .05, c);
+  X.fillStyle = ribbon; X.fillRect(-s * .07, -s * .26, s * .14, s * .74);
+  X.strokeStyle = ribbon; X.lineWidth = s * .07; X.beginPath();
+  X.ellipse(-s * .15, -s * .34, s * .14, s * .08, -.4, 0, 7); X.ellipse(s * .15, -s * .34, s * .14, s * .08, .4, 0, 7); X.stroke();
+}
+function badge(s) { // administrator: person + gold star badge
+  person(s, WHITE); X.fillStyle = GOLD; star(s * .14, s * .16, s * .13);
+}
+function star(x, y, r) {
+  X.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; X.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  X.closePath(); X.fill();
+}
+function scales(s, c = WHITE) {
+  X.strokeStyle = c; X.fillStyle = c; X.lineWidth = s * .06; X.lineCap = 'round';
+  X.beginPath(); X.moveTo(0, -s * .42); X.lineTo(0, s * .38); X.moveTo(-s * .25, s * .4); X.lineTo(s * .25, s * .4);
+  X.moveTo(-s * .4, -s * .28); X.lineTo(s * .4, -s * .28); X.stroke();
+  for (const d of [-1, 1]) {
+    X.beginPath(); X.moveTo(d * s * .4, -s * .28); X.lineTo(d * s * .52, s * .05); X.lineTo(d * s * .28, s * .05); X.closePath(); X.lineWidth = s * .03; X.stroke();
+    X.beginPath(); X.arc(d * s * .4, s * .05, s * .13, 0, Math.PI); X.fill();
+  }
+}
+function stampIcon(s, c = WHITE) {
+  X.fillStyle = c; fillRR(-s * .12, -s * .45, s * .24, s * .35, s * .1, c);
+  fillRR(-s * .36, -s * .12, s * .72, s * .18, s * .04, c); fillRR(-s * .42, s * .1, s * .84, s * .12, s * .03, c);
+  X.fillRect(-s * .42, s * .32, s * .84, s * .06);
+}
+function snowflake(r, c = '#CFE6FF') {
+  X.strokeStyle = c; X.lineWidth = r * .14; X.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; X.beginPath(); X.moveTo(0, 0); X.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    const bx = Math.cos(a) * r * .6, by = Math.sin(a) * r * .6;
+    X.moveTo(bx, by); X.lineTo(bx + Math.cos(a + .7) * r * .3, by + Math.sin(a + .7) * r * .3);
+    X.moveTo(bx, by); X.lineTo(bx + Math.cos(a - .7) * r * .3, by + Math.sin(a - .7) * r * .3); X.stroke(); }
+}
+function tick(r, c = GOLD) { X.fillStyle = c; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.strokeStyle = NAVY; X.lineWidth = r * .22; X.lineCap = 'round'; X.lineJoin = 'round';
+  X.beginPath(); X.moveTo(-r * .42, 0); X.lineTo(-r * .1, r * .32); X.lineTo(r * .45, -r * .32); X.stroke(); }
+function cross(r, c = RED) { X.fillStyle = c; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.strokeStyle = WHITE; X.lineWidth = r * .22; X.lineCap = 'round';
+  X.beginPath(); X.moveTo(-r * .35, -r * .35); X.lineTo(r * .35, r * .35); X.moveTo(r * .35, -r * .35); X.lineTo(-r * .35, r * .35); X.stroke(); }
+function chat(s, c = GOLD) {
+  fillRR(-s * .5, -s * .36, s, s * .62, s * .16, c);
+  X.fillStyle = c; X.beginPath(); X.moveTo(-s * .2, s * .2); X.lineTo(-s * .32, s * .42); X.lineTo(s * .02, s * .22); X.fill();
+  X.fillStyle = NAVY; for (const d of [-1, 0, 1]) { X.beginPath(); X.arc(d * s * .2, -s * .05, s * .06, 0, 7); X.fill(); }
+}
+// brand glyphs for the user's own handles
+function igLogo(s, c = WHITE) {
+  X.strokeStyle = c; X.lineWidth = s * .1; rr(-s * .42, -s * .42, s * .84, s * .84, s * .24); X.stroke();
+  X.beginPath(); X.arc(0, 0, s * .19, 0, 7); X.stroke();
+  X.fillStyle = c; X.beginPath(); X.arc(s * .23, -s * .23, s * .055, 0, 7); X.fill();
+}
+const TT = new Path2D('M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z');
+function ttLogo(s, c = WHITE, glitch = true) {
+  const k = s / 20; X.save(); X.translate(-12 * k, -12 * k); X.scale(k, k);
+  if (glitch) { X.save(); X.translate(-.9, -.6); X.fillStyle = '#25F4EE'; X.fill(TT); X.restore();
+    X.save(); X.translate(.9, .6); X.fillStyle = '#FE2C55'; X.fill(TT); X.restore(); }
+  X.fillStyle = c; X.fill(TT); X.restore();
+}
+
+// ---------- background ----------
+function background(t) {
+  const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0C2244'); g.addColorStop(.55, NAVY); g.addColorStop(1, '#071429');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // soft glow
+  const rg = X.createRadialGradient(CX, 640, 40, CX, 640, 700); rg.addColorStop(0, 'rgba(232,184,74,0.10)'); rg.addColorStop(1, 'rgba(232,184,74,0)');
+  X.fillStyle = rg; X.fillRect(0, 0, W, H);
+  // dot grid
+  X.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let y = 60; y < H; y += 60) for (let x = 30; x < W; x += 60) { X.beginPath(); X.arc(x, y, 2, 0, 7); X.fill(); }
+  // drifting gold particles
+  for (let i = 0; i < 26; i++) {
+    const sx = (i * 397) % W, sp = 12 + (i % 5) * 6, y = (H + 40 - ((t * sp + i * 173) % (H + 80))), x = sx + Math.sin(t * .4 + i) * 20;
+    X.fillStyle = `rgba(247,217,138,${0.10 + (i % 4) * 0.04})`; X.beginPath(); X.arc(x, y, 2 + (i % 3), 0, 7); X.fill();
+  }
+}
+
+// ---------- scenes ----------
+// Graphic area: y 300..1090. Subtitles: y ~1160..1330. Watermark: just below the safe zone.
+const GY = 700; // graphic center y
+function header(t, t0, label, title, sub) {
+  slideIn(t, t0, CX, 290, () => chip(label, 0, 0, GOLD, NAVY, 28), 0, -30, .4);
+  if (title) slideIn(t, t0 + .1, CX, 378, () => txt(title, 0, 0, 58, WHITE, 900, 'center', 820), 0, 30, .45);
+  if (sub) slideIn(t, t0 + .2, CX, 440, () => txt(sub, 0, 0, 32, MUTE, 600, 'center', 820), 0, 30, .45);
+}
+function card(x, y, w, h, fill = CARD, stroke = LINE) { fillRR(x - w / 2, y - h / 2, w, h, 28, fill, stroke, 3); }
+function highlight(t, a, y, text, size = 40, w = 820) {
+  const p = eo(P(t, a, .45)); if (p <= 0) return;
+  withT(CX, y, lerp(.9, 1, p), p, () => {
+    fillRR(-w / 2, -size * 1.05, w, size * 2.1, 24, 'rgba(232,184,74,0.14)', GOLD, 4);
+    // sweep shine
+    const sx = lerp(-w / 2, w / 2, clamp((t - a) / .9));
+    X.save(); rr(-w / 2, -size * 1.05, w, size * 2.1, 24); X.clip();
+    const g = X.createLinearGradient(sx - 80, 0, sx + 80, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,0.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    X.fillStyle = g; X.fillRect(-w / 2, -size * 1.1, w, size * 2.2); X.restore();
+    txt(text, 0, 2, size, GOLD2, 800, 'center', w - 50);
+  });
+}
+function counter(v, prefix = '', suffix = '') { return prefix + Math.round(v).toLocaleString('en-US') + suffix; }
+
+const S = {}; // scene functions: (t) => draw, using absolute times
+
+// 1. HOOK — 90 bilion frozen assets
+S.hook = t => {
+  const a = TL.cover;
+  header(t, a - .2, 'FAKTA', null, null);
+  const p = eo(P(t, wt('90'), .9));
+  slideIn(t, a, CX, 420, () => {
+    txt(counter(lerp(0, 90, p), 'RM'), 0, 0, 150, GOLD, 900);
+  }, 0, 0, .3);
+  pop(t, wt('bilion'), CX, 530, () => txt('BILION', 0, 0, 72, WHITE, 900));
+  // ice block with assets inside
+  const ib = eo(P(t, wt('harta'), .6));
+  withT(CX, 800, lerp(.8, 1, ib), ib, () => {
+    const g = X.createLinearGradient(0, -170, 0, 170); g.addColorStop(0, 'rgba(190,225,255,0.35)'); g.addColorStop(1, 'rgba(120,170,230,0.18)');
+    fillRR(-300, -160, 600, 320, 36, g, 'rgba(210,235,255,0.8)', 4);
+    withT(-170, 10, 1, .9, () => house(150, '#E6F2FF', '#5A7FB0'));
+    withT(0, 30, 1, .9, () => cash(120, '#E8D7A6'));
+    withT(175, 30, 1, .9, () => car(150, '#E6F2FF'));
+    X.fillStyle = 'rgba(255,255,255,0.35)'; X.beginPath(); X.moveTo(-270, -140); X.lineTo(-200, -140); X.lineTo(-280, -40); X.closePath(); X.fill();
+    for (let i = 0; i < 4; i++) withT(-260 + i * 175, -150 + (i % 2) * 300, 1, 1, () => { X.rotate(t * .5 + i); snowflake(26); });
+  });
+  pop(t, wt('beku'), CX - 200, 990, () => chip('HARTA BEKU', 0, 0, '#CFE6FF', NAVY, 30));
+  pop(t, wt('tidak'), CX + 190, 990, () => { X.rotate(-.05); chip('TIDAK DITUNTUT', 0, 0, RED, WHITE, 30); });
+};
+
+// 2. WHY? — cause: no cash prepared for heirs
+S.why = t => {
+  const a = wt('agak');
+  header(t, a, 'MASALAH', 'Kenapa ini berlaku?', null);
+  const q = P(t, a + .2, .6), gone = eo(P(t, wt('antara'), .4));
+  withT(CX, 730 - gone * 80, lerp(.6, 1, back(q)) * (1 - gone * .5), eo(q) * (1 - gone), () => {
+    X.fillStyle = 'rgba(232,184,74,0.15)'; X.beginPath(); X.arc(0, 0, 210, 0, 7); X.fill();
+    txt('?', 0, 10 + Math.sin(t * 4) * 8, 300, GOLD, 900);
+  });
+};
+S.cause = t => {
+  const a = wt('antara');
+  header(t, a, 'PUNCA UTAMA', 'Tiada kos wang untuk waris', null);
+  // flow: Harta pusaka  →  [ kos wang? ]  →  Waris
+  slideIn(t, a + .3, 240, 700, () => { card(0, 0, 230, 260); house(110); txt('Harta', 0, 95, 30, WHITE, 700); }, -40, 0);
+  slideIn(t, wt('kos') - .1, CX, 700, () => { card(0, 0, 230, 260, CARD2, GOLD);
+    const e = P(t, wt('tiada'), .4); // wallet empties
+    withT(0, -20, 1, 1 - e * .75, () => cash(110, GOLD, 3));
+    txt('Kos wang', 0, 95, 30, GOLD2, 700); }, 0, 40);
+  slideIn(t, wt('waris') - .1, 840, 700, () => { card(0, 0, 230, 260); family(120); txt('Waris', 0, 95, 30, WHITE, 700); }, 40, 0);
+  arrow(360, 700, 410, 700, eo(P(t, wt('kos'), .4)), GOLD, 7);
+  const br = eo(P(t, wt('waris'), .5));
+  arrow(670, 700, 715, 700, br, RED, 7, true, t);
+  pop(t, wt('tiada'), CX, 535, () => cross(40));
+  highlight(t, wt('ditinggalkan') - .2, 960, 'Waris tiada wang untuk urus harta', 38);
+};
+
+// 3. 3 TIPS
+const TIPS = [['Wasiat', 'Lantik pentadbir', 'doc'], ['Hibah Amanah', 'Hibah harta', 'gift'], ['Hibah Takaful', 'Instant cash', 'shield']];
+function tipIcon(k, s) { if (k === 'doc') doc(s); else if (k === 'gift') gift(s); else shield(s); }
+S.tips = t => {
+  const a = wt('so');
+  header(t, a, '3 TIPS', 'Urus harta pusaka', null);
+  pop(t, wt('tiga'), CX, 470, () => txt('3', 0, 0, 110, GOLD, 900));
+  TIPS.forEach(([n], i) => slideIn(t, wt('tips') + .15 + i * .22, CX, 610 + i * 130, () => {
+    card(0, 0, 760, 110); fillRR(-370, -45, 90, 90, 22, GOLD); txt(String(i + 1), -325, 2, 50, NAVY, 900);
+    withT(-210, 0, 1, 1, () => tipIcon(TIPS[i][2], 70)); txt(n, -140, 2, 44, WHITE, 800, 'left');
+  }, -60, 0));
+  slideIn(t, wt('waris', 1), CX, 1010, () => { X.font = `700 36px ${FONT}`; const w = X.measureText('Waris selesai dengan baik').width; X.translate(-(w + 70) / 2 + 30, 0); tick(30); txt('Waris selesai dengan baik', 45, 2, 36, GOLD2, 700, 'left'); }, 0, 30);
+};
+
+// 4. TIP 1 — wasiat → pentadbir
+S.tip1 = t => {
+  const a = wt('yang', 3);
+  header(t, a, 'TIP 1', 'Sediakan Wasiat', 'untuk lantik pentadbir');
+  const y = 720;
+  slideIn(t, wt('wasiat'), 250, y, () => { card(0, 0, 240, 290); doc(140, WHITE, GOLD, 'WASIAT'); txt('Wasiat', 0, 110, 32, WHITE, 700); }, -40, 0);
+  arrow(380, y, 430, y, eo(P(t, wt('pelantikan'), .4)), GOLD, 7);
+  slideIn(t, wt('pelantikan'), CX, y, () => { card(0, 0, 240, 290, CARD2, GOLD); withT(0, -20, 1, 1, () => badge(150)); txt('Pentadbir', 0, 110, 32, GOLD2, 700); }, 0, 40);
+  arrow(670, y, 720, y, eo(P(t, wt('memudahkan'), .4)), GOLD, 7);
+  slideIn(t, wt('memudahkan'), 830, y, () => { card(0, 0, 240, 290); withT(0, -20, 1, 1, () => tick(60)); txt('Urusan', 0, 85, 30, WHITE, 700); txt('mudah', 0, 120, 30, WHITE, 700); }, 40, 0);
+  highlight(t, wt('setelah') + .1, 980, 'Memudahkan urusan waris', 40);
+};
+S.tip1b = t => {
+  const a = wt('kerana', 1);
+  header(t, a, 'TANPA WASIAT', 'Siapa paling amanah?', null);
+  const ppl = [-260, 0, 260];
+  ppl.forEach((dx, i) => slideIn(t, wt('ahli') + i * .15, CX + dx, 760, () => {
+    const pick = Math.floor(clamp((t - wt('siapakah')) / .55, 0, 9)) % 3 === i && t > wt('siapakah') && t < wt('dalam');
+    card(0, 0, 210, 290, pick ? CARD2 : CARD, pick ? GOLD : LINE);
+    person(150, pick ? GOLD2 : WHITE);
+    const qp = P(t, wt('pasti') + i * .15, .4);
+    withT(55, -120 + Math.sin(t * 3 + i) * 6, back(qp), qp, () => { X.fillStyle = GOLD; X.beginPath(); X.arc(0, 0, 32, 0, 7); X.fill(); txt('?', 0, 3, 42, NAVY, 900); });
+  }, 0, 40));
+  slideIn(t, wt('ahli'), CX, 520, () => txt('Ahli keluarga tak pasti', 0, 0, 36, MUTE, 600), 0, 20);
+  highlight(t, wt('amanah', 0) + .1, 1010, 'Siapa nak urus harta pusaka?', 38);
+};
+
+// 5. TIP 2 — hibah amanah / harta
+S.tip2 = t => {
+  const a = wt('yang', 5);
+  header(t, a, 'TIP 2', 'Hibah Amanah', 'atau hibah harta');
+  const y = 720, ap = eo(P(t, wt('harta', 4) - .2, .5));
+  const items = [[house, -150], [car, 0], [cash, 150]];
+  slideIn(t, wt('hibah') , 260, y, () => { card(0, 0, 250, 440);
+    items.forEach(([f, dy], i) => pop(t, wt('hibah') + .15 * i, 0, dy - 20, () => f(i === 2 ? 90 : 110)));
+    txt('Harta', 0, 190, 30, WHITE, 700); }, -40, 0);
+  arrow(400, y, 450, y, eo(P(t, wt('atau'), .4)), GOLD, 7);
+  pop(t, wt('atau'), CX, y, () => { X.rotate(Math.sin(t * 2) * .05); gift(170); });
+  arrow(630, y, 680, y, ap, GOLD, 7);
+  slideIn(t, wt('harta', 4) - .2, 820, y, () => { card(0, 0, 250, 300, CARD2, GOLD); family(130); txt('Penerima', 0, 115, 30, GOLD2, 700); }, 40, 0);
+  highlight(t, wt('dihibahkan') - .2, 1010, 'Untuk harta yang boleh dihibahkan', 36);
+};
+
+// 6. TIP 3 — hibah takaful → instant cash
+S.tip3 = t => {
+  const a = wt('yang', 7);
+  header(t, a, 'TIP 3', 'Hibah Takaful', 'yang secukupnya');
+  const y = 730;
+  pop(t, wt('hibah', 2), 250, y, () => { X.fillStyle = 'rgba(232,184,74,0.15)'; X.beginPath(); X.arc(0, 0, 150, 0, 7); X.fill(); shield(200); withT(0, -5, 1, 1, () => coin(44)); }, .6);
+  // coin stream
+  const cs = wt('instant');
+  if (t > cs - .3) for (let i = 0; i < 6; i++) {
+    const ph = ((t - cs) * .8 + i / 6) % 1; const p = clamp((t - cs + .3) * 2);
+    withT(lerp(370, 700, ph), y - Math.sin(ph * Math.PI) * 90, .9, p * Math.sin(ph * Math.PI), () => coin(28));
+  }
+  arrow(380, y + 40, 690, y + 40, eo(P(t, cs - .2, .6)), GOLD, 7, true, t);
+  slideIn(t, wt('keluarga', 2), 820, y, () => { card(0, 0, 240, 300, CARD2, GOLD); family(130); txt('Keluarga', 0, 115, 30, GOLD2, 700); }, 40, 0);
+  pop(t, cs, CX, 520, () => chip('INSTANT CASH', 0, 0, GOLD, NAVY, 34));
+  highlight(t, wt('uruskan', 2), 1010, 'Wang tunai untuk urus harta pusaka', 36);
+};
+
+// 7. COSTS — animated stacked meter
+const COSTS = [['Upah peguam', 'peguam', scales], ['Legal fees', 'legal', doc], ['Stamp duty', 'stamp', stampIcon], ['Cairkan aset', 'cairkan', house]];
+S.costs = t => {
+  const a = wt('apakah');
+  header(t, a, 'KOS WARIS', 'Apa kos yang perlu?', null);
+  COSTS.forEach(([lab, key, ic], i) => {
+    const ta = wt(key) - .15, y = 530 + i * 120;
+    slideIn(t, ta, CX, y, () => {
+      card(0, 0, 820, 100);
+      fillRR(-395, -38, 76, 76, 18, CARD2); withT(-357, 0, 1, 1, () => ic(54, WHITE));
+      txt(lab, -295, 2, 38, WHITE, 700, 'left');
+      const bw = eo(P(t, ta + .2, .6)) * [180, 150, 120, 200][i];
+      fillRR(380 - bw, -14, bw, 28, 14, i % 2 ? GOLD2 : GOLD);
+    }, -60, 0);
+  });
+  // meter
+  const filled = COSTS.reduce((s, c, i) => s + eo(P(t, wt(c[1]), .6)) * .25, 0);
+  slideIn(t, a + .4, CX, 1010, () => {
+    txt('BEBAN KOS', -410, -48, 26, MUTE, 800, 'left');
+    fillRR(-410, -22, 820, 44, 22, CARD, LINE, 2);
+    const g = X.createLinearGradient(-410, 0, 410, 0); g.addColorStop(0, GOLD); g.addColorStop(1, RED);
+    if (filled > .01) fillRR(-410, -22, 820 * filled, 44, 22, g);
+  }, 0, 30);
+  // "Semua ini perlukan kos" stamp
+  const sp = P(t, wt('semua'), .35);
+  withT(CX, 760, lerp(1.6, 1, eo(sp)), sp, () => { X.rotate(-.08);
+    fillRR(-330, -70, 660, 140, 24, 'rgba(10,28,56,0.92)', RED, 6); txt('SEMUA PERLUKAN KOS', 0, 3, 50, WHITE, 900, 'center', 600); });
+};
+
+// 8. COMPARISON — tanpa vs dengan hibah takaful
+S.compare = t => {
+  const a = wt('dan');
+  header(t, a, 'PERBANDINGAN', null, null);
+  const y0 = 400, h = 520;
+  slideIn(t, a + .1, 320, y0 + h / 2, () => {
+    card(0, 0, 380, h, 'rgba(22,52,96,0.6)', LINE);
+    txt('TANPA', 0, -h / 2 + 50, 30, MUTE, 800); txt('Hibah Takaful', 0, -h / 2 + 90, 32, WHITE, 800);
+    withT(0, -40, .9, .55, () => family(120));
+    [['Waris tanggung kos', 60], ['Harta beku', 140]].forEach(([s, dy], i) => { withT(-150, dy, 1, 1, () => cross(22)); txt(s, -115, dy + 2, 28, MUTE, 600, 'left', 260); });
+  }, -60, 0);
+  slideIn(t, wt('hibah', 3), 760, y0 + h / 2, () => {
+    card(0, 0, 380, h, CARD2, GOLD);
+    txt('DENGAN', 0, -h / 2 + 50, 30, GOLD, 800); txt('Hibah Takaful', 0, -h / 2 + 90, 32, WHITE, 800);
+    withT(0, -40, 1, 1, () => { shield(150, GOLD, CARD2); withT(0, 10, 1, 1, () => family(70)); });
+    [['Instant cash', 'instant', 40], ['Urus semuanya', 'semuanya', 110], ['Tidak terbeban', 'terbeban', 180]].forEach(([s, k, dy]) => {
+      const kt = wt(k, k === 'instant' ? 1 : 0) - .15;
+      pop(t, kt, -150, dy, () => tick(22)); slideIn(t, kt, -115, dy + 2, () => txt(s, 0, 0, 28, WHITE, 700, 'left', 260), -20, 0, .35);
+    });
+  }, 60, 0);
+  pop(t, wt('hibah', 3) + .2, CX, y0 + h / 2, () => { X.fillStyle = GOLD; X.beginPath(); X.arc(0, 0, 34, 0, 7); X.fill(); txt('VS', 0, 2, 26, NAVY, 900); });
+  highlight(t, wt('terbeban') + .4, 1010, 'Harta + kos untuk waris = tenang', 38);
+};
+
+// 9. OFFER + CTA — RM350,000 vs RM90
+S.offer = t => {
+  const a = wt('hibah', 4);
+  header(t, a, 'HIBAH TAKAFUL', null, null);
+  const big = eo(P(t, wt('rm350'), 1.0));
+  slideIn(t, wt('rm350') - .1, CX, 420, () => { txt('Perlindungan', 0, -55, 32, MUTE, 600); txt(counter(lerp(0, 350000, big), 'RM'), 0, 15, 104, GOLD, 900); }, 0, 30);
+  // visual comparison bars
+  const bx = 220, by = 860;
+  const hb = eo(P(t, wt('rm350'), 1.0)) * 300, hs = eo(P(t, wt('rm90'), .5)) * 22;
+  slideIn(t, wt('rm350'), CX, 0, () => {
+    fillRR(-250, by - hb, 220, hb, 18, GOLD);
+    if (hb > 60) txt('RM350K', -140, by - hb + 34, 32, NAVY, 900);
+    txt('Perlindungan', -140, by + 34, 26, MUTE, 700);
+    if (hs > 1) fillRR(30, by - hs, 220, hs, 8, GOLD2);
+    if (t > wt('rm90')) { txt('Caruman', 140, by + 34, 26, MUTE, 700); }
+  }, 0, 0);
+  pop(t, wt('serendah'), CX + 140, by - 110, () => { txt('serendah', 0, -40, 28, WHITE, 600); txt('RM90', 0, 15, 74, GOLD2, 900); });
+  X.strokeStyle = LINE; X.lineWidth = 3; X.beginPath(); X.moveTo(CX - 300, by); X.lineTo(CX + 300, by); X.stroke();
+  // DM CTA
+  const dp = P(t, wt('dm'), .45);
+  withT(CX, 1010, back(dp) * (1 + .03 * Math.sin(t * 6)), eo(dp), () => {
+    fillRR(-390, -58, 780, 116, 58, GOLD); withT(-310, 4, 1, 1, () => chat(64, NAVY));
+    txt('DM sekarang untuk konsultasi', 40, 2, 36, NAVY, 800, 'center', 560);
+  });
+};
+
+// 10. ENDING — follow / like / share
+S.ending = t => {
+  const a = TL.narr_end;
+  const p = eo(P(t, a, .35));
+  withT(CX, 0, 1, p, () => {
+    X.fillStyle = 'rgba(7,20,41,0.86)'; X.fillRect(-CX, 0, W, H);
+  });
+  slideIn(t, a, CX, 470, () => {
+    txt('FOLLOW, LIKE & SHARE', 0, 0, 54, WHITE, 900, 'center', 800);
+    X.fillStyle = GOLD; X.fillRect(-80, 46, 160, 6);
+  }, 0, 30, .35);
+  slideIn(t, a + .1, CX, 640, () => {
+    card(0, 0, 640, 200, CARD, LINE);
+    withT(-220, -45, 1, 1, () => igLogo(56, GOLD2)); txt('@syaliana_soffian', -170, -45, 36, WHITE, 700, 'left');
+    withT(-220, 45, 1, 1, () => ttLogo(56, WHITE)); txt('@syaliana.soffian', -170, 45, 36, WHITE, 700, 'left');
+  }, 0, 30, .35);
+  slideIn(t, a + .2, CX, 860, () => {
+    fillRR(-380, -60, 760, 120, 60, GOLD); withT(-300, 2, 1, 1, () => chat(66, NAVY));
+    txt('DM for FREE Consultation', 30, -14, 36, NAVY, 900, 'center', 540); txt('for Takaful', 30, 26, 28, NAVY, 700);
+  }, 0, 30, .35);
+};
+
+// ---------- COVER (frame 0 = thumbnail) ----------
+function cover(t) {
+  const o = 1 - eio(P(t, TL.cover - .25, .25));
+  if (o <= 0) return;
+  X.save(); X.globalAlpha = o;
+  const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0E2750'); g.addColorStop(1, '#061226');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  const rg = X.createRadialGradient(CX, 700, 20, CX, 700, 600); rg.addColorStop(0, 'rgba(232,184,74,0.22)'); rg.addColorStop(1, 'rgba(232,184,74,0)');
+  X.fillStyle = rg; X.fillRect(0, 0, W, H);
+  const pulse = 1 + .02 * Math.sin(t * 8);
+  chip('HARTA PUSAKA', CX, 300, GOLD, NAVY, 30);
+  withT(CX, 520, pulse, 1, () => { txt('RM90', 0, 0, 230, GOLD, 900); });
+  txt('BILION', CX, 680, 96, WHITE, 900);
+  txt('harta beku tak dituntut', CX, 780, 48, MUTE, 700);
+  // ice + family
+  withT(CX, 960, 1, 1, () => {
+    fillRR(-180, -100, 360, 200, 30, 'rgba(190,225,255,0.22)', 'rgba(210,235,255,0.75)', 4);
+    family(120, '#E6F2FF', GOLD2);
+    withT(-150, -90, 1, 1, () => snowflake(26)); withT(155, 85, 1, 1, () => snowflake(20));
+  });
+  fillRR(CX - 400, 1130, 800, 150, 30, 'rgba(232,184,74,0.15)', GOLD, 4);
+  txt('Jangan biar keluarga anda', CX, 1180, 44, WHITE, 800, 'center', 740);
+  txt('tanggung kos ini!', CX, 1238, 44, GOLD2, 900, 'center', 740);
+  txt('3 tips urus harta pusaka  ▸', CX, 1350, 34, WHITE, 700);
+  X.restore();
+}
+
+// ---------- subtitles ----------
+let CHUNKS = [];
+function buildChunks() {
+  const ws = [];
+  for (const w of TL.words) { // re-join split tokens ("-agak", ",000")
+    if (ws.length && /^[-,]/.test(w.w)) { const p = ws[ws.length - 1]; p.w += w.w; p.e = w.e; } else ws.push({ ...w });
+  }
+  let cur = [];
+  const flush = () => { if (cur.length) CHUNKS.push(cur); cur = []; };
+  for (const w of ws) {
+    const len = cur.map(x => x.w).join(' ').length + w.w.length;
+    if (cur.length && (len > 24 || cur.length >= 4)) flush();
+    cur.push(w);
+    if (/[.,?!]$/.test(w.w) && !/^RM/.test(w.w)) flush();
+  }
+  flush();
+  CHUNKS.forEach((c, i) => { c.s = c[0].s - .05; c.e = Math.min(c[c.length - 1].e + .5, i + 1 < CHUNKS.length ? CHUNKS[i + 1][0].s - .05 : 1e9); });
+}
+function subtitles(t) {
+  const c = CHUNKS.find(c => t >= c.s && t < c.e); if (!c) return;
+  const size = 54, y = 1250;
+  X.font = `800 ${size}px ${FONT}`;
+  const words = c.map(w => w.w.replace(/[.,]$/, '')), sp = X.measureText(' ').width;
+  const widths = words.map(w => X.measureText(w).width);
+  let total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  const maxW = 780, k = Math.min(1, maxW / total); total *= k;
+  const pin = eo(P(t, c.s, .15));
+  withT(CX, y + (1 - pin) * 14, 1, pin, () => {
+    fillRR(-total / 2 - 34, -size * .95, total + 68, size * 1.9, 24, 'rgba(6,16,34,0.78)');
+    X.save(); X.scale(k, k);
+    let x = -total / k / 2;
+    c.forEach((w, i) => {
+      const on = t >= w.s - .02;
+      X.font = `800 ${size}px ${FONT}`; X.textAlign = 'left'; X.textBaseline = 'middle';
+      X.fillStyle = on ? (t < w.e + .05 ? GOLD2 : WHITE) : 'rgba(255,255,255,0.55)';
+      X.fillText(words[i], x, 3); x += widths[i] + sp;
+    });
+    X.restore();
+  });
+}
+
+// ---------- watermark (always on, just below the safe zone, inside frame) ----------
+function watermark() {
+  const y = 1488;
+  X.save(); X.globalAlpha = .85;
+  X.font = `600 26px ${FONT}`;
+  const a = '@syaliana_soffian', b = '@syaliana.soffian';
+  const wa = X.measureText(a).width, wb = X.measureText(b).width, gap = 46, ic = 34;
+  const total = ic + 10 + wa + gap + ic + 10 + wb;
+  fillRR(CX - total / 2 - 22, y - 26, total + 44, 52, 26, 'rgba(6,16,34,0.55)');
+  let x = CX - total / 2;
+  withT(x + ic / 2, y, 1, 1, () => igLogo(ic * .9, WHITE)); x += ic + 10;
+  txt(a, x, y + 1, 26, WHITE, 600, 'left'); x += wa + gap;
+  withT(x + ic / 2, y, 1, 1, () => ttLogo(ic * .9, WHITE, false)); x += ic + 10;
+  txt(b, x, y + 1, 26, WHITE, 600, 'left');
+  X.restore();
+}
+
+// ---------- timeline of scenes ----------
+let SCENES = [];
+function buildScenes() {
+  const marks = [
+    ['hook', 0], ['why', wt('agak')], ['cause', wt('antara')], ['tips', wt('so')], ['tip1', wt('yang', 3)],
+    ['tip1b', wt('kerana', 1)], ['tip2', wt('yang', 5)], ['tip3', wt('yang', 7)], ['costs', wt('apakah')],
+    ['compare', wt('dan')], ['offer', wt('hibah', 4)], ['ending', TL.narr_end]];
+  SCENES = marks.map(([k, s], i) => ({ k, s: s - .25, e: i + 1 < marks.length ? marks[i + 1][1] - .25 : TL.duration + 1 }));
+  SCENES.find(s => s.k === 'why').s = wt('agak') - .25; // why & cause cross-fade naturally
+}
+const TR = .35; // transition length
+function renderAt(t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1;
+  background(t);
+  for (const sc of SCENES) {
+    if (sc.k === 'ending') continue;
+    if (t < sc.s || t > sc.e + TR) continue;
+    const out = eio(P(t, sc.e, TR));
+    if (out >= 1) continue;
+    X.save(); X.globalAlpha = 1 - out; X.translate(-out * 120, 0);
+    S[sc.k](t);
+    X.restore();
+  }
+  subtitles(t);
+  if (t >= TL.narr_end - .05) S.ending(t);
+  cover(t);
+  watermark();
+  if (guides) {
+    X.strokeStyle = '#ff00ff'; X.lineWidth = 3; X.setLineDash([12, 8]);
+    X.strokeRect(SAFE.l, SAFE.t, SAFE.r - SAFE.l, SAFE.b - SAFE.t); X.setLineDash([]);
+    txt(t.toFixed(2), 60, 60, 30, '#ff00ff', 700);
+  }
+}
+window.renderAt = renderAt;
+
+fetch('../build/timeline.json').then(r => r.json()).then(async tl => {
+  TL = tl; buildChunks(); buildScenes();
+  await document.fonts.load(`800 40px Inter`); await document.fonts.load(`900 40px Inter`); await document.fonts.load(`600 40px Inter`);
+  renderAt(0); window.ready = true;
+});
+</script>
+</body></html>
