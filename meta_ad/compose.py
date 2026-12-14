@@ -48,19 +48,19 @@ def zoom(t, seg):
 
 # ---------------------------------------------------------------- look
 x = np.arange(256) / 255.0
-curve = np.clip(x ** 1.05, 0, 1)
+curve = np.clip(x ** 1.13, 0, 1)                 # richer midtones (face was reading pale)
 curve = curve + 0.07 * np.sin(2 * np.pi * (curve - 0.5)) * -0.5 * (1 - abs(2 * curve - 1))  # gentle S
-curve = 0.5 + (curve - 0.5) * 1.06 - 0.008
-LUT_B = np.clip(curve * 255 * 0.985, 0, 255).astype(np.uint8)
-LUT_G = np.clip(curve * 255 * 1.000, 0, 255).astype(np.uint8)
-LUT_R = np.clip(curve * 255 * 1.015 + 1, 0, 255).astype(np.uint8)
+curve = 0.5 + (curve - 0.5) * 1.08 - 0.005
+LUT_B = np.clip(curve * 255 * 0.955, 0, 255).astype(np.uint8)          # warmer white balance
+LUT_G = np.clip(curve * 255 * 0.995, 0, 255).astype(np.uint8)
+LUT_R = np.clip(curve * 255 * 1.03 + 2, 0, 255).astype(np.uint8)
 LUT = np.dstack([LUT_B, LUT_G, LUT_R]).reshape(1, 256, 3)
 
 def grade(img):
     img = cv2.LUT(img, LUT)
     f = img.astype(np.float32)
     g = f.mean(2, keepdims=True)
-    f = g + (f - g) * 1.08                       # +8% saturation
+    f = g + (f - g) * 1.15                       # +15% saturation
     blur = cv2.GaussianBlur(f, (0, 0), 1.3)
     f = f + (f - blur) * 0.45                    # sharpen
     return np.clip(f, 0, 255).astype(np.uint8)
@@ -82,6 +82,9 @@ def retouch(img, cx, cy, fwid):
     cv2.ellipse(ell, (int(cx - x0), int(cy - y0)), (int(rx * 0.85), int(ry * 0.85)), 0, 0, 360, 1, -1)
     mask = cv2.GaussianBlur(skin * ell, (0, 0), 6)[..., None] * 0.5
     out = roi.astype(np.float32) * (1 - mask) + sm.astype(np.float32) * mask
+    # healthy skin tone: a touch warmer / rosier and slightly denser on skin only
+    m2 = mask * 2
+    out = out * (1 - 0.04 * m2) + m2 * np.float32([-5, -1, 7])
     img = img.copy(); img[y0:y1, x0:x1] = out.astype(np.uint8)
     return img
 
