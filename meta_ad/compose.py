@@ -9,11 +9,13 @@ import json, os, sys, subprocess, numpy as np, cv2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build", "ad")
 tl = json.load(open(os.path.join(B, "timeline.json")))
-FPS, W, H = tl["fps"], tl["w"], tl["h"]
-SW, SH = 1080, 1920
-Y0 = 280                     # base 4:5 window inside the 9:16 frame (keeps full head + shoulders)
 args = sys.argv[1:]
 opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
+FMT = opt("--fmt", "45")       # 45 = 1080x1350 feed, 916 = 1080x1920 Reels/Stories
+SUF = "916" if FMT == "916" else ""
+FPS, W, H = tl["fps"], tl["w"], (1920 if FMT == "916" else tl["h"])
+SW, SH = 1080, 1920
+Y0 = 0 if FMT == "916" else 280   # base window inside the 9:16 source (4:5 keeps full head + shoulders)
 
 # ---------------------------------------------------------------- face track (smoothed)
 fr = [r for r in json.load(open(os.path.join(B, "faces.json"))) if r[1] is not None]
@@ -101,7 +103,7 @@ def frame_out(src, ts, t, seg):
     return grade(img)
 
 def composite(img, k):
-    p = os.path.join(B, "ovl", f"{k:05d}.png")
+    p = os.path.join(B, "ovl" + SUF, f"{k:05d}.png")
     if "--no-ovl" in args or not os.path.exists(p):
         return img
     o = cv2.imread(p, cv2.IMREAD_UNCHANGED)
@@ -130,16 +132,16 @@ class Reader:
 N = int(round(tl["total"] * FPS))
 stills = opt("--stills")
 if stills:
-    os.makedirs(os.path.join(B, "stills"), exist_ok=True)
+    os.makedirs(os.path.join(B, "stills" + SUF), exist_ok=True)
     for s in map(float, stills.split(",")):
         k = int(round(s * FPS)); t = k / FPS; ts, seg = src_time(t)
         if t >= tl["body_end"]:
             ts = segs[-1]["src_out"] - 0.35
         img = composite(frame_out(grab(ts), ts, t, seg), k)
-        cv2.imwrite(os.path.join(B, "stills", f"c{s:06.2f}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        cv2.imwrite(os.path.join(B, "stills" + SUF, f"c{s:06.2f}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     sys.exit()
 
-out = opt("--out", os.path.join(ROOT, "output", "meta_ad_4x5_draft.mp4"))
+out = opt("--out", os.path.join(ROOT, "output", "meta_ad_9x16_draft.mp4" if SUF else "meta_ad_4x5_draft.mp4"))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-i", os.path.join(B, "mix.wav"),

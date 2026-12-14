@@ -27,3 +27,6 @@ Pipeline (source video at `build/ad/original.mov`, face track at `build/ad/faces
 3. `node meta_ad/render_overlay.js` – subtitles + graphics + hook cover + WhatsApp CTA as transparent PNGs
 4. `python3 meta_ad/compose.py` – 4:5 reframe, grade, subtle skin smoothing, zooms, overlay, mux
    → `output/meta_ad_4x5_draft.mp4`
+
+9:16 Reels/Stories version: `node meta_ad/render_overlay.js --fmt 916` then `python3 meta_ad/compose.py --fmt 916`
+→ `output/meta_ad_9x16_draft.mp4` (full 9:16 frame, text kept inside Reels/Stories safe zones).
