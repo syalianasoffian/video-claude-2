@@ -64,7 +64,7 @@ for seg in raw:
         if txt.startswith(",") and words:          # RM2 ,500 -> RM2,500
             words[-1]["t"] += txt; words[-1]["e"] = w["e"]; continue
         words.append({"t": txt, "s": w["s"], "e": w["e"]})
-FIX = {"Terbaik,": "terbaik,", "yang...": "yang", "So,": "So,"}
+FIX = {"critical": "kritikal", "Terbaik,": "terbaik,", "yang...": "yang", "So,": "So,"}
 for w in words:
     w["t"] = FIX.get(w["t"], w["t"])
 
@@ -75,7 +75,7 @@ PHRASES = [
     ("sangat tinggi", "y"), ("klinik", "y"), ("bonus", "y"), ("rm2,500", "y"), ("rm1,000", "y"),
     ("terbaik", "y"), ("bajet", "y"), ("keperluan", "y"),
     ("medical card", "b"), ("tiada claim", "b"), ("ada claim", "b"), ("dengue", "b"), ("influenza", "b"),
-    ("pneumonia", "b"), ("bronchitis", "b"), ("rawatan advanced", "b"), ("sakit critical", "b"),
+    ("pneumonia", "b"), ("bronchitis", "b"), ("rawatan advanced", "b"), ("sakit kritikal", "b"),
 ]
 norm = lambda s: re.sub(r"[^\w,]", "", s.lower()).strip(",")
 toks = [norm(w["t"]) for w in words]
@@ -150,7 +150,7 @@ G = [
     ("title", 7.70, 11.20, {"n": 1, "text": "Cover <y>Advanced Treatment</y>?", "icon": "card"}),
     ("chips", 14.22, 16.80, {"style": "muted", "items": [["Rawatan biasa", 14.22], ["Pembedahan biasa", 15.84]]}),
     ("chips", 21.60, 25.45, {"style": "hl", "items": [["Targeted Therapy", 21.66], ["Immunotherapy", 23.32], ["Hormon Therapy", 24.52]]}),
-    ("cost", 27.30, 33.70, {"text": "Kos rawatan sakit critical", "big": "SANGAT TINGGI", "icon": "bill"}),
+    ("cost", 27.30, 33.70, {"text": "Kos rawatan sakit kritikal", "big": "SANGAT TINGGI", "icon": "bill"}),
     ("step", 33.78, 45.05, {"n": 2, "label": "Rawatan Klinik"}),
     ("title", 34.86, 38.80, {"n": 2, "text": "Boleh guna di <y>Klinik</y>?", "icon": "clinic"}),
     ("chips", 41.20, 45.05, {"style": "grid", "items": [["Dengue", 41.24], ["Influenza", 42.64], ["Pneumonia", 43.52], ["Bronchitis", 44.46]]}),
