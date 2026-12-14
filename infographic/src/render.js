@@ -37,7 +37,7 @@ async function openPage(browser) {
     const n = Math.round((to - from) * fps), nw = +(opt('--workers') || 4);
     const frames = new Array(n); let next = 0, written = 0, t0 = Date.now();
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const flush = async () => {
       while (written < n && frames[written]) {
         const b = frames[written]; frames[written] = null; written++;

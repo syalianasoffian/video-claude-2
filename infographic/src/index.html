@@ -261,7 +261,7 @@ function buildGroups(){
   const flush=()=>{if(g.length)groups.push(g);g=[]};
   W.forEach((w,i)=>{g.push(w);const txt=g.map(x=>x.w).join(' ');const nx=W[i+1];
     const gap=nx?nx.s-w.e:9;
-    if(/[.?!,]$/.test(w.w)&&txt.length>8||txt.length>=22||gap>0.35)flush()});
+    if(/[.?!]$/.test(w.w)||/,$/.test(w.w)&&txt.length>8||txt.length>=22||gap>0.35)flush()});
   flush();
   groups.forEach((g,i)=>{g.s=g[0].s;g.e=Math.min(groups[i+1]?groups[i+1][0].s:1e9,g[g.length-1].e+0.6)});
 }
@@ -323,7 +323,7 @@ function renderAt(t){
     pop('s4t',t,c.who);
     for(let i=0;i<5;i++){const a=c.who+0.8+i*0.25;pop('dk'+i,t,a,{dy:-50,sc:0.5});
       const k=eo(pr(t,c.isteri,0.7));const dx=(i*172+78)-(420);
-      if(t>c.isteri){S('dk'+i,{o:1-0.2*k,x:-dx*k*0.55,y:k*230,s:1-0.35*k})} else if(t>a+0.5) S('dk'+i,{y:Math.sin((t+i)*2.2)*8});}
+      if(t>c.isteri){S('dk'+i,{o:1-k,x:-dx*k*0.55,y:k*230,s:1-0.35*k})} else if(t>a+0.5) S('dk'+i,{y:Math.sin((t+i)*2.2)*8});}
     const kw=pr(t,c.who+0.6,0.6);S('s4wom',{o:(t<c.isteri?0.25:0.25+0.75*pr(t,c.isteri,0.4))*kw,s:t<c.isteri?1:1+0.06*eb(pr(t,c.isteri,0.5))});
     $('s4wom').innerHTML=ic.woman(t<c.isteri?'#8FA3C7':'#fff',t<c.isteri?'#8FA3C7':G);
     pop('s4tag',t,c.isteri+0.2,{sc:0.4});
