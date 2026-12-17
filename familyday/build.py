@@ -134,7 +134,7 @@ with open(os.path.join(WORK, "graph.txt"), "w") as fh:
     fh.write(graph)
 run(["ffmpeg", "-v", "error", "-stats", "-y", *inputs, "-filter_complex_script", os.path.join(WORK, "graph.txt"),
      "-map", "[vout]", "-map", "[aout]", "-t", str(TOTAL),
-     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high", "-pix_fmt", "yuv420p",
+     "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
      "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-movflags", "+faststart", OUT])
 print("done ->", OUT)
