@@ -108,10 +108,7 @@ for k, txt in captions.items():
 
 # Ending
 compose([
-    line_img("Until Our Next", font("PlayfairDisplay.ttf", 84, 600)),
-    line_img("Family Getaway", font("PlayfairDisplay.ttf", 84, 600), with_heart=True),
-    rule(),
-    line_img("Family is where life begins", font("Cormorant.ttf", 60, 500), fill=WARM),
-    line_img("and love never ends.", font("Cormorant.ttf", 60, 500), fill=WARM),
+    line_img("Family is where life begins", font("Cormorant.ttf", 68, 500), fill=WARM),
+    line_img("and love never ends.", font("Cormorant.ttf", 68, 500), fill=WARM),
 ], 940, gap=16, scrim=170).save(f"{OUT}/ending.png")
 print("titles ->", OUT)
